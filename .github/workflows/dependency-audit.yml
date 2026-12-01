@@ -30,3 +30,19 @@ jobs:
 
       - name: Run bun audit
         run: bun audit
+
+  cargo-audit:
+    name: Rust Cargo.lock dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install pinned cargo-audit
+        run: cargo install --locked cargo-audit --version 0.23.0
+
+      - name: Run cargo audit against workers/api/Cargo.lock
+        run: cargo audit --file rewrite/workers/api/Cargo.lock

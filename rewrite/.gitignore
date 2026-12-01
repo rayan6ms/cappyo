@@ -6,6 +6,8 @@ dist/
 playwright-report/
 test-results/
 apps/web/public/content/
+workers/api/target/
+workers/api/build/
 *.tsbuildinfo
 .env
 .env.*

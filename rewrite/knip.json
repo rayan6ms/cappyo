@@ -2,7 +2,10 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "ignoreDependencies": ["@lhci/cli"]
+      "ignoreDependencies": ["@lhci/cli", "openapi-typescript"]
+    },
+    "apps/gateway": {
+      "project": ["src/**/*.ts"]
     },
     "apps/web": {
       "project": ["src/**/*.{ts,tsx,css}"]

@@ -1,0 +1,118 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cappyo Public API",
+    "description": "Public application API contract served through the Cappyo gateway service binding.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": ["health"],
+        "summary": "Public API health and learning database readiness check.",
+        "operationId": "get_health",
+        "responses": {
+          "200": {
+            "description": "API service and D1 schema readiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiHealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Learning database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiErrorResponse": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable machine-readable error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Safe human-readable error message in pt-BR."
+          }
+        }
+      },
+      "ApiHealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "apiVersion",
+          "d1Ready",
+          "expectedTables",
+          "presentTables",
+          "missingTables"
+        ],
+        "properties": {
+          "apiVersion": {
+            "type": "string",
+            "description": "API contract version."
+          },
+          "d1Ready": {
+            "type": "boolean",
+            "description": "True when all expected learning tables exist in the bound D1 database."
+          },
+          "expectedTables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expected tables defined by the learning migrations."
+          },
+          "missingTables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Expected tables missing from the bound D1 database."
+          },
+          "presentTables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tables discovered in the bound D1 database."
+          },
+          "service": {
+            "type": "string",
+            "description": "Stable service name."
+          },
+          "status": {
+            "type": "string",
+            "description": "Service availability indicator (\"ok\" when D1 schema is ready, \"degraded\" otherwise)."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health",
+      "description": "Service and D1 readiness checks"
+    }
+  ]
+}

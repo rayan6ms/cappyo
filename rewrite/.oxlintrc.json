@@ -24,5 +24,10 @@
       }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/.wrangler/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.wrangler/**",
+    "workers/api/target/**",
+    "workers/api/build/**"
+  ]
 }

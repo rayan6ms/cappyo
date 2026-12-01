@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Format, lint, typecheck, test, and build
+    name: Format, lint, typecheck, Rust API, OpenAPI, test, and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -25,10 +25,24 @@ jobs:
         with:
           bun-version: "1.4.5"
 
+      - name: Setup Rust toolchain with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
       - name: Install from frozen lockfile
         run: bun install --frozen-lockfile
 
-      - name: Run verification umbrella
+      - name: Check Rust API formatting, lint, tests, and wasm target
+        working-directory: rewrite/workers/api
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+          cargo check --lib --target wasm32-unknown-unknown
+
+      - name: Run verification umbrella (including OpenAPI drift and Knip)
         run: bun run verify
 
       - name: Build production web assets
