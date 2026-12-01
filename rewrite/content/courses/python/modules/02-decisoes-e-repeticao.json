@@ -1,0 +1,651 @@
+{
+  "id": "py-controle",
+  "title": "Decisões e repetição",
+  "level": "iniciante",
+  "description": "Compare valores, percorra sequências e faça cálculos que dependem de condições.",
+  "position": 2,
+  "lessons": [
+    {
+      "id": "py-controle-01",
+      "title": "Comparações e condições combinadas",
+      "objective": "Use comparações e and, or e not para expressar regras lógicas.",
+      "skills": ["comparacoes", "booleanos", "operadores-logicos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-controle-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Testar se dois valores são iguais",
+          "question": "Qual operador compara o conteúdo de dois números para verificar igualdade?",
+          "options": [
+            {
+              "id": "a",
+              "label": "=",
+              "value": "=",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": ">=",
+              "value": ">=",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "!=",
+              "value": "!=",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "==",
+              "value": "==",
+              "correct": true
+            }
+          ],
+          "explanation": "== produz True quando os valores são iguais e False quando são diferentes."
+        },
+        {
+          "id": "py-controle-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Uma das duas condições",
+          "question": "Complete o operador que aceita quando pelo menos uma das duas condições é verdadeira.",
+          "content": "pode_retirar = tem_cartao {{blank}} tem_autorizacao",
+          "answer": "or",
+          "explanation": "Com operandos booleanos, or produz True se ao menos um deles for True."
+        },
+        {
+          "id": "py-controle-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Idade mínima e autorização",
+          "question": "Complete com o operador que exige que as duas condições sejam verdadeiras.",
+          "language": "python",
+          "code": "def pode_entrar(idade, assinou):\n    return idade >= 16 {{blank}} assinou\n\n[pode_entrar(17, True), pode_entrar(17, False), pode_entrar(15, True)]",
+          "answer": "and",
+          "expected": [true, false, false],
+          "explanation": "and combina a idade mínima e a autorização exigida."
+        },
+        {
+          "id": "py-controle-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Entrada para a sessão",
+          "question": "Diga se há condições para entrar na sala.",
+          "language": "python",
+          "instructions": [
+            "Retorne True quando a pessoa tiver ingresso e houver pelo menos um lugar livre.",
+            "tem_ingresso é um booleano. lugares_livres é inteiro não negativo. Retorne False nos outros casos."
+          ],
+          "functionName": "pode_entrar",
+          "initialCode": "def pode_entrar(tem_ingresso, lugares_livres):\n    # Combine o ingresso com a disponibilidade.\n    pass",
+          "solutionCode": "def pode_entrar(tem_ingresso, lugares_livres):\n    return tem_ingresso and lugares_livres > 0",
+          "tests": [
+            {
+              "label": "Ingresso e último lugar livre",
+              "args": [true, 1],
+              "expected": true
+            },
+            {
+              "label": "Ingresso com sala cheia",
+              "args": [true, 0],
+              "expected": false
+            },
+            {
+              "label": "Lugares livres sem ingresso",
+              "args": [false, 5],
+              "expected": false
+            },
+            {
+              "label": "Nenhum requisito atendido",
+              "args": [false, 0],
+              "expected": false
+            }
+          ],
+          "hint": "Compare lugares_livres com zero e combine o resultado com tem_ingresso.",
+          "explanation": "and exige o ingresso e pelo menos uma vaga ao mesmo tempo."
+        }
+      ],
+      "position": 1,
+      "requires": ["py-fundamentos-05"]
+    },
+    {
+      "id": "py-controle-02",
+      "title": "Caminhos com if, elif e else",
+      "objective": "Escolha um de vários resultados usando condições em ordem.",
+      "skills": ["condicionais", "ramificacoes", "indentacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-controle-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma segunda condição",
+          "question": "Qual palavra-chave testa uma nova condição somente quando as anteriores foram falsas?",
+          "options": [
+            {
+              "id": "a",
+              "label": "elif",
+              "value": "elif",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "for",
+              "value": "for",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "else",
+              "value": "else",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "return",
+              "value": "return",
+              "correct": false
+            }
+          ],
+          "explanation": "elif só é avaliado quando nenhuma condição anterior do mesmo bloco foi satisfeita."
+        },
+        {
+          "id": "py-controle-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Um resultado para todos os outros casos",
+          "question": "Complete a palavra-chave do ramo final sem condição.",
+          "content": "if pontos >= 10:\n    nivel = \"avançado\"\n{{blank}}:\n    nivel = \"inicial\"",
+          "answer": "else",
+          "explanation": "O ramo else cobre todos os casos que não entraram no if."
+        },
+        {
+          "id": "py-controle-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Faixa de entrega",
+          "question": "Complete com a comparação que inclui o limite de 5km na faixa local.",
+          "language": "python",
+          "code": "def faixa(distancia):\n    return \"local\" if distancia {{blank}} 5 else \"estendida\"\n\n[faixa(3), faixa(5), faixa(7)]",
+          "answer": "<=",
+          "expected": ["local", "local", "estendida"],
+          "explanation": "A comparação <= inclui o valor exato de 5km."
+        },
+        {
+          "id": "py-controle-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Faixas de fila",
+          "question": "Classifique quanto tempo uma pessoa ainda deve esperar.",
+          "language": "python",
+          "instructions": [
+            "minutos é inteiro não negativo.",
+            "Retorne “agora” para 0, “em breve” de 1 a 10 e “aguarde” acima de 10."
+          ],
+          "functionName": "classificar_fila",
+          "initialCode": "def classificar_fila(minutos):\n    # Trate o zero antes da faixa que vai até dez.\n    pass",
+          "solutionCode": "def classificar_fila(minutos):\n    if minutos == 0:\n        return \"agora\"\n    elif minutos <= 10:\n        return \"em breve\"\n    else:\n        return \"aguarde\"",
+          "tests": [
+            {
+              "label": "Atendimento imediato",
+              "args": [0],
+              "expected": "agora"
+            },
+            {
+              "label": "Um minuto",
+              "args": [1],
+              "expected": "em breve"
+            },
+            {
+              "label": "Último caso da faixa curta",
+              "args": [10],
+              "expected": "em breve"
+            },
+            {
+              "label": "Logo acima do limite",
+              "args": [11],
+              "expected": "aguarde"
+            }
+          ],
+          "hint": "Teste o menor intervalo primeiro. O próximo ramo só recebe valores positivos.",
+          "explanation": "As comparações vão do caso especial à faixa mais ampla."
+        }
+      ],
+      "position": 2,
+      "requires": ["py-controle-01"]
+    },
+    {
+      "id": "py-controle-03",
+      "title": "Repetição com for e range",
+      "objective": "Repita uma operação para cada número de um intervalo.",
+      "skills": ["lacos", "range", "limites"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-controle-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Quais números entram no intervalo",
+          "question": "Quais valores são percorridos por for numero in range(2, 5)?",
+          "options": [
+            {
+              "id": "a",
+              "label": "2, 3, 4, 5",
+              "value": "2, 3, 4, 5",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "1, 2, 3, 4",
+              "value": "1, 2, 3, 4",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2, 3, 4",
+              "value": "2, 3, 4",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "3, 4, 5",
+              "value": "3, 4, 5",
+              "correct": false
+            }
+          ],
+          "explanation": "range começa no primeiro argumento e para antes do segundo."
+        },
+        {
+          "id": "py-controle-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Palavra-chave do for",
+          "question": "Complete a palavra-chave que liga a variável ao iterável.",
+          "content": "for mesa {{blank}} range(4):",
+          "answer": "in",
+          "explanation": "A cada repetição, mesa recebe o próximo valor de range(4)."
+        },
+        {
+          "id": "py-controle-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Numeração de 1 a 4",
+          "question": "Complete o limite exclusivo para incluir 4 e encerrar a contagem.",
+          "language": "python",
+          "code": "total = 0\nfor numero in range(1, {{blank}}):\n    total += numero\ntotal",
+          "answer": "5",
+          "expected": 10,
+          "explanation": "O limite 5 fica fora do intervalo, então a soma usa 1, 2, 3 e 4."
+        },
+        {
+          "id": "py-controle-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Ocupação das bancadas",
+          "question": "Calcule a soma das capacidades de bancadas numeradas de 1 a n.",
+          "language": "python",
+          "instructions": [
+            "n é inteiro não negativo. A bancada de número k tem k lugares.",
+            "Some as capacidades usando uma repetição com range. Para n igual a zero, retorne 0."
+          ],
+          "functionName": "lugares_bancadas",
+          "initialCode": "def lugares_bancadas(n):\n    # Acumule os lugares das bancadas de 1 a n.\n    pass",
+          "solutionCode": "def lugares_bancadas(n):\n    total = 0\n    for bancada in range(1, n + 1):\n        total += bancada\n    return total",
+          "tests": [
+            {
+              "label": "Quatro bancadas",
+              "args": [4],
+              "expected": 10
+            },
+            {
+              "label": "Uma bancada",
+              "args": [1],
+              "expected": 1
+            },
+            {
+              "label": "Sem bancadas",
+              "args": [0],
+              "expected": 0
+            },
+            {
+              "label": "Oito bancadas",
+              "args": [8],
+              "expected": 36
+            }
+          ],
+          "hint": "O limite de range fica de fora. Use n + 1 para incluir a última bancada.",
+          "explanation": "O acumulador começa em 0 e recebe a capacidade de cada bancada."
+        }
+      ],
+      "position": 3,
+      "requires": ["py-controle-02"]
+    },
+    {
+      "id": "py-controle-04",
+      "title": "Repetição com while",
+      "objective": "Repita uma ação até que um valor atinja o limite desejado.",
+      "skills": ["while", "condicoes-de-parada", "atualizacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-controle-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "A primeira verificação do laço",
+          "question": "O que acontece quando a condição de um while já começa falsa?",
+          "options": [
+            {
+              "id": "a",
+              "label": "O bloco executa uma vez",
+              "value": "O bloco executa uma vez",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "O bloco não executa",
+              "value": "O bloco não executa",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "O Python lança ValueError",
+              "value": "O Python lança ValueError",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "O Python inverte a condição",
+              "value": "O Python inverte a condição",
+              "correct": false
+            }
+          ],
+          "explanation": "A condição é avaliada antes de cada volta, inclusive antes da primeira."
+        },
+        {
+          "id": "py-controle-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Orçamento se aproxima do limite",
+          "question": "Complete o operador de subtração com atribuição.",
+          "content": "saldo {{blank}} 5",
+          "answer": "-=",
+          "explanation": "saldo -= 5 recalcula o saldo e guarda o resultado no mesmo nome."
+        },
+        {
+          "id": "py-controle-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Voltas até zerar",
+          "question": "Complete a condição para continuar somente enquanto ainda houver itens positivos a separar.",
+          "language": "python",
+          "code": "def ha_itens(restantes):\n    return restantes {{blank}} 0\n\n[ha_itens(4), ha_itens(0), ha_itens(-2)]",
+          "answer": ">",
+          "expected": [true, false, false],
+          "explanation": "A contagem termina quando restantes chega a zero. A atualização acontece em todas as voltas."
+        },
+        {
+          "id": "py-controle-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Semanas de reserva",
+          "question": "Conte quantas semanas completas um estoque consegue atender à mesma demanda.",
+          "language": "python",
+          "instructions": [
+            "estoque é inteiro não negativo. consumo é inteiro positivo.",
+            "Em cada semana, retire consumo do estoque se houver essa quantidade disponível.",
+            "Retorne o número de semanas completas usando while."
+          ],
+          "functionName": "semanas_de_reserva",
+          "initialCode": "def semanas_de_reserva(estoque, consumo):\n    # Atualize o estoque a cada semana atendida.\n    pass",
+          "solutionCode": "def semanas_de_reserva(estoque, consumo):\n    semanas = 0\n    while estoque >= consumo:\n        estoque -= consumo\n        semanas += 1\n    return semanas",
+          "tests": [
+            {
+              "label": "Três semanas com sobra",
+              "args": [17, 5],
+              "expected": 3
+            },
+            {
+              "label": "Estoque dura o tempo exato",
+              "args": [12, 4],
+              "expected": 3
+            },
+            {
+              "label": "Não atende à primeira semana",
+              "args": [3, 4],
+              "expected": 0
+            },
+            {
+              "label": "Estoque vazio",
+              "args": [0, 4],
+              "expected": 0
+            }
+          ],
+          "hint": "A condição deve aceitar o caso em que a quantidade restante é exatamente o consumo.",
+          "explanation": "Cada volta reduz o estoque e conta apenas uma semana que pode ser atendida por inteiro."
+        }
+      ],
+      "position": 4,
+      "requires": ["py-controle-03"]
+    },
+    {
+      "id": "py-controle-05",
+      "title": "Filtrar e acumular em um laço",
+      "objective": "Atualize um total só quando uma condição do laço for satisfeita.",
+      "skills": ["lacos", "acumuladores", "filtros"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-controle-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um acumulador que sobrevive às voltas",
+          "question": "Onde iniciar total = 0 para somar vários valores em um for?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dentro do laço após cada soma",
+              "value": "Dentro do laço após cada soma",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dentro do laço antes de cada soma",
+              "value": "Dentro do laço antes de cada soma",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Antes do laço",
+              "value": "Antes do laço",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Depois do laço",
+              "value": "Depois do laço",
+              "correct": false
+            }
+          ],
+          "explanation": "Inicializar antes do laço conserva as somas feitas nas voltas anteriores."
+        },
+        {
+          "id": "py-controle-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Acumular visitas",
+          "question": "Complete o operador de soma com atribuição.",
+          "content": "visitas {{blank}} hoje",
+          "answer": "+=",
+          "explanation": "A expressão adiciona hoje ao valor atual de visitas e guarda o resultado."
+        },
+        {
+          "id": "py-controle-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Somente divisíveis por três",
+          "question": "Complete a comparação de igualdade que identifica saldos exatamente zerados.",
+          "language": "python",
+          "code": "zerados = 0\nfor saldo in (-3, 0, 3, 0):\n    if saldo {{blank}} 0:\n        zerados += 1\nzerados",
+          "answer": "==",
+          "expected": 2,
+          "explanation": "A condição aceita 3 e 6. Só esses dois números são adicionados ao total."
+        },
+        {
+          "id": "py-controle-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Ingressos numerados aceitos",
+          "question": "Conte quantos números de ingresso são múltiplos do lote escolhido.",
+          "language": "python",
+          "instructions": [
+            "Os números de ingresso vão de 1 a limite, inclusive. limite é inteiro não negativo e lote é inteiro positivo.",
+            "Use um for e conte cada número com resto zero ao dividir por lote."
+          ],
+          "functionName": "contar_ingressos",
+          "initialCode": "def contar_ingressos(limite, lote):\n    # Teste cada número e conte os aceitos.\n    pass",
+          "solutionCode": "def contar_ingressos(limite, lote):\n    aceitos = 0\n    for numero in range(1, limite + 1):\n        if numero % lote == 0:\n            aceitos += 1\n    return aceitos",
+          "tests": [
+            {
+              "label": "Dois lotes completos",
+              "args": [11, 4],
+              "expected": 2
+            },
+            {
+              "label": "O limite entra na contagem",
+              "args": [12, 4],
+              "expected": 3
+            },
+            {
+              "label": "Nenhum múltiplo",
+              "args": [2, 5],
+              "expected": 0
+            },
+            {
+              "label": "Todo ingresso é aceito",
+              "args": [5, 1],
+              "expected": 5
+            }
+          ],
+          "hint": "Aumente o contador somente dentro do if que verifica o resto.",
+          "explanation": "O laço percorre todos os números permitidos e só conta os que passam pelo filtro."
+        }
+      ],
+      "position": 5,
+      "requires": ["py-controle-04"]
+    },
+    {
+      "id": "py-controle-06",
+      "title": "Desafio do rodízio de plantões",
+      "objective": "Combine intervalos inclusivos, divisibilidade e laços para prever plantões.",
+      "skills": ["range", "condicionais", "resto", "acumuladores"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "py-controle-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um motivo ou outro para folgar",
+          "question": "Qual expressão detecta um dia múltiplo de 4 ou de 7?",
+          "options": [
+            {
+              "id": "a",
+              "label": "dia % 4 == 0 and dia % 7 == 0",
+              "value": "dia % 4 == 0 and dia % 7 == 0",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dia % 4 == 0 or dia % 7 == 0",
+              "value": "dia % 4 == 0 or dia % 7 == 0",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "dia // 4 == 0 or dia // 7 == 0",
+              "value": "dia // 4 == 0 or dia // 7 == 0",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "dia % 4 != 0 and dia % 7 != 0",
+              "value": "dia % 4 != 0 and dia % 7 != 0",
+              "correct": false
+            }
+          ],
+          "explanation": "or identifica dias que satisfazem pelo menos uma das duas regras de folga."
+        },
+        {
+          "id": "py-controle-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Inverter a condição",
+          "question": "Complete o operador que transforma uma condição verdadeira em falsa e vice-versa.",
+          "content": "trabalha = {{blank}} folga",
+          "answer": "not",
+          "explanation": "not inverte o valor booleano da expressão."
+        },
+        {
+          "id": "py-controle-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Folga na última data",
+          "question": "Complete o limite do range para verificar também o dia 8.",
+          "language": "python",
+          "code": "dias = 0\nfolgas = 0\nfor dia in range(1, {{blank}}):\n    dias += 1\n    if dia % 4 == 0:\n        folgas += 1\n[dias, folgas]",
+          "answer": "9",
+          "expected": [8, 2],
+          "explanation": "O dia 8 é uma folga e só entra no intervalo quando o limite exclusivo é maior que 8."
+        },
+        {
+          "id": "py-controle-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Dias de atendimento",
+          "question": "Conte quantos dias a sala abre entre duas datas numeradas.",
+          "language": "python",
+          "instructions": [
+            "Os inteiros positivos inicio e fim são limites inclusivos e inicio é menor ou igual a fim.",
+            "A sala fecha nos múltiplos de 4 e nos múltiplos de 7. Conte apenas os dias em que ela abre."
+          ],
+          "functionName": "dias_abertos",
+          "initialCode": "def dias_abertos(inicio, fim):\n    # Percorra o intervalo e conte os dias úteis para a sala.\n    pass",
+          "solutionCode": "def dias_abertos(inicio, fim):\n    abertos = 0\n    for dia in range(inicio, fim + 1):\n        if dia % 4 != 0 and dia % 7 != 0:\n            abertos += 1\n    return abertos",
+          "tests": [
+            {
+              "label": "Duas regras retiram dias diferentes",
+              "args": [1, 8],
+              "expected": 5
+            },
+            {
+              "label": "Intervalo começando depois de 1",
+              "args": [13, 17],
+              "expected": 3
+            },
+            {
+              "label": "Um único dia aberto",
+              "args": [27, 27],
+              "expected": 1
+            },
+            {
+              "label": "Uma data divisível por 4 e 7",
+              "args": [28, 28],
+              "expected": 0
+            },
+            {
+              "label": "Duas folgas consecutivas",
+              "args": [7, 8],
+              "expected": 0
+            }
+          ],
+          "hint": "Para abrir, o dia precisa escapar das duas regras de folga.",
+          "explanation": "O contador cresce uma vez para cada dia que não satisfaz nenhuma das condições de fechamento."
+        }
+      ],
+      "position": 6,
+      "requires": ["py-controle-05"]
+    }
+  ]
+}

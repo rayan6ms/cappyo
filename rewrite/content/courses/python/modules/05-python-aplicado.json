@@ -1,0 +1,839 @@
+{
+  "id": "py-aplicado",
+  "title": "Python aplicado a dados",
+  "level": "intermediario-inicial",
+  "description": "Ordene registros, leia JSON e CSV, trate entradas inválidas e gere um relatório.",
+  "position": 5,
+  "lessons": [
+    {
+      "id": "py-aplicado-01",
+      "title": "Ordenação por chaves",
+      "objective": "Ordene registros por uma prioridade e use outro campo para desempatar.",
+      "skills": ["ordenacao", "sorted", "lambda", "desempate"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-aplicado-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "A lista que sorted entrega",
+          "question": "O que sorted(nomes) faz com a lista nomes?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cria uma nova lista ordenada",
+              "value": "Cria uma nova lista ordenada",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Reordena nomes e retorna None",
+              "value": "Reordena nomes e retorna None",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Cria um conjunto sem duplicatas",
+              "value": "Cria um conjunto sem duplicatas",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Reordena apenas o primeiro item",
+              "value": "Reordena apenas o primeiro item",
+              "correct": false
+            }
+          ],
+          "explanation": "sorted retorna uma nova lista, preservando a lista original."
+        },
+        {
+          "id": "py-aplicado-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Valor usado para ordenar",
+          "question": "Complete o argumento nomeado para usar o campo nome como chave de ordenação.",
+          "content": "ordenados = sorted(salas, {{blank}}=lambda sala: sala[\"nome\"])",
+          "answer": "key",
+          "explanation": "A função em key recebe um item e devolve o valor usado na comparação."
+        },
+        {
+          "id": "py-aplicado-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Mais vagas primeiro",
+          "question": "Complete a chave para começar pela maior quantidade de vagas.",
+          "language": "python",
+          "code": "salas = [{\"nome\": \"Sul\", \"vagas\": 3}, {\"nome\": \"Norte\", \"vagas\": 8}]\nordem = sorted(salas, key=lambda sala: {{blank}})\n[sala[\"nome\"] for sala in ordem]",
+          "answer": "-sala[\"vagas\"]",
+          "expected": ["Norte", "Sul"],
+          "explanation": "Os números negativos da chave fazem a ordenação crescente começar pelas maiores quantidades.",
+          "acceptedAnswers": ["-sala['vagas']"]
+        },
+        {
+          "id": "py-aplicado-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Ranking de oficinas com desempate",
+          "question": "Ordene as oficinas por vagas e depois pelo nome.",
+          "language": "python",
+          "instructions": [
+            "Cada dicionário tem nome como string e vagas como inteiro não negativo. Preserve todos os campos do registro.",
+            "Use vagas em ordem decrescente e, no empate, nome em ordem crescente do Python.",
+            "Se ambos os campos empatarem, mantenha a ordem de entrada. Retorne uma nova lista e preserve a original."
+          ],
+          "functionName": "ordenar_oficinas",
+          "initialCode": "def ordenar_oficinas(oficinas):\n    # Use uma chave com dois valores na ordem de prioridade.\n    pass",
+          "solutionCode": "def ordenar_oficinas(oficinas):\n    return sorted(oficinas, key=lambda oficina: (-oficina[\"vagas\"], oficina[\"nome\"]))",
+          "tests": [
+            {
+              "label": "Ordenação principal e desempate",
+              "args": [
+                [
+                  {
+                    "nome": "Pintura",
+                    "vagas": 3
+                  },
+                  {
+                    "nome": "Gravura",
+                    "vagas": 4
+                  },
+                  {
+                    "nome": "Colagem",
+                    "vagas": 3
+                  }
+                ]
+              ],
+              "expected": [
+                {
+                  "nome": "Gravura",
+                  "vagas": 4
+                },
+                {
+                  "nome": "Colagem",
+                  "vagas": 3
+                },
+                {
+                  "nome": "Pintura",
+                  "vagas": 3
+                }
+              ],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Vagas têm prioridade sobre nome",
+              "args": [
+                [
+                  {
+                    "nome": "Artes",
+                    "vagas": 0
+                  },
+                  {
+                    "nome": "Zines",
+                    "vagas": 1
+                  }
+                ]
+              ],
+              "expected": [
+                {
+                  "nome": "Zines",
+                  "vagas": 1
+                },
+                {
+                  "nome": "Artes",
+                  "vagas": 0
+                }
+              ],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Empate completo preserva a ordem e os campos extras",
+              "args": [
+                [
+                  {
+                    "nome": "Cerâmica",
+                    "vagas": 2,
+                    "codigo": "B"
+                  },
+                  {
+                    "nome": "Cerâmica",
+                    "vagas": 2,
+                    "codigo": "A"
+                  }
+                ]
+              ],
+              "expected": [
+                {
+                  "nome": "Cerâmica",
+                  "vagas": 2,
+                  "codigo": "B"
+                },
+                {
+                  "nome": "Cerâmica",
+                  "vagas": 2,
+                  "codigo": "A"
+                }
+              ],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Sem oficinas",
+              "args": [[]],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            }
+          ],
+          "hint": "Na chave da ordenação, monte um par com a quantidade invertida e o nome original.",
+          "explanation": "O primeiro valor do par define a prioridade. sorted preserva a ordem original de itens com a mesma chave inteira."
+        }
+      ],
+      "position": 1,
+      "requires": ["py-colecoes-07"]
+    },
+    {
+      "id": "py-aplicado-02",
+      "title": "Registros vindos de JSON",
+      "objective": "Transforme um texto JSON em dados Python e acesse os campos que interessam.",
+      "skills": ["json", "biblioteca-padrao", "dados-estruturados"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-aplicado-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "De texto para valores Python",
+          "question": "Depois de import json, qual chamada lê uma string com o conteúdo JSON?",
+          "options": [
+            {
+              "id": "a",
+              "label": "json.dumps(texto)",
+              "value": "json.dumps(texto)",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "str(texto)",
+              "value": "str(texto)",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "json.loads(texto)",
+              "value": "json.loads(texto)",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "texto.split()",
+              "value": "texto.split()",
+              "correct": false
+            }
+          ],
+          "explanation": "loads interpreta um texto JSON e devolve os valores Python correspondentes."
+        },
+        {
+          "id": "py-aplicado-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Objeto lido do texto",
+          "question": "Complete a função do módulo json que aceita o texto diretamente.",
+          "content": "catalogo = json.{{blank}}(texto)",
+          "answer": "loads",
+          "explanation": "loads carrega os dados a partir do texto em memória."
+        },
+        {
+          "id": "py-aplicado-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Contagem de itens do catálogo",
+          "question": "Leia o texto JSON antes de consultar a chave itens.",
+          "language": "python",
+          "code": "import json\n\ntexto = '{\"itens\": [\"Caderno\", \"Tinta\"]}'\ncatalogo = json.{{blank}}(texto)\nlen(catalogo[\"itens\"])",
+          "answer": "loads",
+          "expected": 2,
+          "explanation": "O objeto vira um dicionário e o campo itens vira uma lista."
+        },
+        {
+          "id": "py-aplicado-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Títulos do catálogo",
+          "question": "Extraia apenas os títulos de um catálogo em JSON.",
+          "language": "python",
+          "instructions": [
+            "texto é um JSON válido com um objeto que tem a chave \"itens\". Cada item é um objeto com a chave \"titulo\" do tipo string.",
+            "Retorne uma lista com os títulos na mesma ordem. Mantenha as repetições, os acentos e a pontuação."
+          ],
+          "functionName": "ler_titulos",
+          "initialCode": "import json\n\ndef ler_titulos(texto):\n    # Decodifique o catálogo e leia os títulos.\n    pass",
+          "solutionCode": "import json\n\ndef ler_titulos(texto):\n    catalogo = json.loads(texto)\n    return [item[\"titulo\"] for item in catalogo[\"itens\"]]",
+          "tests": [
+            {
+              "label": "Títulos com acento e campos adicionais",
+              "args": [
+                "{\"itens\":[{\"titulo\":\"Árvore\",\"autor\":\"Lia\"},{\"titulo\":\"Azul\"}]}"
+              ],
+              "expected": ["Árvore", "Azul"]
+            },
+            {
+              "label": "Catálogo sem itens",
+              "args": ["{\"itens\": []}"],
+              "expected": []
+            },
+            {
+              "label": "Aspas internas escapadas no JSON",
+              "args": ["{\"itens\":[{\"titulo\":\"Conto \\\"Do mar\\\"\"}]}"],
+              "expected": ["Conto \"Do mar\""]
+            },
+            {
+              "label": "Título repetido preservado",
+              "args": ["{\"itens\":[{\"titulo\":\"Roda\"},{\"titulo\":\"Roda\"}]}"],
+              "expected": ["Roda", "Roda"]
+            }
+          ],
+          "hint": "Depois de json.loads, use a chave itens para chegar à lista e titulo para ler cada registro.",
+          "explanation": "A biblioteca interpreta a estrutura e os caracteres escapados. A compreensão extrai só o campo desejado."
+        }
+      ],
+      "position": 2,
+      "requires": ["py-aplicado-01"]
+    },
+    {
+      "id": "py-aplicado-03",
+      "title": "Erros de conversão e exceções",
+      "objective": "Capture o erro esperado de uma conversão e sinalize valores fora do domínio.",
+      "skills": ["excecoes", "value-error", "validacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-aplicado-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma exceção específica",
+          "question": "Qual classe de exceção int(\"três\") lança porque o texto está em um formato inválido?",
+          "options": [
+            {
+              "id": "a",
+              "label": "TypeError",
+              "value": "TypeError",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ValueError",
+              "value": "ValueError",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "KeyError",
+              "value": "KeyError",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "IndexError",
+              "value": "IndexError",
+              "correct": false
+            }
+          ],
+          "explanation": "int aceita strings como entrada, mas \"três\" não representa um inteiro na sintaxe esperada."
+        },
+        {
+          "id": "py-aplicado-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Sinalizar um dado inválido",
+          "question": "Complete a palavra-chave que levanta a exceção manualmente.",
+          "content": "{{blank}} ValueError(\"A quantidade deve ser não negativa\")",
+          "answer": "raise",
+          "explanation": "raise interrompe a execução normal e entrega a exceção para quem chamou o código ou para um except compatível."
+        },
+        {
+          "id": "py-aplicado-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Identifique o erro de conversão",
+          "question": "Complete a classe específica a capturar se o texto não puder virar inteiro, sem ocultar outros erros.",
+          "language": "python",
+          "code": "def ler_quantidade(texto):\n    try:\n        return int(texto)\n    except {{blank}} as erro:\n        return type(erro).__name__\n\ntry:\n    ler_quantidade(None)\n    propagou_outro = False\nexcept TypeError:\n    propagou_outro = True\n\n[ler_quantidade(\"lotado\"), propagou_outro]",
+          "answer": "ValueError",
+          "expected": ["ValueError", true],
+          "explanation": "O except captura o erro de conversão. type(erro).__name__ mostra o nome da classe capturada."
+        },
+        {
+          "id": "py-aplicado-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Quantidade registrada no estoque",
+          "question": "Leia uma quantidade inteira e recuse dados inválidos para o estoque.",
+          "language": "python",
+          "instructions": [
+            "texto é uma string. Use a conversão int(texto).",
+            "Retorne o inteiro se ele for não negativo. A conversão de texto inválido deve resultar em ValueError.",
+            "Se a conversão funcionar mas o resultado for negativo, levante ValueError. A mensagem é livre."
+          ],
+          "functionName": "ler_quantidade",
+          "initialCode": "def ler_quantidade(texto):\n    # Converta antes de verificar se a quantidade é negativa.\n    pass",
+          "solutionCode": "def ler_quantidade(texto):\n    quantidade = int(texto)\n    if quantidade < 0:\n        raise ValueError(\"A quantidade deve ser não negativa\")\n    return quantidade",
+          "tests": [
+            {
+              "label": "Inteiro com espaços nas pontas",
+              "args": [" 12 "],
+              "expected": 12
+            },
+            {
+              "label": "Zero é permitido",
+              "args": ["0"],
+              "expected": 0
+            },
+            {
+              "label": "Sinal positivo aceito por int",
+              "args": ["+4"],
+              "expected": 4
+            },
+            {
+              "label": "Texto fora do formato",
+              "args": ["três"],
+              "expectedError": "ValueError"
+            },
+            {
+              "label": "Número decimal em texto",
+              "args": ["4.5"],
+              "expectedError": "ValueError"
+            },
+            {
+              "label": "Quantidade negativa",
+              "args": ["-2"],
+              "expectedError": "ValueError"
+            },
+            {
+              "label": "Campo vazio",
+              "args": ["  "],
+              "expectedError": "ValueError"
+            }
+          ],
+          "hint": "Deixe int sinalizar a entrada inválida. Trate o inteiro negativo com raise depois da conversão.",
+          "explanation": "A conversão valida a forma do texto. A condição verifica se a quantidade faz sentido para o estoque."
+        }
+      ],
+      "position": 3,
+      "requires": ["py-aplicado-02"]
+    },
+    {
+      "id": "py-aplicado-04",
+      "title": "Linhas e cabeçalhos de CSV",
+      "objective": "Leia colunas pelo nome usando a biblioteca padrão e texto em memória.",
+      "skills": ["csv", "cabecalhos", "stringio"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-aplicado-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma vírgula dentro do nome",
+          "question": "Em um CSV separado por vírgulas, como escrever o valor Tinta, corante para que seja uma única coluna?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tinta, corante",
+              "value": "Tinta, corante",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tinta,, corante",
+              "value": "Tinta,, corante",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Tinta|corante",
+              "value": "Tinta|corante",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "\"Tinta, corante\"",
+              "value": "\"Tinta, corante\"",
+              "correct": true
+            }
+          ],
+          "explanation": "Campos entre aspas podem conter vírgulas. O leitor interpreta a pontuação interna como parte do valor."
+        },
+        {
+          "id": "py-aplicado-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Texto tratado como arquivo",
+          "question": "Complete o nome do objeto de io que oferece leitura de texto em memória.",
+          "content": "arquivo = io.{{blank}}(texto)",
+          "answer": "StringIO",
+          "explanation": "StringIO fornece uma interface de leitura para uma string, suficiente para o leitor de CSV."
+        },
+        {
+          "id": "py-aplicado-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Campo acessado pelo cabeçalho",
+          "question": "Complete o tipo de leitor que devolve um dicionário por linha.",
+          "language": "python",
+          "code": "import csv\nfrom io import StringIO\n\ntexto = \"\"\"nome,setor\n\"Corte, dobra\",papel\n\"\"\"\nlinha = next(csv.{{blank}}(StringIO(texto)))\nlinha[\"nome\"]",
+          "answer": "DictReader",
+          "expected": "Corte, dobra",
+          "explanation": "DictReader usa o cabeçalho para nomear os campos e interpreta as aspas da linha."
+        },
+        {
+          "id": "py-aplicado-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Nomes na lista de materiais",
+          "question": "Leia a coluna nome do CSV, mesmo que ela não seja a primeira.",
+          "language": "python",
+          "instructions": [
+            "texto é um CSV válido separado por vírgulas, com colunas nome e setor em qualquer ordem.",
+            "Use csv.DictReader e io.StringIO. Retorne os valores da coluna nome em uma lista na ordem das linhas. Preserve o conteúdo dos campos."
+          ],
+          "functionName": "nomes_do_csv",
+          "initialCode": "import csv\nfrom io import StringIO\n\ndef nomes_do_csv(texto):\n    # Leia as linhas pelo nome do cabeçalho.\n    pass",
+          "solutionCode": "import csv\nfrom io import StringIO\n\ndef nomes_do_csv(texto):\n    linhas = csv.DictReader(StringIO(texto, newline=\"\"))\n    return [linha[\"nome\"] for linha in linhas]",
+          "tests": [
+            {
+              "label": "Vírgula dentro de um campo",
+              "args": ["nome,setor\n\"Tinta, corante\",artes\nPincel,artes\n"],
+              "expected": ["Tinta, corante", "Pincel"]
+            },
+            {
+              "label": "Coluna nome na segunda posição",
+              "args": ["setor,nome\r\nartes,Lápis\r\npapel,Caderno\r\n"],
+              "expected": ["Lápis", "Caderno"]
+            },
+            {
+              "label": "Aspas duplicadas representam aspas no campo",
+              "args": ["nome,setor\n\"Caderno \"\"A\"\"\",papel\n"],
+              "expected": ["Caderno \"A\""]
+            },
+            {
+              "label": "Apenas o cabeçalho",
+              "args": ["nome,setor\n"],
+              "expected": []
+            }
+          ],
+          "hint": "Use StringIO para oferecer o texto ao leitor. Leia a chave nome de cada linha.",
+          "explanation": "Os cabeçalhos separam a lógica da ordem das colunas, e a biblioteca cuida de vírgulas e aspas internas."
+        }
+      ],
+      "position": 4,
+      "requires": ["py-aplicado-03"]
+    },
+    {
+      "id": "py-aplicado-05",
+      "title": "Contagens com Counter",
+      "objective": "Conte ocorrências com a biblioteca padrão e devolva a estrutura solicitada.",
+      "skills": ["counter", "contagens", "biblioteca-padrao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-aplicado-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma ferramenta pronta para contar",
+          "question": "Qual import disponibiliza a classe Counter?",
+          "options": [
+            {
+              "id": "a",
+              "label": "from collections import Counter",
+              "value": "from collections import Counter",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "from math import Counter",
+              "value": "from math import Counter",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "from csv import Counter",
+              "value": "from csv import Counter",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "from json import Counter",
+              "value": "from json import Counter",
+              "correct": false
+            }
+          ],
+          "explanation": "Counter faz parte de collections e constrói contagens a partir de um iterável."
+        },
+        {
+          "id": "py-aplicado-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Contador a partir de uma sequência",
+          "question": "Complete o nome da classe que conta os elementos repetidos da lista.",
+          "content": "from collections import Counter\ncontagens = {{blank}}(pedidos)",
+          "answer": "Counter",
+          "explanation": "O construtor recebe a lista e acumula uma entrada por valor distinto."
+        },
+        {
+          "id": "py-aplicado-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Frequência de uma etapa",
+          "question": "Complete a chave que devolve o número de pedidos no estado \"pronto\".",
+          "language": "python",
+          "code": "from collections import Counter\n\nestados = Counter([\"pronto\", \"revisão\", \"pronto\"])\nestados[{{blank}}]",
+          "answer": "\"pronto\"",
+          "expected": 2,
+          "explanation": "Cada chave no Counter guarda a quantidade de vezes em que o valor apareceu.",
+          "acceptedAnswers": ["'pronto'"]
+        },
+        {
+          "id": "py-aplicado-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Pedidos por estado",
+          "question": "Monte um mapa de contagens para o painel de pedidos.",
+          "language": "python",
+          "instructions": [
+            "estados é uma lista de strings. Conte os valores exatamente como chegam usando Counter.",
+            "Retorne um dict comum de estado para quantidade. Preserve a lista de entrada."
+          ],
+          "functionName": "resumir_estados",
+          "initialCode": "from collections import Counter\n\ndef resumir_estados(estados):\n    # Use Counter e devolva um dict.\n    pass",
+          "solutionCode": "from collections import Counter\n\ndef resumir_estados(estados):\n    return dict(Counter(estados))",
+          "tests": [
+            {
+              "label": "Estados repetidos",
+              "args": [["novo", "revisão", "novo", "pronto"]],
+              "expected": {
+                "novo": 2,
+                "revisão": 1,
+                "pronto": 1
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Textos com capitalização distinta",
+              "args": [["novo", "Novo"]],
+              "expected": {
+                "novo": 1,
+                "Novo": 1
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Um estado repetido",
+              "args": [["pronto", "pronto", "pronto"]],
+              "expected": {
+                "pronto": 3
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Sem pedidos",
+              "args": [[]],
+              "expected": {},
+              "preserveInput": true
+            }
+          ],
+          "hint": "Counter recebe a lista inteira. Para devolver o tipo pedido, converta o contador com dict.",
+          "explanation": "Counter concentra a contagem em uma operação. A conversão deixa o resultado no mesmo formato dos outros relatórios."
+        }
+      ],
+      "position": 5,
+      "requires": ["py-aplicado-04"]
+    },
+    {
+      "id": "py-aplicado-06",
+      "title": "Desafio do relatório da feira",
+      "objective": "Combine a leitura de CSV, a validação de linhas, a agregação e a ordenação.",
+      "skills": ["csv", "validacao", "agregacao-por-chave", "ordenacao"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "py-aplicado-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma linha ruim em um arquivo válido",
+          "question": "Onde tratar um ValueError na conversão numérica para continuar lendo as próximas vendas?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Em um único try que engloba o laço inteiro e termina a função no except",
+              "value": "Em um único try que engloba o laço inteiro e termina a função no except",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Em um try dentro do laço, com except que conta a linha ignorada e continua",
+              "value": "Em um try dentro do laço, com except que conta a linha ignorada e continua",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Antes de abrir o CSV, sem ler os campos",
+              "value": "Antes de abrir o CSV, sem ler os campos",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Depois do laço, sem capturar a conversão",
+              "value": "Depois do laço, sem capturar a conversão",
+              "correct": false
+            }
+          ],
+          "explanation": "Tratar o erro na volta atual do laço permite ignorar só aquela venda e examinar as seguintes."
+        },
+        {
+          "id": "py-aplicado-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Passar para a próxima venda",
+          "question": "Complete a palavra-chave que pula o restante da volta após encontrar uma quantidade negativa.",
+          "content": "for venda in vendas:\n    if venda[\"quantidade\"] < 0:\n        {{blank}}\n    total += venda[\"centavos\"]",
+          "answer": "continue",
+          "explanation": "continue encerra só a volta atual. A próxima linha ainda pode ser processada."
+        },
+        {
+          "id": "py-aplicado-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Ranking de bancas com a mesma venda",
+          "question": "Complete a segunda parte da chave para desempatar bancas de mesmo total pelo nome.",
+          "language": "python",
+          "code": "vendas = [{\"banca\": \"Suco\", \"centavos\": 800}, {\"banca\": \"Pão\", \"centavos\": 800},\n          {\"banca\": \"Fruta\", \"centavos\": 900}]\nordem = sorted(vendas, key=lambda linha: (-linha[\"centavos\"], {{blank}}))\n[linha[\"banca\"] for linha in ordem]",
+          "answer": "linha[\"banca\"]",
+          "expected": ["Fruta", "Pão", "Suco"],
+          "explanation": "O segundo valor da chave só decide a ordem quando os totais em centavos são iguais.",
+          "acceptedAnswers": ["linha['banca']"]
+        },
+        {
+          "id": "py-aplicado-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Relatório de vendas por banca",
+          "question": "Leia as vendas da feira e devolva o total geral, os subtotais em ordem e a quantidade de linhas ignoradas.",
+          "language": "python",
+          "instructions": [
+            "texto é um CSV bem formado, separado por vírgulas, com cabeçalhos banca, quantidade e preco_centavos em qualquer ordem. Cada linha de dados tem os três campos.",
+            "Retire os espaços nas pontas do nome da banca. Ignore a linha se o nome ficar vazio ou se quantidade ou preco_centavos falhar em int ou for negativo. Linhas em branco do arquivo não são registros. Valores zero são válidos.",
+            "Some quantidade vezes preco_centavos por banca. Preserve a grafia de cada banca após a limpeza, inclusive a capitalização.",
+            "Retorne um dicionário com \"total_centavos\", \"linhas_ignoradas\" e \"por_banca\". Em por_banca, retorne uma lista de dicionários com \"banca\" e \"centavos\". Ordene do maior para o menor total e, no empate, pelo nome crescente na ordem do Python.",
+            "Inclua bancas com vendas válidas que somam zero. Se nenhuma venda for válida, use total 0 e lista vazia."
+          ],
+          "functionName": "resumir_vendas",
+          "initialCode": "import csv\nfrom io import StringIO\n\ndef resumir_vendas(texto):\n    # Valide as linhas, acumule os subtotais e monte o relatório.\n    pass",
+          "solutionCode": "import csv\nfrom io import StringIO\n\ndef resumir_vendas(texto):\n    totais = {}\n    ignoradas = 0\n    linhas = csv.DictReader(StringIO(texto, newline=\"\"))\n\n    for linha in linhas:\n        banca = linha[\"banca\"].strip()\n        try:\n            quantidade = int(linha[\"quantidade\"])\n            preco = int(linha[\"preco_centavos\"])\n        except ValueError:\n            ignoradas += 1\n            continue\n\n        if not banca or quantidade < 0 or preco < 0:\n            ignoradas += 1\n            continue\n\n        totais[banca] = totais.get(banca, 0) + quantidade * preco\n\n    por_banca = [{\"banca\": banca, \"centavos\": total} for banca, total in totais.items()]\n    por_banca = sorted(por_banca, key=lambda linha: (-linha[\"centavos\"], linha[\"banca\"]))\n    return {\n        \"total_centavos\": sum(totais.values()),\n        \"linhas_ignoradas\": ignoradas,\n        \"por_banca\": por_banca,\n    }",
+          "tests": [
+            {
+              "label": "Totais, empate e uma banca em mais de uma linha",
+              "args": [
+                "banca,quantidade,preco_centavos\nPão,2,300\nSuco,1,800\nPão,1,200\nFruta,3,300\n"
+              ],
+              "expected": {
+                "total_centavos": 2500,
+                "linhas_ignoradas": 0,
+                "por_banca": [
+                  {
+                    "banca": "Fruta",
+                    "centavos": 900
+                  },
+                  {
+                    "banca": "Pão",
+                    "centavos": 800
+                  },
+                  {
+                    "banca": "Suco",
+                    "centavos": 800
+                  }
+                ]
+              }
+            },
+            {
+              "label": "Banca com vírgula, campo sujo e registros inválidos entre vendas",
+              "args": [
+                "banca,quantidade,preco_centavos\n\" Café, chá \",2,450\nErvas,x,100\n,1,400\n\"   \",3,40\nPão,2,-5\n\" Café, chá \",1,50\n"
+              ],
+              "expected": {
+                "total_centavos": 950,
+                "linhas_ignoradas": 4,
+                "por_banca": [
+                  {
+                    "banca": "Café, chá",
+                    "centavos": 950
+                  }
+                ]
+              }
+            },
+            {
+              "label": "Cabeçalho em outra ordem, linha em branco e vendas com zero",
+              "args": [
+                "preco_centavos,quantidade,banca\r\n150,0,Chá\r\n\r\n0,2,Arte\r\n90,-1,Tecido\r\n"
+              ],
+              "expected": {
+                "total_centavos": 0,
+                "linhas_ignoradas": 1,
+                "por_banca": [
+                  {
+                    "banca": "Arte",
+                    "centavos": 0
+                  },
+                  {
+                    "banca": "Chá",
+                    "centavos": 0
+                  }
+                ]
+              }
+            },
+            {
+              "label": "Somente linhas inválidas",
+              "args": ["banca,quantidade,preco_centavos\nColagem,,300\nLivros,1,2.50\n"],
+              "expected": {
+                "total_centavos": 0,
+                "linhas_ignoradas": 2,
+                "por_banca": []
+              }
+            },
+            {
+              "label": "Grafia preservada após retirar espaços",
+              "args": ["banca,quantidade,preco_centavos\n Arte ,1,10\narte,1,10\n"],
+              "expected": {
+                "total_centavos": 20,
+                "linhas_ignoradas": 0,
+                "por_banca": [
+                  {
+                    "banca": "Arte",
+                    "centavos": 10
+                  },
+                  {
+                    "banca": "arte",
+                    "centavos": 10
+                  }
+                ]
+              }
+            },
+            {
+              "label": "CSV só com cabeçalho",
+              "args": ["banca,quantidade,preco_centavos\n"],
+              "expected": {
+                "total_centavos": 0,
+                "linhas_ignoradas": 0,
+                "por_banca": []
+              }
+            }
+          ],
+          "hint": "Trate e descarte cada linha inválida antes de atualizar o dicionário. Converta os subtotais em registros e só então ordene.",
+          "explanation": "A leitura produz registros por cabeçalho. Cada venda válida atualiza um subtotal, e a chave de ordenação dá um resultado previsível nos empates."
+        }
+      ],
+      "position": 6,
+      "requires": ["py-aplicado-05"]
+    }
+  ]
+}

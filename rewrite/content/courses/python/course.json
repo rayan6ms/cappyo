@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "python",
+  "title": "Python do zero à prática",
+  "description": "Pratique lógica, funções, coleções e pequenos fluxos de dados em Python no navegador.",
+  "locale": "pt-BR",
+  "language": "python",
+  "version": 1,
+  "mode": "practice",
+  "prerequisites": [],
+  "runner": {
+    "id": "pyodide",
+    "package": "pyodide",
+    "version": "314.0.8"
+  },
+  "modules": [
+    {
+      "id": "py-fundamentos",
+      "title": "Fundamentos do Python",
+      "level": "iniciante",
+      "file": "modules/01-fundamentos.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "py-controle",
+      "title": "Decisões e repetição",
+      "level": "iniciante",
+      "file": "modules/02-decisoes-e-repeticao.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    },
+    {
+      "id": "py-funcoes",
+      "title": "Funções e escopo",
+      "level": "iniciante",
+      "file": "modules/03-funcoes-e-escopo.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "py-colecoes",
+      "title": "Listas, dicionários e conjuntos",
+      "level": "iniciante-avancando",
+      "file": "modules/04-listas-dicionarios-e-conjuntos.json",
+      "lessonCount": 7,
+      "exerciseCount": 28
+    },
+    {
+      "id": "py-aplicado",
+      "title": "Python aplicado a dados",
+      "level": "intermediario-inicial",
+      "file": "modules/05-python-aplicado.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    }
+  ]
+}

@@ -1,0 +1,867 @@
+{
+  "id": "py-colecoes",
+  "title": "Listas, dicionários e conjuntos",
+  "level": "iniciante-avancando",
+  "description": "Organize sequências, chaves e valores e aplique essas estruturas a pequenos registros.",
+  "position": 4,
+  "lessons": [
+    {
+      "id": "py-colecoes-01",
+      "title": "Índices e fatias de listas",
+      "objective": "Acesse posições de uma lista e copie um intervalo de itens.",
+      "skills": ["listas", "indices", "fatias"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-colecoes-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Escolha pelo início da fila",
+          "question": "Qual é o índice do primeiro valor de uma lista não vazia em Python?",
+          "options": [
+            {
+              "id": "a",
+              "label": "1",
+              "value": "1",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "-1",
+              "value": "-1",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "0",
+              "value": "0",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "len(lista)",
+              "value": "len(lista)",
+              "correct": false
+            }
+          ],
+          "explanation": "A contagem de índices começa em zero."
+        },
+        {
+          "id": "py-colecoes-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "O último valor da lista",
+          "question": "Complete o índice negativo que acessa o último elemento.",
+          "content": "ultima_senha = senhas[{{blank}}]",
+          "answer": "-1",
+          "explanation": "O índice -1 conta uma posição a partir do fim."
+        },
+        {
+          "id": "py-colecoes-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Dois pedidos sem remover da fila",
+          "question": "Complete o limite exclusivo para a fatia com os dois primeiros pedidos.",
+          "language": "python",
+          "code": "pedidos = [\"chá\", \"suco\", \"água\"]\npedidos[:{{blank}}]",
+          "answer": "2",
+          "expected": ["chá", "suco"],
+          "explanation": "A fatia começa em zero quando o início é omitido e para antes do índice 2."
+        },
+        {
+          "id": "py-colecoes-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Prévia da lista de espera",
+          "question": "Crie uma nova lista com os próximos nomes que aparecem na fila.",
+          "language": "python",
+          "instructions": [
+            "fila é uma lista de nomes. limite é um inteiro não negativo.",
+            "Retorne até limite nomes da frente da fila, na mesma ordem, em uma nova lista. Preserve a lista de entrada."
+          ],
+          "functionName": "proximos_da_fila",
+          "initialCode": "def proximos_da_fila(fila, limite):\n    # Use uma fatia a partir do início.\n    pass",
+          "solutionCode": "def proximos_da_fila(fila, limite):\n    return fila[:limite]",
+          "tests": [
+            {
+              "label": "Somente os primeiros nomes",
+              "args": [["Lia", "Téo", "Luís"], 2],
+              "expected": ["Lia", "Téo"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Limite maior que a fila",
+              "args": [["Cris"], 5],
+              "expected": ["Cris"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Prévia de zero pessoas",
+              "args": [["Nina"], 0],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Fila vazia",
+              "args": [[], 3],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            }
+          ],
+          "hint": "Uma fatia curta pode usar só o limite depois dos dois-pontos.",
+          "explanation": "A fatia produz uma nova lista. Se o limite ultrapassar a lista, ela usa apenas os elementos existentes."
+        }
+      ],
+      "position": 1,
+      "requires": ["py-funcoes-05"]
+    },
+    {
+      "id": "py-colecoes-02",
+      "title": "Transformar e filtrar listas",
+      "objective": "Crie novas listas com uma expressão e uma condição opcional.",
+      "skills": ["compreensoes", "filtros", "transformacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-colecoes-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Resultado de uma compreensão",
+          "question": "Qual lista resulta de [x * 2 for x in [1, 4, 5] if x > 1]?",
+          "options": [
+            {
+              "id": "a",
+              "label": "[2, 8, 10]",
+              "value": "[2, 8, 10]",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "[1, 4, 5]",
+              "value": "[1, 4, 5]",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "[4, 5]",
+              "value": "[4, 5]",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "[8, 10]",
+              "value": "[8, 10]",
+              "correct": true
+            }
+          ],
+          "explanation": "O filtro aceita 4 e 5. A expressão inicial multiplica os valores aceitos."
+        },
+        {
+          "id": "py-colecoes-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Opção de filtro no fim",
+          "question": "Complete a palavra-chave que introduz a condição da compreensão.",
+          "content": "[n for n in numeros {{blank}} n > 0]",
+          "answer": "if",
+          "explanation": "Depois do for, if restringe os elementos que entram no resultado."
+        },
+        {
+          "id": "py-colecoes-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Somente os turnos de uma hora ou mais",
+          "question": "Complete a comparação para incluir saldos a partir de 60, inclusive.",
+          "language": "python",
+          "code": "saldos = [-30, 25, 60, 75, 0, 125]\n[valor for valor in saldos if valor {{blank}} 60]",
+          "answer": ">=",
+          "expected": [60, 75, 125],
+          "explanation": ">= inclui o limite e mantém a ordem dos elementos aceitos."
+        },
+        {
+          "id": "py-colecoes-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Horas completas de oficina",
+          "question": "Converta as durações das oficinas que chegam a pelo menos uma hora.",
+          "language": "python",
+          "instructions": [
+            "duracoes contém inteiros não negativos em minutos.",
+            "Ignore durações menores que 60. Converta as demais para horas completas com divisão inteira.",
+            "Retorne uma nova lista na ordem das durações de entrada. Preserve duracoes."
+          ],
+          "functionName": "horas_das_oficinas",
+          "initialCode": "def horas_das_oficinas(duracoes):\n    # Filtre por duração e converta os valores aceitos.\n    pass",
+          "solutionCode": "def horas_das_oficinas(duracoes):\n    return [minutos // 60 for minutos in duracoes if minutos >= 60]",
+          "tests": [
+            {
+              "label": "Mistura de durações",
+              "args": [[45, 60, 125, 90]],
+              "expected": [1, 2, 1],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Nenhuma oficina de uma hora",
+              "args": [[0, 30, 59]],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Mesma hora completa repetida",
+              "args": [[60, 61, 119]],
+              "expected": [1, 1, 1],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Nenhuma duração",
+              "args": [[]],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            }
+          ],
+          "hint": "Na compreensão, escreva o cálculo antes do for e a condição depois dele.",
+          "explanation": "O filtro determina quais durações entram. A divisão inteira transforma cada duração aceita."
+        }
+      ],
+      "position": 2,
+      "requires": ["py-colecoes-01"]
+    },
+    {
+      "id": "py-colecoes-03",
+      "title": "Dicionários e chaves ausentes",
+      "objective": "Busque valores por chave e defina um retorno quando a chave não existe.",
+      "skills": ["dicionarios", "chaves", "get"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-colecoes-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "O que acontece com uma chave ausente",
+          "question": "Para estoque = {\"cola\": 3}, qual expressão retorna 0 quando a chave \"pincel\" está ausente?",
+          "options": [
+            {
+              "id": "a",
+              "label": "estoque.get(\"pincel\", 0)",
+              "value": "estoque.get(\"pincel\", 0)",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "estoque[\"pincel\"]",
+              "value": "estoque[\"pincel\"]",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "estoque[\"pincel\", 0]",
+              "value": "estoque[\"pincel\", 0]",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "estoque.get(0, \"pincel\")",
+              "value": "estoque.get(0, \"pincel\")",
+              "correct": false
+            }
+          ],
+          "explanation": "get recebe a chave e o valor padrão a usar se ela estiver ausente."
+        },
+        {
+          "id": "py-colecoes-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Leitura com valor padrão",
+          "question": "Complete o nome do método que consulta uma chave sem lançar KeyError quando ela falta.",
+          "content": "disponiveis = estoque.{{blank}}(\"papel\", 0)",
+          "answer": "get",
+          "explanation": "O segundo argumento de get define o retorno para a chave ausente."
+        },
+        {
+          "id": "py-colecoes-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Fichas disponíveis no balcão",
+          "question": "Complete com a chave que devolve o número de fichas de visitante.",
+          "language": "python",
+          "code": "fichas = {\"visitante\": 8, \"monitor\": 3}\nfichas.get({{blank}}, 0)",
+          "answer": "\"visitante\"",
+          "expected": 8,
+          "explanation": "As chaves do exemplo são strings. \"visitante\" consulta a categoria certa.",
+          "acceptedAnswers": ["'visitante'"]
+        },
+        {
+          "id": "py-colecoes-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Vagas por sala",
+          "question": "Informe a quantidade de vagas e use zero para salas que não constam na tabela.",
+          "language": "python",
+          "instructions": [
+            "vagas_por_sala é um dicionário que associa nomes de salas a números inteiros não negativos.",
+            "Retorne a quantidade da sala pedida se existir. Retorne 0 quando a chave estiver ausente. Preserve o dicionário."
+          ],
+          "functionName": "vagas_de",
+          "initialCode": "def vagas_de(vagas_por_sala, sala):\n    # Consulte a chave com um valor padrão.\n    pass",
+          "solutionCode": "def vagas_de(vagas_por_sala, sala):\n    return vagas_por_sala.get(sala, 0)",
+          "tests": [
+            {
+              "label": "Sala cadastrada",
+              "args": [
+                {
+                  "norte": 3,
+                  "sul": 5
+                },
+                "sul"
+              ],
+              "expected": 5,
+              "preserveInput": true
+            },
+            {
+              "label": "Sala desconhecida",
+              "args": [
+                {
+                  "norte": 3
+                },
+                "leste"
+              ],
+              "expected": 0,
+              "preserveInput": true
+            },
+            {
+              "label": "Sala cadastrada porém cheia",
+              "args": [
+                {
+                  "norte": 0
+                },
+                "norte"
+              ],
+              "expected": 0,
+              "preserveInput": true
+            },
+            {
+              "label": "Nenhuma sala cadastrada",
+              "args": [{}, "sul"],
+              "expected": 0,
+              "preserveInput": true
+            }
+          ],
+          "hint": "Passe a sala como primeiro argumento de get e o padrão como segundo.",
+          "explanation": "A leitura devolve um número e deixa a tabela de vagas intacta."
+        }
+      ],
+      "position": 3,
+      "requires": ["py-colecoes-02"]
+    },
+    {
+      "id": "py-colecoes-04",
+      "title": "Contar ocorrências em dicionários",
+      "objective": "Atualize um contador por chave enquanto percorre uma lista.",
+      "skills": ["dicionarios", "contagens", "acumulacao-por-chave"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-colecoes-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma contagem que continua crescendo",
+          "question": "Qual linha aumenta a contagem da chave material mesmo quando ela aparece pela primeira vez?",
+          "options": [
+            {
+              "id": "a",
+              "label": "contagem[material] = 1",
+              "value": "contagem[material] = 1",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "contagem[material] = contagem.get(material, 0) + 1",
+              "value": "contagem[material] = contagem.get(material, 0) + 1",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "contagem[material] = contagem.get(material, 1) + 1",
+              "value": "contagem[material] = contagem.get(material, 1) + 1",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "contagem[material] += 1",
+              "value": "contagem[material] += 1",
+              "correct": false
+            }
+          ],
+          "explanation": "get começa em zero quando a chave falta e recupera o total anterior nas próximas ocorrências."
+        },
+        {
+          "id": "py-colecoes-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "O primeiro valor do contador",
+          "question": "Complete o valor padrão para fazer a primeira ocorrência resultar em 1.",
+          "content": "contagem[tipo] = contagem.get(tipo, {{blank}}) + 1",
+          "answer": "0",
+          "explanation": "A primeira ocorrência soma 1 a uma contagem inicial de zero."
+        },
+        {
+          "id": "py-colecoes-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Pedidos por tipo",
+          "question": "Complete o valor a adicionar à contagem a cada ocorrência.",
+          "language": "python",
+          "code": "pedidos = [\"tinta\", \"cola\", \"tinta\"]\ncontagem = {}\nfor tipo in pedidos:\n    contagem[tipo] = contagem.get(tipo, 0) {{blank}}\ncontagem",
+          "answer": "+ 1",
+          "expected": {
+            "tinta": 2,
+            "cola": 1
+          },
+          "explanation": "Cada passagem incrementa apenas a chave lida naquela volta.",
+          "acceptedAnswers": ["+1"]
+        },
+        {
+          "id": "py-colecoes-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Quantidade de materiais solicitados",
+          "question": "Agrupe os pedidos pelo tipo de material e conte as ocorrências.",
+          "language": "python",
+          "instructions": [
+            "pedidos contém strings com o nome de cada material. Compare os nomes exatamente como chegam.",
+            "Retorne um novo dicionário com o número de vezes que cada nome aparece. Para entrada vazia, retorne {}."
+          ],
+          "functionName": "contar_materiais",
+          "initialCode": "def contar_materiais(pedidos):\n    # Atualize uma chave por pedido.\n    pass",
+          "solutionCode": "def contar_materiais(pedidos):\n    contagem = {}\n    for material in pedidos:\n        contagem[material] = contagem.get(material, 0) + 1\n    return contagem",
+          "tests": [
+            {
+              "label": "Materiais repetidos e separados na fila",
+              "args": [["papel", "cola", "papel", "tinta", "cola"]],
+              "expected": {
+                "papel": 2,
+                "cola": 2,
+                "tinta": 1
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Maiúsculas distinguem nomes",
+              "args": [["Papel", "papel", "Papel"]],
+              "expected": {
+                "Papel": 2,
+                "papel": 1
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Pedido único",
+              "args": [["lápis"]],
+              "expected": {
+                "lápis": 1
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Nenhum pedido",
+              "args": [[]],
+              "expected": {},
+              "preserveInput": true
+            }
+          ],
+          "hint": "Para cada nome, leia a contagem atual com get e grave o resultado da soma.",
+          "explanation": "O dicionário acumula uma contagem independente para cada material."
+        }
+      ],
+      "position": 4,
+      "requires": ["py-colecoes-03"]
+    },
+    {
+      "id": "py-colecoes-05",
+      "title": "Tuplas e desempacotamento",
+      "objective": "Separe valores de um par e numere elementos com enumerate.",
+      "skills": ["tuplas", "desempacotamento", "enumerate"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-colecoes-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um par de posição e valor",
+          "question": "O que enumerate([\"terça\", \"quinta\"], start=1) produz primeiro?",
+          "options": [
+            {
+              "id": "a",
+              "label": "(\"terça\", 1)",
+              "value": "(\"terça\", 1)",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "(\"terça\", \"quinta\")",
+              "value": "(\"terça\", \"quinta\")",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "(1, \"terça\")",
+              "value": "(1, \"terça\")",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "(0, \"terça\")",
+              "value": "(0, \"terça\")",
+              "correct": false
+            }
+          ],
+          "explanation": "enumerate entrega um par com posição e elemento. start define a posição inicial."
+        },
+        {
+          "id": "py-colecoes-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Dois nomes para um par",
+          "question": "Complete o segundo nome para guardar o número da sala.",
+          "content": "andar, {{blank}} = (2, 205)\netiqueta = f\"Sala {sala}\"",
+          "answer": "sala",
+          "explanation": "O desempacotamento atribui um valor do par a cada nome, na mesma ordem."
+        },
+        {
+          "id": "py-colecoes-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Numeração da estante",
+          "question": "Complete o valor de start para numerar a primeira prateleira com 1.",
+          "language": "python",
+          "code": "prateleiras = [\"Contos\", \"Ciência\"]\n[f\"{posicao}. {nome}\" for posicao, nome in enumerate(prateleiras, start={{blank}})]",
+          "answer": "1",
+          "expected": ["1. Contos", "2. Ciência"],
+          "explanation": "A posição começa em 1 e acompanha cada nome no par."
+        },
+        {
+          "id": "py-colecoes-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Lista numerada de tarefas",
+          "question": "Monte uma lista de frases que numera as tarefas na ordem recebida.",
+          "language": "python",
+          "instructions": [
+            "tarefas é uma lista de strings. A primeira posição é 1.",
+            "Retorne uma nova lista de strings no formato “1. Abrir a sala”. Conserve o texto de cada tarefa sem alterações."
+          ],
+          "functionName": "numerar_tarefas",
+          "initialCode": "def numerar_tarefas(tarefas):\n    # Desempacote posição e tarefa ao percorrer a lista.\n    pass",
+          "solutionCode": "def numerar_tarefas(tarefas):\n    return [f\"{posicao}. {tarefa}\" for posicao, tarefa in enumerate(tarefas, start=1)]",
+          "tests": [
+            {
+              "label": "Duas tarefas",
+              "args": [["Abrir a sala", "Ligar o projetor"]],
+              "expected": ["1. Abrir a sala", "2. Ligar o projetor"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Tarefa com acento",
+              "args": [["Revisar o áudio"]],
+              "expected": ["1. Revisar o áudio"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Tarefas repetidas recebem números próprios",
+              "args": [["Revisar", "Revisar"]],
+              "expected": ["1. Revisar", "2. Revisar"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Nenhuma tarefa",
+              "args": [[]],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            }
+          ],
+          "hint": "Use enumerate com start=1 e receba cada par em dois nomes.",
+          "explanation": "A numeração acompanha a ordem da lista e não depende de o texto se repetir."
+        }
+      ],
+      "position": 5,
+      "requires": ["py-colecoes-04"]
+    },
+    {
+      "id": "py-colecoes-06",
+      "title": "Conjuntos e valores únicos",
+      "objective": "Use um conjunto para remover repetições e produza uma lista com ordem definida.",
+      "skills": ["conjuntos", "duplicatas", "ordenacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-colecoes-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Conjunto vazio",
+          "question": "Qual expressão cria um conjunto vazio em Python?",
+          "options": [
+            {
+              "id": "a",
+              "label": "{}",
+              "value": "{}",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "[]",
+              "value": "[]",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "()",
+              "value": "()",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "set()",
+              "value": "set()",
+              "correct": true
+            }
+          ],
+          "explanation": "set() cria um conjunto vazio. As chaves vazias, {}, criam um dicionário."
+        },
+        {
+          "id": "py-colecoes-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Um item de cada tipo",
+          "question": "Complete a função que transforma uma sequência de nomes em um conjunto.",
+          "content": "unicos = {{blank}}(nomes)",
+          "answer": "set",
+          "explanation": "O conjunto conserva apenas um item para cada valor distinto."
+        },
+        {
+          "id": "py-colecoes-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Categorias em ordem",
+          "question": "Complete com a função que retorna os itens do conjunto em uma nova lista ordenada.",
+          "language": "python",
+          "code": "categorias = [\"música\", \"dança\", \"música\", \"artes\"]\n{{blank}}(set(categorias))",
+          "answer": "sorted",
+          "expected": ["artes", "dança", "música"],
+          "explanation": "O conjunto remove a repetição e sorted estabelece a ordem da saída."
+        },
+        {
+          "id": "py-colecoes-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Etiquetas únicas da feira",
+          "question": "Faça uma lista ordenada dos temas cadastrados na feira.",
+          "language": "python",
+          "instructions": [
+            "temas é uma lista de strings. Retire espaços das pontas, converta para minúsculas e descarte textos vazios.",
+            "Remova as repetições após a limpeza e retorne uma lista em ordem crescente pelo sorted padrão de Python."
+          ],
+          "functionName": "temas_unicos",
+          "initialCode": "def temas_unicos(temas):\n    # Limpe cada tema antes de adicioná-lo ao conjunto.\n    pass",
+          "solutionCode": "def temas_unicos(temas):\n    unicos = set()\n    for tema in temas:\n        limpo = tema.strip().lower()\n        if limpo:\n            unicos.add(limpo)\n    return sorted(unicos)",
+          "tests": [
+            {
+              "label": "Espaços e variação de caixa",
+              "args": [[" MÚSICA ", "dança", "música", "artes"]],
+              "expected": ["artes", "dança", "música"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Campos vazios ignorados",
+              "args": [[" ", " CÓDIGO ", "\t"]],
+              "expected": ["código"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Ordem de strings do Python",
+              "args": [["ÁGUA", "acervo"]],
+              "expected": ["acervo", "água"],
+              "preserveInput": true,
+              "returnsNewReference": true
+            },
+            {
+              "label": "Lista vazia",
+              "args": [[]],
+              "expected": [],
+              "preserveInput": true,
+              "returnsNewReference": true
+            }
+          ],
+          "hint": "Crie um conjunto vazio, adicione cada tema limpo e ordene só no final.",
+          "explanation": "A limpeza acontece antes da deduplicação, e a ordem final vem de sorted."
+        }
+      ],
+      "position": 6,
+      "requires": ["py-colecoes-05"]
+    },
+    {
+      "id": "py-colecoes-07",
+      "title": "Desafio das presenças por atividade",
+      "objective": "Combine listas, pares, dicionários e conjuntos para resumir presenças.",
+      "skills": ["listas", "desempacotamento", "dicionarios", "conjuntos"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "py-colecoes-07-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Contar uma presença por atividade",
+          "question": "Qual estrutura ajuda a guardar as pessoas distintas de cada atividade antes de contar?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um dicionário que associa cada atividade a um conjunto de pessoas",
+              "value": "Um dicionário que associa cada atividade a um conjunto de pessoas",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Uma string com os nomes de todas as atividades",
+              "value": "Uma string com os nomes de todas as atividades",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Uma tupla com apenas o último registro",
+              "value": "Uma tupla com apenas o último registro",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Um número inteiro para copiar todos os nomes",
+              "value": "Um número inteiro para copiar todos os nomes",
+              "correct": false
+            }
+          ],
+          "explanation": "O dicionário separa as atividades e cada conjunto remove repetições dentro da própria atividade."
+        },
+        {
+          "id": "py-colecoes-07-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Adicionar uma presença",
+          "question": "Complete o nome do método para incluir um nome em um conjunto.",
+          "content": "pessoas_da_atividade.{{blank}}(pessoa)",
+          "answer": "add",
+          "explanation": "Quando a pessoa já está no conjunto, add mantém uma única ocorrência."
+        },
+        {
+          "id": "py-colecoes-07-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Pares de atividade e pessoa",
+          "question": "Complete o segundo nome do par para registrar apenas os nomes das pessoas.",
+          "language": "python",
+          "code": "registros = [[\"desenho\", \"Lia\"], [\"leitura\", \"Téo\"]]\npessoas = set()\nfor atividade, {{blank}} in registros:\n    pessoas.add(pessoa)\nsorted(pessoas)",
+          "answer": "pessoa",
+          "expected": ["Lia", "Téo"],
+          "explanation": "O segundo item de cada registro é o nome que entra no conjunto."
+        },
+        {
+          "id": "py-colecoes-07-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Resumo de participação",
+          "question": "Conte as presenças por atividade e prepare uma lista geral de participantes.",
+          "language": "python",
+          "instructions": [
+            "Cada item de registros é uma lista de dois textos na ordem atividade e pessoa. Use os textos como recebidos.",
+            "Em \"por_atividade\", associe cada atividade ao número de pessoas distintas que participaram dela.",
+            "Em \"pessoas\", devolva a lista de todos os nomes distintos em ordem crescente do Python.",
+            "Retorne um dicionário com essas duas chaves, inclusive quando registros estiver vazio."
+          ],
+          "functionName": "resumir_presencas",
+          "initialCode": "def resumir_presencas(registros):\n    # Separe um conjunto por atividade e reúna os nomes.\n    pass",
+          "solutionCode": "def resumir_presencas(registros):\n    grupos = {}\n    pessoas = set()\n    for atividade, pessoa in registros:\n        if atividade not in grupos:\n            grupos[atividade] = set()\n        grupos[atividade].add(pessoa)\n        pessoas.add(pessoa)\n    por_atividade = {atividade: len(grupo) for atividade, grupo in grupos.items()}\n    return {\"por_atividade\": por_atividade, \"pessoas\": sorted(pessoas)}",
+          "tests": [
+            {
+              "label": "Duplicatas internas e participação em duas atividades",
+              "args": [
+                [
+                  ["desenho", "Lia"],
+                  ["leitura", "Téo"],
+                  ["desenho", "Lia"],
+                  ["leitura", "Lia"]
+                ]
+              ],
+              "expected": {
+                "por_atividade": {
+                  "desenho": 1,
+                  "leitura": 2
+                },
+                "pessoas": ["Lia", "Téo"]
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "A lista geral é ordenada",
+              "args": [
+                [
+                  ["colagem", "Rui"],
+                  ["colagem", "Ana"],
+                  ["barro", "Ana"]
+                ]
+              ],
+              "expected": {
+                "por_atividade": {
+                  "colagem": 2,
+                  "barro": 1
+                },
+                "pessoas": ["Ana", "Rui"]
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Uma presença repetida três vezes",
+              "args": [
+                [
+                  ["fio", "Bia"],
+                  ["fio", "Bia"],
+                  ["fio", "Bia"]
+                ]
+              ],
+              "expected": {
+                "por_atividade": {
+                  "fio": 1
+                },
+                "pessoas": ["Bia"]
+              },
+              "preserveInput": true
+            },
+            {
+              "label": "Sem presenças",
+              "args": [[]],
+              "expected": {
+                "por_atividade": {},
+                "pessoas": []
+              },
+              "preserveInput": true
+            }
+          ],
+          "hint": "Crie um conjunto novo para cada atividade que aparecer e use outro conjunto para os nomes de todas elas. Use grupos.items() para percorrer cada atividade e seu conjunto de pessoas.",
+          "explanation": "Uma pessoa pode contar em várias atividades, mas só uma vez dentro de cada atividade e na lista geral."
+        }
+      ],
+      "position": 7,
+      "requires": ["py-colecoes-06"]
+    }
+  ]
+}

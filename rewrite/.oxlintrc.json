@@ -18,7 +18,7 @@
   },
   "overrides": [
     {
-      "files": ["apps/web/src/runners/*.ts"],
+      "files": ["apps/web/src/runners/*.ts", "apps/playground/src/*.worker.ts"],
       "rules": {
         "unicorn/require-post-message-target-origin": "off"
       }

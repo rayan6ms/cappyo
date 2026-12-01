@@ -5,11 +5,12 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "bun build src/sandbox.ts --outfile dist/sandbox.js --target browser --minify && cp -r public/. dist/",
+    "build": "bun scripts/build.mjs",
     "test": "vitest run"
   },
   "dependencies": {
-    "@cappyo/content-build": "workspace:*"
+    "@cappyo/content-build": "workspace:*",
+    "pyodide": "314.0.8"
   },
   "devDependencies": {
     "vitest": "5.1.2"

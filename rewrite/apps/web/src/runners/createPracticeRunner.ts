@@ -1,9 +1,11 @@
 import type { DomPlaygroundHost } from "./domRunner";
+import type { RunnerExecutionPhase } from "./pyodideRunner";
 import type { PracticeRunner, RunnerRequest, RunnerResult } from "./types";
 
 export interface PracticeRunnerContext {
   courseId?: string;
   domHost?: DomPlaygroundHost;
+  onStatusChange?: (phase: RunnerExecutionPhase) => void;
 }
 
 export function createPracticeRunner(
@@ -33,6 +35,13 @@ export function createPracticeRunner(
       }
       const mod = await import("./domRunner");
       activeRunner = mod.createDomRunner(context.courseId ?? "html", context.domHost);
+      return activeRunner;
+    }
+    if (runnerId === "pyodide") {
+      const mod = await import("./pyodideRunner");
+      activeRunner = mod.createPyodideRunner(
+        context.onStatusChange !== undefined ? { onStatusChange: context.onStatusChange } : {},
+      );
       return activeRunner;
     }
     throw new Error(`Ambiente de execução "${runnerId}" não suportado.`);

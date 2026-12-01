@@ -78,7 +78,27 @@ describe("Cappyo content build pipeline", () => {
     const sqlCourse = result.catalog.courses.find((course) => course.id === "sql");
     const htmlCourse = result.catalog.courses.find((course) => course.id === "html");
     const cssCourse = result.catalog.courses.find((course) => course.id === "css");
-    expect(result.catalog.courses).toHaveLength(4);
+    const pythonCourse = result.catalog.courses.find((course) => course.id === "python");
+    expect(result.catalog.courses).toHaveLength(5);
+    expect(pythonCourse?.id).toBe("python");
+    expect(pythonCourse?.runner.id).toBe("pyodide");
+    expect(pythonCourse?.modules).toHaveLength(5);
+    expect(pythonCourse?.modules.reduce((sum, mod) => sum + mod.lessonCount, 0)).toBe(29);
+    expect(pythonCourse?.modules.reduce((sum, mod) => sum + mod.exerciseCount, 0)).toBe(116);
+    const pythonLessons = result.lessonFiles.filter(
+      (entry) => entry.document.courseId === "python",
+    );
+    expect(pythonLessons).toHaveLength(29);
+    const pythonWritingTests = pythonLessons.reduce(
+      (sum, entry) =>
+        sum +
+        entry.document.exercises.reduce(
+          (exSum, ex) => exSum + (ex.type === "code-writing" ? (ex.tests?.length ?? 0) : 0),
+          0,
+        ),
+      0,
+    );
+    expect(pythonWritingTests).toBe(121);
     expect(cssCourse?.id).toBe("css");
     expect(cssCourse?.runner.id).toBe("css-dom");
     expect(cssCourse?.modules).toHaveLength(5);

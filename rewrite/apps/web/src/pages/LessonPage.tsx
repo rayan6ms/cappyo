@@ -159,6 +159,7 @@ export default function LessonPage() {
     Record<string, ExerciseFeedback>
   >({});
   const [running, setRunning] = createSignal(false);
+  const [runPhase, setRunPhase] = createSignal<"idle" | "loading" | "running">("idle");
   const [draftStatus, setDraftStatus] = createSignal("Rascunhos salvos neste navegador");
   const checkpointSubmissionIds = new Map<string, string>();
 
@@ -213,6 +214,7 @@ export default function LessonPage() {
           runner = createPracticeRunner(loadedLesson.runner.id, {
             courseId: loadedLesson.courseId,
             domHost,
+            onStatusChange: setRunPhase,
           });
           const initialDrafts: Record<string, string> = {};
           for (const ex of loadedLesson.exercises) {
@@ -549,6 +551,7 @@ export default function LessonPage() {
     runner ??= createPracticeRunner(currentLesson.runner.id, {
       courseId: currentLesson.courseId,
       domHost,
+      onStatusChange: setRunPhase,
     });
 
     const isExecutable = exercise.type === "code-completion" || exercise.type === "code-writing";
@@ -573,6 +576,7 @@ export default function LessonPage() {
       }
     } finally {
       setRunning(false);
+      setRunPhase("idle");
       queueMicrotask(() => {
         feedbackRef?.focus();
       });
@@ -1015,7 +1019,11 @@ export default function LessonPage() {
                                     disabled={running()}
                                     class="inline-flex min-h-11 items-center rounded-lg bg-(--brand-accent) px-4 py-2.5 text-sm font-semibold text-(--brand-accent-ink) disabled:opacity-60"
                                   >
-                                    {running() ? "Executando…" : "Executar e verificar"}
+                                    {running()
+                                      ? runPhase() === "loading"
+                                        ? "Carregando Python…"
+                                        : "Executando…"
+                                      : "Executar e verificar"}
                                   </button>
                                   <Show when={running()}>
                                     <button
@@ -1109,7 +1117,11 @@ export default function LessonPage() {
                                     }}
                                     class="inline-flex min-h-11 items-center rounded-lg bg-(--brand-accent) px-4 py-2.5 text-sm font-semibold text-(--brand-accent-ink) disabled:opacity-60"
                                   >
-                                    {running() ? "Executando…" : "Executar testes"}
+                                    {running()
+                                      ? runPhase() === "loading"
+                                        ? "Carregando Python…"
+                                        : "Executando…"
+                                      : "Executar testes"}
                                   </button>
                                   <Show when={running()}>
                                     <button

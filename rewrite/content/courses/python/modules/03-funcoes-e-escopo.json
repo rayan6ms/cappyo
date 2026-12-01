@@ -1,0 +1,541 @@
+{
+  "id": "py-funcoes",
+  "title": "Funções e escopo",
+  "level": "iniciante",
+  "description": "Defina entradas, devolva resultados e combine funções pequenas.",
+  "position": 3,
+  "lessons": [
+    {
+      "id": "py-funcoes-01",
+      "title": "Parâmetros e retorno",
+      "objective": "Defina as entradas de uma função e devolva um valor para quem a chamou.",
+      "skills": ["funcoes", "parametros", "retorno"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-funcoes-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "O que o código que chama recebe",
+          "question": "Uma função só executa print(\"pronto\") e termina. Qual valor a chamada da função produz?",
+          "options": [
+            {
+              "id": "a",
+              "label": "\"pronto\"",
+              "value": "\"pronto\"",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "True",
+              "value": "True",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "None",
+              "value": "None",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "0",
+              "value": "0",
+              "correct": false
+            }
+          ],
+          "explanation": "print escreve uma mensagem. Se a função termina sem um return com valor, a chamada produz None."
+        },
+        {
+          "id": "py-funcoes-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Devolver o resultado",
+          "question": "Complete a palavra-chave que entrega o valor calculado ao código que fez a chamada.",
+          "content": "def dobrar(numero):\n    {{blank}} numero * 2",
+          "answer": "return",
+          "explanation": "return entrega o valor da expressão e encerra a chamada atual."
+        },
+        {
+          "id": "py-funcoes-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Perímetro de uma mesa",
+          "question": "Complete o nome do parâmetro usado para calcular os dois lados de largura.",
+          "language": "python",
+          "code": "def perimetro(largura, comprimento):\n    return 2 * ({{blank}} + comprimento)\n\nperimetro(3, 7)",
+          "answer": "largura",
+          "expected": 20,
+          "explanation": "Na chamada, o primeiro argumento entra em largura e o segundo entra em comprimento."
+        },
+        {
+          "id": "py-funcoes-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Capacidade do armário",
+          "question": "Calcule quantos compartimentos existem em um armário retangular.",
+          "language": "python",
+          "instructions": [
+            "O armário tem fileiras e colunas inteiras não negativas.",
+            "Retorne o produto de fileiras por colunas."
+          ],
+          "functionName": "capacidade_armario",
+          "initialCode": "def capacidade_armario(fileiras, colunas):\n    # Devolva a quantidade de compartimentos.\n    pass",
+          "solutionCode": "def capacidade_armario(fileiras, colunas):\n    return fileiras * colunas",
+          "tests": [
+            {
+              "label": "Três fileiras por quatro colunas",
+              "args": [3, 4],
+              "expected": 12
+            },
+            {
+              "label": "Uma fileira",
+              "args": [1, 8],
+              "expected": 8
+            },
+            {
+              "label": "Nenhuma coluna instalada",
+              "args": [5, 0],
+              "expected": 0
+            }
+          ],
+          "hint": "A multiplicação é o valor da expressão depois de return.",
+          "explanation": "O código que chama a função pode guardar ou usar imediatamente o total retornado."
+        }
+      ],
+      "position": 1,
+      "requires": ["py-controle-06"]
+    },
+    {
+      "id": "py-funcoes-02",
+      "title": "Valores padrão e argumentos nomeados",
+      "objective": "Preencha valores opcionais no cabeçalho e escolha quais parâmetros informar na chamada.",
+      "skills": ["parametros-opcionais", "valores-padrao", "argumentos-nomeados"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-funcoes-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uso de um valor opcional",
+          "question": "Em def ingresso(valor, taxa=0):, quando taxa recebe 0 por padrão?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sempre que valor for 0",
+              "value": "Sempre que valor for 0",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ao chamar a função sem informar taxa",
+              "value": "Ao chamar a função sem informar taxa",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Só ao passar None como taxa",
+              "value": "Só ao passar None como taxa",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sempre, mesmo quando a chamada informar taxa=3",
+              "value": "Sempre, mesmo quando a chamada informar taxa=3",
+              "correct": false
+            }
+          ],
+          "explanation": "O padrão é usado quando a chamada deixa o argumento correspondente de fora."
+        },
+        {
+          "id": "py-funcoes-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Desconto opcional",
+          "question": "Complete o símbolo que define 0 como valor padrão do parâmetro desconto.",
+          "content": "def pagar(centavos, desconto{{blank}}0):",
+          "answer": "=",
+          "explanation": "Em um cabeçalho def, desconto=0 define o padrão para o argumento omitido."
+        },
+        {
+          "id": "py-funcoes-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Quantidade indicada pelo nome",
+          "question": "Complete a chamada para informar apenas quantidade e manter o prefixo padrão.",
+          "language": "python",
+          "code": "def etiqueta(prefixo=\"CX\", quantidade=1):\n    return f\"{prefixo}-{quantidade}\"\n\netiqueta({{blank}}=4)",
+          "answer": "quantidade",
+          "expected": "CX-4",
+          "explanation": "O argumento nomeado quantidade=4 aponta para esse parâmetro sem ocupar o lugar de prefixo."
+        },
+        {
+          "id": "py-funcoes-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Identificação de prateleira",
+          "question": "Monte um código que aceita uma zona opcional.",
+          "language": "python",
+          "instructions": [
+            "Use \"A\" como padrão de zona. numero é um inteiro não negativo e zona é uma string não vazia, quando informada.",
+            "Retorne o código com a zona antes do número, separados por hífen. A prateleira 9 na zona B produz “B-9”."
+          ],
+          "functionName": "codigo_prateleira",
+          "initialCode": "def codigo_prateleira(numero, zona):\n    # Adicione um valor padrão e monte o código.\n    pass",
+          "solutionCode": "def codigo_prateleira(numero, zona=\"A\"):\n    return f\"{zona}-{numero}\"",
+          "tests": [
+            {
+              "label": "Zona padrão",
+              "args": [3],
+              "expected": "A-3"
+            },
+            {
+              "label": "Outra zona",
+              "args": [9, "B"],
+              "expected": "B-9"
+            },
+            {
+              "label": "Zona com mais de uma letra",
+              "args": [105, "AA"],
+              "expected": "AA-105"
+            },
+            {
+              "label": "Prateleira zero na zona padrão",
+              "args": [0],
+              "expected": "A-0"
+            }
+          ],
+          "hint": "Adicione o padrão ao parâmetro depois da vírgula. Inclua a zona recebida na f-string.",
+          "explanation": "A mesma função atende chamadas com uma prateleira da zona padrão ou de outra zona."
+        }
+      ],
+      "position": 2,
+      "requires": ["py-funcoes-01"]
+    },
+    {
+      "id": "py-funcoes-03",
+      "title": "Variáveis locais",
+      "objective": "Guarde etapas intermediárias dentro da função e use os dados da chamada atual.",
+      "skills": ["escopo-local", "parametros", "variaveis-intermediarias"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-funcoes-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um nome usado dentro do cálculo",
+          "question": "Uma função cria a variável parcial com uma atribuição comum no próprio corpo. Onde esse nome pertence?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A todos os módulos já importados",
+              "value": "A todos os módulos já importados",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "A todas as funções do arquivo",
+              "value": "A todas as funções do arquivo",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ao escopo global do arquivo",
+              "value": "Ao escopo global do arquivo",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ao escopo local da chamada",
+              "value": "Ao escopo local da chamada",
+              "correct": true
+            }
+          ],
+          "explanation": "A atribuição local pertence à chamada atual. Outra função pode ter uma variável local com o mesmo nome."
+        },
+        {
+          "id": "py-funcoes-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Analise o escopo",
+          "question": "Complete com uma palavra para o escopo de um parâmetro dentro de uma função.",
+          "content": "O nome de um parâmetro tem escopo {{blank}} dentro da função.",
+          "answer": "local",
+          "explanation": "O parâmetro recebe um valor próprio em cada chamada e fica disponível no corpo da função."
+        },
+        {
+          "id": "py-funcoes-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Mesmo nome dentro e fora",
+          "question": "Complete a expressão final que lê a variável saldo do escopo externo.",
+          "language": "python",
+          "code": "saldo = 20\ndef novo_saldo():\n    saldo = 38\n    return saldo\n\nnovo_saldo()\n{{blank}}",
+          "answer": "saldo",
+          "expected": 20,
+          "explanation": "A variável local saldo pertence à chamada de novo_saldo. A atribuição externa continua valendo 20."
+        },
+        {
+          "id": "py-funcoes-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Tempo de atividade",
+          "question": "Calcule o tempo de atividade retirando as pausas em duas etapas.",
+          "language": "python",
+          "instructions": [
+            "duracao é o total de minutos de duas etapas juntas. pausa_inicial e pausa_final são minutos não negativos e a soma delas cabe na duração.",
+            "Use uma variável local para o tempo após a primeira pausa e retorne esse valor menos a segunda pausa."
+          ],
+          "functionName": "tempo_de_atividade",
+          "initialCode": "def tempo_de_atividade(duracao, pausa_inicial, pausa_final):\n    # Calcule o valor intermediário desta chamada.\n    pass",
+          "solutionCode": "def tempo_de_atividade(duracao, pausa_inicial, pausa_final):\n    apos_primeira_pausa = duracao - pausa_inicial\n    return apos_primeira_pausa - pausa_final",
+          "tests": [
+            {
+              "label": "Duas pausas diferentes",
+              "args": [60, 8, 12],
+              "expected": 40
+            },
+            {
+              "label": "Sem pausa inicial",
+              "args": [45, 0, 5],
+              "expected": 40
+            },
+            {
+              "label": "Todo o tempo foi pausa",
+              "args": [15, 5, 10],
+              "expected": 0
+            },
+            {
+              "label": "Sem pausas",
+              "args": [23, 0, 0],
+              "expected": 23
+            }
+          ],
+          "hint": "Use os parâmetros da chamada. Guarde a primeira subtração num nome do corpo da função.",
+          "explanation": "Cada chamada refaz as duas etapas usando apenas os valores que recebeu."
+        }
+      ],
+      "position": 3,
+      "requires": ["py-funcoes-02"]
+    },
+    {
+      "id": "py-funcoes-04",
+      "title": "Composição de funções",
+      "objective": "Use o retorno de uma função como entrada para outra etapa do cálculo.",
+      "skills": ["composicao", "chamadas", "reuso"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-funcoes-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Converter e depois calcular",
+          "question": "A função em_segundos(minutos) retorna a conversão. Como passar esse resultado para formatar(segundos) em uma expressão?",
+          "options": [
+            {
+              "id": "a",
+              "label": "formatar(em_segundos(minutos))",
+              "value": "formatar(em_segundos(minutos))",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "em_segundos(formatar(minutos))",
+              "value": "em_segundos(formatar(minutos))",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "formatar(em_segundos)",
+              "value": "formatar(em_segundos)",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "formatar, em_segundos(minutos)",
+              "value": "formatar, em_segundos(minutos)",
+              "correct": false
+            }
+          ],
+          "explanation": "A chamada interna produz os segundos e a externa recebe esse resultado."
+        },
+        {
+          "id": "py-funcoes-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Aproveitar um cálculo pronto",
+          "question": "Complete com o nome da função que transforma horas em minutos.",
+          "content": "def em_minutos(horas):\n    return horas * 60\n\nduracao = {{blank}}(3)",
+          "answer": "em_minutos",
+          "explanation": "A função em_minutos concentra a regra de conversão para quem precisar dela."
+        },
+        {
+          "id": "py-funcoes-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Somar uma taxa calculada",
+          "question": "Complete com a chamada que calcula a taxa equivalente a 2% do valor em centavos.",
+          "language": "python",
+          "code": "def taxa(valor):\n    return valor * 2 // 100\n\ndef com_taxa(valor):\n    return valor + {{blank}}\n\ncom_taxa(2500)",
+          "answer": "taxa(valor)",
+          "expected": 2550,
+          "explanation": "O cálculo externo usa o valor original e soma o que a função auxiliar retornou."
+        },
+        {
+          "id": "py-funcoes-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Intervalo entre duas chamadas",
+          "question": "Converta dois horários para minutos e calcule o intervalo.",
+          "language": "python",
+          "instructions": [
+            "A função pronta minutos_do_dia recebe hora e minuto. Use-a para converter os dois horários.",
+            "Os dois horários são válidos, pertencem ao mesmo dia e o segundo é igual ou posterior ao primeiro.",
+            "Retorne quantos minutos se passam entre eles."
+          ],
+          "functionName": "intervalo_em_minutos",
+          "initialCode": "def minutos_do_dia(hora, minuto):\n    return hora * 60 + minuto\n\ndef intervalo_em_minutos(hora_inicio, minuto_inicio, hora_fim, minuto_fim):\n    # Use a função fornecida para os dois horários.\n    pass",
+          "solutionCode": "def minutos_do_dia(hora, minuto):\n    return hora * 60 + minuto\n\ndef intervalo_em_minutos(hora_inicio, minuto_inicio, hora_fim, minuto_fim):\n    inicio = minutos_do_dia(hora_inicio, minuto_inicio)\n    fim = minutos_do_dia(hora_fim, minuto_fim)\n    return fim - inicio",
+          "tests": [
+            {
+              "label": "Cruza a hora seguinte",
+              "args": [9, 50, 10, 15],
+              "expected": 25
+            },
+            {
+              "label": "Mesma hora",
+              "args": [14, 5, 14, 35],
+              "expected": 30
+            },
+            {
+              "label": "Mesmo horário",
+              "args": [12, 0, 12, 0],
+              "expected": 0
+            },
+            {
+              "label": "Quase todo o dia",
+              "args": [0, 0, 23, 59],
+              "expected": 1439
+            }
+          ],
+          "hint": "Converta os horários separadamente. Depois subtraia os minutos do início dos minutos do fim.",
+          "explanation": "A diferença funciona da mesma forma em intervalos curtos e em intervalos que cruzam uma hora."
+        }
+      ],
+      "position": 4,
+      "requires": ["py-funcoes-03"]
+    },
+    {
+      "id": "py-funcoes-05",
+      "title": "Desafio do orçamento da oficina",
+      "objective": "Combine parâmetros padrão, resultados intermediários e funções auxiliares.",
+      "skills": ["funcoes", "valores-padrao", "composicao", "centavos"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "py-funcoes-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma assinatura para o desconto opcional",
+          "question": "Qual cabeçalho deixa unidades e preco obrigatórios, com desconto padrão de 0?",
+          "options": [
+            {
+              "id": "a",
+              "label": "def cobrar(unidades=0, preco, desconto):",
+              "value": "def cobrar(unidades=0, preco, desconto):",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "def cobrar(unidades, preco, desconto=0):",
+              "value": "def cobrar(unidades, preco, desconto=0):",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "def cobrar(unidades, desconto=0, preco):",
+              "value": "def cobrar(unidades, desconto=0, preco):",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "def cobrar(unidades, preco=0, desconto=0):",
+              "value": "def cobrar(unidades, preco=0, desconto=0):",
+              "correct": false
+            }
+          ],
+          "explanation": "Um parâmetro posicional com valor padrão pode aparecer depois dos parâmetros posicionais obrigatórios."
+        },
+        {
+          "id": "py-funcoes-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Etapa reutilizável",
+          "question": "Complete com o nome do parâmetro que representa o preço de cada unidade.",
+          "content": "def subtotal(unidades, preco):\n    return unidades * {{blank}}",
+          "answer": "preco",
+          "explanation": "O subtotal é a multiplicação do número de unidades pelo preço de cada uma."
+        },
+        {
+          "id": "py-funcoes-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Desconto inteiro em centavos",
+          "question": "Complete o operador que calcula 15% de 299 sem arredondar a parte fracionária para cima.",
+          "language": "python",
+          "code": "def desconto_centavos(subtotal, percentual):\n    return subtotal * percentual {{blank}} 100\n\ndesconto_centavos(299, 15)",
+          "answer": "//",
+          "expected": 44,
+          "explanation": "Para valores não negativos, // descarta a parte fracionária depois da divisão."
+        },
+        {
+          "id": "py-funcoes-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Cobrança de materiais da oficina",
+          "question": "Calcule o que a pessoa paga depois do desconto opcional.",
+          "language": "python",
+          "instructions": [
+            "unidades e preco_centavos são inteiros não negativos. percentual é um inteiro de 0 a 100, com padrão 0.",
+            "A função fornecida desconto_centavos calcula o desconto sobre o subtotal e descarta a fração de centavo.",
+            "Retorne o subtotal menos o desconto, em centavos."
+          ],
+          "functionName": "total_oficina",
+          "initialCode": "def desconto_centavos(subtotal, percentual):\n    return subtotal * percentual // 100\n\ndef total_oficina(unidades, preco_centavos, percentual=0):\n    # Use a função auxiliar no subtotal.\n    pass",
+          "solutionCode": "def desconto_centavos(subtotal, percentual):\n    return subtotal * percentual // 100\n\ndef total_oficina(unidades, preco_centavos, percentual=0):\n    subtotal = unidades * preco_centavos\n    desconto = desconto_centavos(subtotal, percentual)\n    return subtotal - desconto",
+          "tests": [
+            {
+              "label": "Desconto omitido",
+              "args": [3, 480],
+              "expected": 1440
+            },
+            {
+              "label": "Desconto de 15% sobre 299 centavos",
+              "args": [1, 299, 15],
+              "expected": 255
+            },
+            {
+              "label": "Três unidades com desconto de 25%",
+              "args": [3, 350, 25],
+              "expected": 788
+            },
+            {
+              "label": "Desconto integral",
+              "args": [4, 250, 100],
+              "expected": 0
+            },
+            {
+              "label": "Comprou zero unidades",
+              "args": [0, 999, 35],
+              "expected": 0
+            }
+          ],
+          "hint": "Calcule o preço de todas as unidades antes de chamar desconto_centavos.",
+          "explanation": "A função auxiliar concentra a regra de centavos. A função principal decide em que valor ela se aplica."
+        }
+      ],
+      "position": 5,
+      "requires": ["py-funcoes-04"]
+    }
+  ]
+}

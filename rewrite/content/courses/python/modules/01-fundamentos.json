@@ -1,0 +1,537 @@
+{
+  "id": "py-fundamentos",
+  "title": "Fundamentos do Python",
+  "level": "iniciante",
+  "description": "Atribua valores, faça cálculos e transforme texto para produzir seus primeiros resultados.",
+  "position": 1,
+  "lessons": [
+    {
+      "id": "py-fundamentos-01",
+      "title": "Nomes e tipos de valores",
+      "objective": "Use nomes para guardar valores e reconheça inteiros, textos e booleanos.",
+      "skills": ["atribuicao", "tipos", "booleanos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-fundamentos-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "O valor de um aviso",
+          "question": "Qual literal representa um booleano em Python?",
+          "options": [
+            {
+              "id": "a",
+              "label": "\"True\"",
+              "value": "\"True\"",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "True",
+              "value": "True",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "1",
+              "value": "1",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "[True]",
+              "value": "[True]",
+              "correct": false
+            }
+          ],
+          "explanation": "True é um booleano. Com aspas, \"True\" é um texto."
+        },
+        {
+          "id": "py-fundamentos-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Guardar um número",
+          "question": "Complete com o símbolo de atribuição.",
+          "content": "lugares {{blank}} 18",
+          "answer": "=",
+          "explanation": "A atribuição liga o nome lugares ao valor inteiro 18."
+        },
+        {
+          "id": "py-fundamentos-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Atualização do estoque",
+          "question": "Complete com o nome que devolve a quantidade atualizada de 13 caixas.",
+          "language": "python",
+          "code": "caixas = 10\ncaixas = caixas + 3\n{{blank}}",
+          "answer": "caixas",
+          "expected": 13,
+          "explanation": "A atribuição usa o valor anterior de caixas para calcular o novo. A última expressão lê esse novo valor."
+        },
+        {
+          "id": "py-fundamentos-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Cartões emitidos",
+          "question": "Some a quantidade de cartões anteriores aos cartões emitidos hoje.",
+          "language": "python",
+          "instructions": [
+            "Os parâmetros anteriores e novos são números inteiros não negativos.",
+            "Retorne a soma como um inteiro."
+          ],
+          "functionName": "total_cartoes",
+          "initialCode": "def total_cartoes(anteriores, novos):\n    # Use os dois valores para calcular o total.\n    pass",
+          "solutionCode": "def total_cartoes(anteriores, novos):\n    total = anteriores + novos\n    return total",
+          "tests": [
+            {
+              "label": "Os dois dias tiveram emissões",
+              "args": [12, 7],
+              "expected": 19
+            },
+            {
+              "label": "Primeiro dia",
+              "args": [0, 15],
+              "expected": 15
+            },
+            {
+              "label": "Sem novos cartões",
+              "args": [30, 0],
+              "expected": 30
+            },
+            {
+              "label": "Nenhuma emissão",
+              "args": [0, 0],
+              "expected": 0
+            }
+          ],
+          "hint": "A linha def já disponibiliza os dois nomes. Calcule a soma e entregue o valor com return.",
+          "explanation": "A função guarda a soma em total e retorna esse inteiro."
+        }
+      ],
+      "position": 1,
+      "requires": []
+    },
+    {
+      "id": "py-fundamentos-02",
+      "title": "Conversão e operações",
+      "objective": "Converta um texto numérico para inteiro antes de calcular um total.",
+      "skills": ["conversao", "inteiros", "operacoes"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-fundamentos-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Números que vieram de um formulário",
+          "question": "Qual é o resultado de \"4\" + \"3\" em Python?",
+          "options": [
+            {
+              "id": "a",
+              "label": "7",
+              "value": "7",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "43",
+              "value": "43",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "\"7\"",
+              "value": "\"7\"",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "\"43\"",
+              "value": "\"43\"",
+              "correct": true
+            }
+          ],
+          "explanation": "Com duas strings, + concatena os caracteres e produz outro texto."
+        },
+        {
+          "id": "py-fundamentos-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Conversão para inteiro",
+          "question": "Complete com a função que converte o texto \"24\" em um número inteiro.",
+          "content": "quantidade = {{blank}}(\"24\")",
+          "answer": "int",
+          "explanation": "int lê os dígitos de uma string e produz um valor inteiro."
+        },
+        {
+          "id": "py-fundamentos-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Peso de várias embalagens",
+          "question": "Converta o número de embalagens antes de calcular o peso total.",
+          "language": "python",
+          "code": "embalagens = \"5\"\npeso_unidade = 120\n{{blank}}(embalagens) * peso_unidade",
+          "answer": "int",
+          "expected": 600,
+          "explanation": "A conversão transforma \"5\" em 5, e a multiplicação passa a ser numérica."
+        },
+        {
+          "id": "py-fundamentos-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Venda de cadernos",
+          "question": "Calcule o preço total em centavos.",
+          "language": "python",
+          "instructions": [
+            "unidades chega como texto com os dígitos de um inteiro não negativo.",
+            "preco_centavos é o preço inteiro de uma unidade.",
+            "Retorne unidades vezes o preço como inteiro."
+          ],
+          "functionName": "valor_cadernos",
+          "initialCode": "def valor_cadernos(unidades, preco_centavos):\n    # Converta unidades antes de multiplicar.\n    pass",
+          "solutionCode": "def valor_cadernos(unidades, preco_centavos):\n    return int(unidades) * preco_centavos",
+          "tests": [
+            {
+              "label": "Cinco cadernos de R$ 3,50",
+              "args": ["5", 350],
+              "expected": 1750
+            },
+            {
+              "label": "Uma unidade",
+              "args": ["1", 799],
+              "expected": 799
+            },
+            {
+              "label": "Retirada sem unidades",
+              "args": ["0", 510],
+              "expected": 0
+            },
+            {
+              "label": "Quantidade de dois dígitos",
+              "args": ["12", 25],
+              "expected": 300
+            }
+          ],
+          "hint": "Multiplicar uma string por um inteiro repete o texto. Comece usando int.",
+          "explanation": "O cálculo fica em centavos inteiros e pode ser usado em outra função depois."
+        }
+      ],
+      "position": 2,
+      "requires": ["py-fundamentos-01"]
+    },
+    {
+      "id": "py-fundamentos-03",
+      "title": "Divisão inteira e resto",
+      "objective": "Use quociente e resto para repartir uma quantidade em grupos de tamanho fixo.",
+      "skills": ["divisao-inteira", "resto", "operadores"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-fundamentos-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Fração ou quociente inteiro",
+          "question": "Qual é o resultado de 9 / 2 em Python?",
+          "options": [
+            {
+              "id": "a",
+              "label": "4.5",
+              "value": "4.5",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "4",
+              "value": "4",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1",
+              "value": "1",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "5",
+              "value": "5",
+              "correct": false
+            }
+          ],
+          "explanation": "O operador / faz divisão real. O operador // retornaria 4 com esses dois inteiros."
+        },
+        {
+          "id": "py-fundamentos-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Caixas completas",
+          "question": "Complete com o operador que calcula o quociente inteiro de dois números positivos.",
+          "content": "caixas_completas = 29 {{blank}} 6",
+          "answer": "//",
+          "explanation": "Com //, 29 dividido em grupos de 6 resulta em 4 grupos completos."
+        },
+        {
+          "id": "py-fundamentos-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Peças que sobram",
+          "question": "Complete com o operador que deixa o resto da divisão de 34 por 8.",
+          "language": "python",
+          "code": "pecas = 34\npor_saco = 8\npecas {{blank}} por_saco",
+          "answer": "%",
+          "expected": 2,
+          "explanation": "Quatro sacos usam 32 peças, e o operador % retorna as duas que restam."
+        },
+        {
+          "id": "py-fundamentos-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Parafusos da última embalagem",
+          "question": "Calcule quantos parafusos ficam fora das embalagens completas.",
+          "language": "python",
+          "instructions": [
+            "total é inteiro não negativo e capacidade é inteiro positivo.",
+            "Retorne quantos parafusos sobram depois de encher todas as embalagens possíveis."
+          ],
+          "functionName": "parafusos_avulsos",
+          "initialCode": "def parafusos_avulsos(total, capacidade):\n    # Calcule o resto da divisão.\n    pass",
+          "solutionCode": "def parafusos_avulsos(total, capacidade):\n    return total % capacidade",
+          "tests": [
+            {
+              "label": "Sobra de três parafusos",
+              "args": [23, 5],
+              "expected": 3
+            },
+            {
+              "label": "Divisão exata",
+              "args": [24, 6],
+              "expected": 0
+            },
+            {
+              "label": "Quantidade menor que uma embalagem",
+              "args": [4, 10],
+              "expected": 4
+            },
+            {
+              "label": "Embalagem de um parafuso",
+              "args": [11, 1],
+              "expected": 0
+            }
+          ],
+          "hint": "Use o operador que devolve apenas as unidades que ficaram fora dos grupos completos.",
+          "explanation": "O resto sempre é menor que a capacidade de uma embalagem."
+        }
+      ],
+      "position": 3,
+      "requires": ["py-fundamentos-02"]
+    },
+    {
+      "id": "py-fundamentos-04",
+      "title": "Texto limpo e f-strings",
+      "objective": "Remova espaços nas bordas de um texto e insira valores em uma mensagem.",
+      "skills": ["strings", "normalizacao", "f-strings"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "py-fundamentos-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Limpeza que preserva o meio da frase",
+          "question": "O que \"  Sala Norte  \".strip() retorna?",
+          "options": [
+            {
+              "id": "a",
+              "label": "\"SalaNorte\"",
+              "value": "\"SalaNorte\"",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "\"sala norte\"",
+              "value": "\"sala norte\"",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "\"Sala Norte\"",
+              "value": "\"Sala Norte\"",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "\"  Sala Norte\"",
+              "value": "\"  Sala Norte\"",
+              "correct": false
+            }
+          ],
+          "explanation": "strip remove espaços e outros caracteres de espaço apenas nas extremidades."
+        },
+        {
+          "id": "py-fundamentos-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Minúsculas",
+          "question": "Complete o método que coloca as letras em minúsculas sem apagar os acentos.",
+          "content": "nome = \"AÇÃO\".{{blank}}()",
+          "answer": "lower",
+          "explanation": "lower produz \"ação\" e preserva os caracteres acentuados."
+        },
+        {
+          "id": "py-fundamentos-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Mensagem com o nome do bairro",
+          "question": "Complete com o prefixo que permite avaliar as chaves dentro da string.",
+          "language": "python",
+          "code": "bairro = \"Vila Nova\"\n{{blank}}\"Entrega em {bairro}\"",
+          "answer": "f",
+          "expected": "Entrega em Vila Nova",
+          "explanation": "Em uma f-string, o texto entre chaves é avaliado e seu valor entra na mensagem."
+        },
+        {
+          "id": "py-fundamentos-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Confirmação da reserva",
+          "question": "Monte a mensagem com o nome da pessoa e o número da reserva.",
+          "language": "python",
+          "instructions": [
+            "Retire espaços e quebras de linha do começo e do fim de nome. Preserve o texto interno e sua capitalização.",
+            "Retorne uma string no formato “Reserva de Lia Souza (42)” para nome “  Lia Souza  ” e código 42."
+          ],
+          "functionName": "confirmacao",
+          "initialCode": "def confirmacao(nome, codigo):\n    # Limpe o nome e monte a mensagem.\n    pass",
+          "solutionCode": "def confirmacao(nome, codigo):\n    nome_limpo = nome.strip()\n    return f\"Reserva de {nome_limpo} ({codigo})\"",
+          "tests": [
+            {
+              "label": "Espaços antes e depois",
+              "args": ["  Lia Souza  ", 42],
+              "expected": "Reserva de Lia Souza (42)"
+            },
+            {
+              "label": "Nome acentuado",
+              "args": ["Érica", 7],
+              "expected": "Reserva de Érica (7)"
+            },
+            {
+              "label": "Tabulação, quebra e espaços internos",
+              "args": ["\tJoão  Luz\n", 108],
+              "expected": "Reserva de João  Luz (108)"
+            }
+          ],
+          "hint": "Limpe o nome primeiro. Coloque nome_limpo e codigo entre chaves numa f-string.",
+          "explanation": "strip conserva o meio da string. A f-string inclui o código no texto final."
+        }
+      ],
+      "position": 4,
+      "requires": ["py-fundamentos-03"]
+    },
+    {
+      "id": "py-fundamentos-05",
+      "title": "Desafio dos kits de leitura",
+      "objective": "Combine conversão, regras de divisão e formatação para resumir uma montagem.",
+      "skills": ["conversao", "divisao-inteira", "resto", "f-strings"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "py-fundamentos-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Grupos e sobras no mesmo inventário",
+          "question": "Quais expressões calculam os pacotes completos e os folhetos avulsos, nessa ordem?",
+          "options": [
+            {
+              "id": "a",
+              "label": "folhetos % capacidade e folhetos // capacidade",
+              "value": "folhetos % capacidade e folhetos // capacidade",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "folhetos // capacidade e folhetos % capacidade",
+              "value": "folhetos // capacidade e folhetos % capacidade",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "folhetos / capacidade e folhetos + capacidade",
+              "value": "folhetos / capacidade e folhetos + capacidade",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "folhetos * capacidade e folhetos / capacidade",
+              "value": "folhetos * capacidade e folhetos / capacidade",
+              "correct": false
+            }
+          ],
+          "explanation": "O quociente conta os grupos completos e o resto indica o que não virou um grupo."
+        },
+        {
+          "id": "py-fundamentos-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Preparar o número para repartir",
+          "question": "Complete a conversão antes de usar a capacidade.",
+          "content": "folhetos = {{blank}}(\"31\")",
+          "answer": "int",
+          "explanation": "A divisão de grupos usa inteiros. int prepara o valor que chegou como texto."
+        },
+        {
+          "id": "py-fundamentos-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Rótulo com a quantidade de kits",
+          "question": "Complete a expressão entre chaves para mostrar os kits completos.",
+          "language": "python",
+          "code": "folhetos = 27\ncapacidade = 5\nf\"Kits completos: { {{blank}} }\"",
+          "answer": "folhetos // capacidade",
+          "expected": "Kits completos: 5",
+          "explanation": "O cálculo dentro das chaves é avaliado antes de compor o rótulo.",
+          "acceptedAnswers": ["folhetos//capacidade"]
+        },
+        {
+          "id": "py-fundamentos-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Resumo da bancada de kits",
+          "question": "Informe quantos kits completos foram montados e quantos folhetos sobraram.",
+          "language": "python",
+          "instructions": [
+            "total chega como texto com um inteiro não negativo. capacidade é um inteiro positivo.",
+            "Retire espaços das pontas de tema e escreva o tema em minúsculas.",
+            "Retorne no formato “leitura — kits: 5, avulsos: 2” para tema “ LEITURA ”, total “27” e capacidade 5."
+          ],
+          "functionName": "resumir_kits",
+          "initialCode": "def resumir_kits(tema, total, capacidade):\n    # Limpe os dados, calcule os grupos e formate o resumo.\n    pass",
+          "solutionCode": "def resumir_kits(tema, total, capacidade):\n    tema_limpo = tema.strip().lower()\n    folhetos = int(total)\n    kits = folhetos // capacidade\n    avulsos = folhetos % capacidade\n    return f\"{tema_limpo} — kits: {kits}, avulsos: {avulsos}\"",
+          "tests": [
+            {
+              "label": "Folhetos sobrando",
+              "args": [" LEITURA ", "27", 5],
+              "expected": "leitura — kits: 5, avulsos: 2"
+            },
+            {
+              "label": "Encaixe exato",
+              "args": [" Poesia ", "12", 4],
+              "expected": "poesia — kits: 3, avulsos: 0"
+            },
+            {
+              "label": "Ainda não dá para formar kit",
+              "args": [" CIÊNCIA ", "3", 8],
+              "expected": "ciência — kits: 0, avulsos: 3"
+            },
+            {
+              "label": "Bancada vazia",
+              "args": ["quadrinhos", "0", 5],
+              "expected": "quadrinhos — kits: 0, avulsos: 0"
+            }
+          ],
+          "hint": "Calcule kits e avulsos em variáveis antes de montar a f-string.",
+          "explanation": "A função limpa o rótulo, converte a quantidade e usa dois resultados da mesma divisão."
+        }
+      ],
+      "position": 5,
+      "requires": ["py-fundamentos-04"]
+    }
+  ]
+}

@@ -9,8 +9,9 @@
       "project": ["src/**/*.ts"]
     },
     "apps/playground": {
-      "entry": ["src/sandbox.ts"],
-      "project": ["src/**/*.ts"]
+      "entry": ["src/sandbox.ts", "src/python-bridge.ts", "src/python.worker.ts"],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["pyodide"]
     },
     "apps/web": {
       "project": ["src/**/*.{ts,tsx,css}"]
