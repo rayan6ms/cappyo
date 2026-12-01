@@ -1,4 +1,5 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import type { PublicCatalog } from "@cappyo/content-build/types";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import {
   getAccountSyncState,
   importGuestProgressIntoAccount,
@@ -10,12 +11,13 @@ import {
   getAuthState,
   getInMemoryApiToken,
   hydrateSessionIfHinted,
-  refreshSignedInSession,
   signInWithGoogle,
   signOutAccount,
   type AuthProviderAvailability,
 } from "../auth/sessionStore";
 import { LogOutIcon } from "../components/Icons";
+import { ThemeSwitch } from "../components/ThemeSwitch";
+import { fetchCatalog } from "../lib/contentClient";
 import { loadAllLessonProgress } from "../storage/guestStore";
 
 function syncedLessonsList() {
@@ -23,6 +25,7 @@ function syncedLessonsList() {
 }
 
 export default function AccountPage() {
+  const [catalog, setCatalog] = createSignal<PublicCatalog | undefined>();
   const [providers, setProviders] = createSignal<AuthProviderAvailability | undefined>();
   const [guestLessonCount, setGuestLessonCount] = createSignal(0);
   const [busy, setBusy] = createSignal(false);
@@ -33,6 +36,13 @@ export default function AccountPage() {
     () => true,
     () => {
       let cancelled = false;
+      void fetchCatalog()
+        .then((loaded) => {
+          if (!cancelled) {
+            setCatalog(loaded);
+          }
+        })
+        .catch(() => undefined);
       void fetchAuthProviders().then((loaded) => {
         if (!cancelled) {
           setProviders(loaded);
@@ -53,6 +63,33 @@ export default function AccountPage() {
     },
   );
 
+  const friendlyLessonTitles = createMemo(() => {
+    const map = new Map<string, { courseTitle: string; lessonTitle: string }>();
+    const loaded = catalog();
+    if (!loaded) {
+      return map;
+    }
+    for (const course of loaded.courses) {
+      for (const mod of course.modules) {
+        for (const lesson of mod.lessons) {
+          map.set(`${course.id}:${lesson.id}`, {
+            courseTitle: course.title,
+            lessonTitle: lesson.title,
+          });
+        }
+      }
+    }
+    return map;
+  });
+
+  function formatLessonTitle(courseId: string, lessonId: string): string {
+    const match = friendlyLessonTitles().get(`${courseId}:${lessonId}`);
+    if (match) {
+      return `${match.courseTitle} · ${match.lessonTitle}`;
+    }
+    return `${courseId} · ${lessonId}`;
+  }
+
   async function handleGoogleSignIn(): Promise<void> {
     if (busy()) {
       return;
@@ -61,19 +98,6 @@ export default function AccountPage() {
     setActionMessage(undefined);
     try {
       await signInWithGoogle();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleRefreshToken(): Promise<void> {
-    if (busy()) {
-      return;
-    }
-    setBusy(true);
-    setActionMessage(undefined);
-    try {
-      await refreshSignedInSession();
     } finally {
       setBusy(false);
     }
@@ -164,6 +188,13 @@ export default function AccountPage() {
         </p>
       </div>
 
+      <section aria-labelledby="aparencia-heading" class="cappy-card w-full space-y-3">
+        <h2 id="aparencia-heading" class="m-0 text-base font-black text-(--ink-primary)">
+          Aparência
+        </h2>
+        <ThemeSwitch />
+      </section>
+
       <Show when={getAuthState().errorMessage}>
         {(message) => (
           <p
@@ -198,7 +229,7 @@ export default function AccountPage() {
               Modo visitante ativo
             </h2>
             <p class="m-0 text-sm font-semibold text-(--ink-muted)">
-              Seus rascunhos e conclusões continuam salvos localmente neste navegador (
+              Seus rascunhos e conclusões continuam salvos neste navegador (
               {String(guestLessonCount())} lição(ões) com progresso local).
             </p>
 
@@ -210,8 +241,8 @@ export default function AccountPage() {
                   class="m-0 w-full rounded-2xl border-2 border-(--status-warn-border) bg-(--status-warn-bg) p-3.5 text-sm font-bold text-(--status-warn-ink)"
                 >
                   {providers()
-                    ? "O login com Google está desativado neste ambiente local. Você pode usar o Cappyo sem conta e o progresso fica salvo neste navegador."
-                    : "Verificando provedores de autenticação disponíveis…"}
+                    ? "O login com Google não está disponível neste ambiente. Você pode continuar praticando sem conta e todo o progresso fica salvo neste navegador."
+                    : "Verificando opções de login disponíveis…"}
                 </p>
               }
             >
@@ -248,42 +279,17 @@ export default function AccountPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt class="font-extrabold text-(--ink-muted)">ID verificado pela API Rust</dt>
-                  <dd class="m-0 font-mono text-xs text-(--ink-primary)">{user().userId}</dd>
-                </div>
-                <div>
                   <dt class="font-extrabold text-(--ink-muted)">XP verificado</dt>
                   <dd class="m-0 font-bold text-(--cappy-violet-hover)">
-                    {String(getAccountSyncState().verifiedXpTotal)} XP (conquistas verificadas pelo
-                    servidor)
+                    {String(getAccountSyncState().verifiedXpTotal)} XP
                   </dd>
                 </div>
-                <Show when={getAuthState().tokenExpiresAt}>
-                  {(expiresAt) => (
-                    <div>
-                      <dt class="font-extrabold text-(--ink-muted)">
-                        Expiração do token de API em memória
-                      </dt>
-                      <dd class="m-0 font-mono text-xs text-(--ink-muted)">{expiresAt()}</dd>
-                    </div>
-                  )}
-                </Show>
               </dl>
 
               <div class="flex flex-wrap gap-3">
                 <a href="/" class="btn-3d btn-3d-violet flex-1">
-                  Continuar aprendendo
+                  Continuar
                 </a>
-                <button
-                  type="button"
-                  disabled={busy()}
-                  onClick={() => {
-                    void handleRefreshToken();
-                  }}
-                  class="btn-3d btn-3d-outline"
-                >
-                  Renovar token
-                </button>
                 <Show when={getAccountSyncState().pendingCount > 0}>
                   <button
                     type="button"
@@ -305,14 +311,14 @@ export default function AccountPage() {
                   class="btn-3d btn-3d-outline w-full"
                 >
                   <LogOutIcon size={17} />
-                  Sair da conta
+                  Sair
                 </button>
               </div>
             </section>
 
             <section aria-labelledby="progresso-conta-heading" class="cappy-card space-y-4">
               <h2 id="progresso-conta-heading" class="m-0 text-lg font-black text-(--ink-primary)">
-                Progresso sincronizado e importação
+                Progresso sincronizado
               </h2>
               <Show when={getAccountSyncState().message}>
                 {(msg) => (
@@ -333,15 +339,13 @@ export default function AccountPage() {
                 <ul class="m-0 list-none space-y-2 p-0 text-sm">
                   <For each={syncedLessonsList()}>
                     {(item) => (
-                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-(--border-subtle) bg-(--surface-canvas) px-3.5 py-2">
+                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-(--border-subtle) bg-(--surface-subtle) px-3.5 py-2">
                         <span class="font-extrabold text-(--ink-primary)">
-                          {item.courseId} / {item.lessonId}
+                          {formatLessonTitle(item.courseId, item.lessonId)}
                         </span>
                         <span class="text-xs font-bold text-(--ink-muted)">
                           {String(item.completedExerciseIds.length)} atividade(s) ·{" "}
-                          {item.progressSource === "imported_guest"
-                            ? "Importado (pessoal)"
-                            : "Sincronizada"}
+                          {item.progressSource === "imported_guest" ? "Importada" : "Sincronizada"}
                         </span>
                       </li>
                     )}
@@ -352,8 +356,8 @@ export default function AccountPage() {
               <Show when={guestLessonCount() > 0}>
                 <div class="space-y-3 border-t-2 border-(--border-subtle) pt-4">
                   <p class="m-0 text-sm font-semibold text-(--ink-muted)">
-                    Encontramos progresso local de visitante em {String(guestLessonCount())}{" "}
-                    lição(ões). A importação é opcional e mantém o progresso como pessoal.
+                    Encontramos progresso salvo como visitante em {String(guestLessonCount())}{" "}
+                    lição(ões). Você pode trazer esse progresso para sua conta.
                   </p>
                   <button
                     type="button"
@@ -361,9 +365,9 @@ export default function AccountPage() {
                     onClick={() => {
                       void handleImportGuest();
                     }}
-                    class="btn-3d btn-3d-primary w-full"
+                    class="btn-3d btn-3d-violet w-full"
                   >
-                    Importar progresso de visitante
+                    Importar progresso
                   </button>
                 </div>
               </Show>
@@ -380,8 +384,8 @@ export default function AccountPage() {
                 Excluir conta
               </h2>
               <p class="m-0 text-sm font-semibold text-(--ink-muted)">
-                Revoga sua sessão ativa e remove os dados desta conta nos bancos de identidade e
-                aprendizagem. Os rascunhos locais de visitante permanecem separados.
+                Encerra sua sessão e remove os dados desta conta. O progresso salvo como visitante
+                neste navegador continua intacto.
               </p>
 
               <Show
@@ -395,7 +399,7 @@ export default function AccountPage() {
                     }}
                     class="btn-3d btn-3d-danger"
                   >
-                    Excluir minha conta
+                    Excluir conta
                   </button>
                 }
               >
@@ -408,7 +412,7 @@ export default function AccountPage() {
                     }}
                     class="btn-3d btn-3d-danger"
                   >
-                    {busy() ? "Excluindo…" : "Confirmar exclusão permanente"}
+                    {busy() ? "Excluindo…" : "Confirmar exclusão"}
                   </button>
                   <button
                     type="button"

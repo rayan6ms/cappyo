@@ -345,8 +345,8 @@ test.describe("CSS course bank, computed-style/layout grading, and isolated prev
     await page.keyboard.insertText(
       `.acao:focus { outline: 3px solid #1d4ed8; outline-offset: 3px; }\n.acao:hover { background-color: #1d4ed8; }`,
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
-    await expect(page.getByTestId("exercise-feedback")).toContainText("Clique com o ponteiro");
+    await page.getByRole("button", { name: "Executar" }).click();
+    await expect(page.getByTestId("exercise-stage-results")).toContainText("Clique com o ponteiro");
     await expect(page.getByTestId("exercise-feedback")).toContainText("verificações passaram");
 
     // Switching to :focus-visible passes all 4 scenarios
@@ -355,7 +355,7 @@ test.describe("CSS course bank, computed-style/layout grading, and isolated prev
     await page.keyboard.insertText(
       `.acao:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }\n.acao:hover { background-color: #1d4ed8; }`,
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Estilos CSS validados com sucesso!",
     );
@@ -372,22 +372,22 @@ test.describe("CSS course bank, computed-style/layout grading, and isolated prev
     const editor = page.getByTestId("code-editor").locator(".cm-content");
     await expect(editor).toBeVisible();
 
-    // Verify CSS preview toolbar controls & read-only HTML fixture disclosure
+    // Verify CSS preview toolbar segmented controls & read-only HTML fixture disclosure
     const controls = page.getByTestId("css-preview-controls");
     await expect(controls).toBeVisible();
-    await controls.getByRole("button", { name: "360px" }).click();
-    await expect(controls.getByRole("button", { name: "360px" })).toHaveAttribute(
-      "aria-pressed",
+    await controls.getByRole("radio", { name: "360px" }).click();
+    await expect(controls.getByRole("radio", { name: "360px" })).toHaveAttribute(
+      "aria-checked",
       "true",
     );
-    await controls.getByRole("button", { name: "Escuro" }).click();
-    await expect(controls.getByRole("button", { name: "Escuro" })).toHaveAttribute(
-      "aria-pressed",
+    await controls.getByRole("radio", { name: "Escuro" }).click();
+    await expect(controls.getByRole("radio", { name: "Escuro" })).toHaveAttribute(
+      "aria-checked",
       "true",
     );
-    await controls.getByRole("button", { name: "Reduzido" }).click();
-    await expect(controls.getByRole("button", { name: "Reduzido" })).toHaveAttribute(
-      "aria-pressed",
+    await controls.getByRole("radio", { name: "Reduzido" }).click();
+    await expect(controls.getByRole("radio", { name: "Reduzido" })).toHaveAttribute(
+      "aria-checked",
       "true",
     );
 
@@ -398,14 +398,14 @@ test.describe("CSS course bank, computed-style/layout grading, and isolated prev
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(".clube { color: red; }");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText("verificações passaram");
 
     // Full capstone CSS passes all 5 responsive/media/focus/motion scenarios
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(CAPSTONE_CSS_SOLUTION);
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Estilos CSS validados com sucesso!",
     );

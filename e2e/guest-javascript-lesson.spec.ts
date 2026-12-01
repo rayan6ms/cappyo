@@ -51,7 +51,7 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
 
     await page.getByRole("button", { name: /3\. Lacuna de código/i }).click();
     await page.getByLabel(/Trecho que substitui/i).fill("+");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
 
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Código executado com sucesso!",
@@ -75,17 +75,21 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
       page.getByRole("heading", { level: 1, name: "Variáveis e constantes" }),
     ).toBeVisible();
 
-    // 1. Multiple choice: wrong answer first, then correct answer
-    await page.getByRole("radio", { name: "const" }).check();
-    await page.getByRole("button", { name: "Verificar resposta" }).click();
+    // 1. Multiple choice: empty submit stays disabled, wrong answer first, then correct answer
+    const verifyButton = page.getByRole("button", { name: "Verificar" });
+    await expect(verifyButton).toBeDisabled();
+
+    await page.getByRole("radio", { name: "const" }).click();
+    await expect(verifyButton).toBeEnabled();
+    await verifyButton.click();
     const feedback = page.getByTestId("exercise-feedback");
     await expect(feedback).toContainText("Ainda não é essa opção");
     await expect(feedback).toBeFocused();
 
-    await page.getByRole("radio", { name: "let" }).check();
-    await page.getByRole("button", { name: "Verificar resposta" }).click();
+    await page.getByRole("radio", { name: "let" }).click();
+    await page.getByRole("button", { name: "Verificar" }).click();
     await expect(feedback).toContainText("Resposta correta!");
-    await page.getByRole("button", { name: "Próximo exercício" }).click();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
     // 2. Text completion: wrong case first, then correct keyword via Enter key
     const textInput = page.getByLabel("Palavra para completar a lacuna");
@@ -98,21 +102,21 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     await textInput.fill("const");
     await textInput.press("Enter");
     await expect(feedback).toContainText("Lacuna correta!");
-    await page.getByRole("button", { name: "Próximo exercício" }).click();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
     // 3. Code completion: wrong operator first, then correct operator in QuickJS Worker
     const codeInput = page.getByLabel(/Trecho que substitui/i);
     await codeInput.fill("-");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Resultado diferente do esperado");
 
     await codeInput.fill("+");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Código executado com sucesso!");
-    await page.getByRole("button", { name: "Próximo exercício" }).click();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
-    // 4. Code writing: test UI SDK hint disclosure with keyboard
-    const hintTrigger = page.getByRole("button", { name: "Ver dica" });
+    // 4. Code writing: test dock hint button with keyboard
+    const hintTrigger = page.getByRole("button", { name: "Dica" });
     await expect(hintTrigger).toHaveAttribute("aria-expanded", "false");
     await hintTrigger.focus();
     await page.keyboard.press("Enter");
@@ -128,9 +132,9 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     await editorContent.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("function lugaresLivres(total, reservas) { while (true) {} }");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
 
-    const stopButton = page.getByRole("button", { name: "Parar execução" });
+    const stopButton = page.getByRole("button", { name: "Parar" });
     if (await stopButton.isVisible().catch(() => false)) {
       await stopButton.click();
     }
@@ -140,9 +144,8 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     await editorContent.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("function lugaresLivres(total, reservas) { return total + reservas }");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("1 de 3 testes passaram");
-    await expect(page.getByTestId("draft-status")).toContainText("salvo neste navegador");
 
     await page.reload();
     await expect(
@@ -158,11 +161,17 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     await reloadedEditor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("function lugaresLivres(total, reservas) { return total - reservas }");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Todos os testes passaram!");
+    await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByTestId("lesson-complete-banner")).toBeVisible();
 
-    // Return to catalog and verify persisted completion + syllabus status
+    // Return to course syllabus and catalog to verify persisted completion
+    await page.getByRole("link", { name: "Ver trilha" }).click();
+    await expect(
+      page.getByRole("button", { name: /Concluída \(4\/4\) — Variáveis e constantes/i }),
+    ).toBeVisible();
+
     await page
       .getByRole("navigation", { name: "Trilha de navegação" })
       .getByRole("link", { name: "Cursos" })
@@ -172,11 +181,6 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     );
     await expect(
       page.locator('a[href="/cursos/javascript/licoes/js-fundamentos-02"]'),
-    ).toBeVisible();
-
-    await page.locator('a[href="/cursos/javascript"]').click();
-    await expect(
-      page.getByRole("link", { name: /Concluída \(4\/4\) — Variáveis e constantes/i }),
     ).toBeVisible();
   });
 
@@ -204,7 +208,7 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
 
     await page.getByRole("button", { name: /4\. Desafio de escrita/i }).click();
     await expect(page.getByTestId("code-editor")).toBeVisible();
-    await page.getByRole("button", { name: "Ver dica" }).click();
+    await page.getByRole("button", { name: "Dica" }).click();
 
     const lessonAxe = await new AxeBuilder({ page }).analyze();
     expect(lessonAxe.violations).toEqual([]);

@@ -1,8 +1,9 @@
 import type { PublicCatalogCourse } from "@cappyo/content-build/types";
 import { useParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { getAuthState } from "../auth/sessionStore";
+import { getAuthState } from "../auth/authSignal";
 import { Cappy } from "../components/Cappy";
+import { CappyLoading } from "../components/CappyLoading";
 import { JourneyRail } from "../components/JourneyRail";
 import { ModuleJourneySection } from "../components/ModuleJourneySection";
 import { fetchCatalog } from "../lib/contentClient";
@@ -89,7 +90,7 @@ export default function CoursePage() {
       return "Começar";
     }
     if (target.reason === "completed") {
-      return "Revisar última lição";
+      return "Revisar";
     }
     return "Continuar";
   }
@@ -127,9 +128,7 @@ export default function CoursePage() {
         </nav>
 
         <Show when={loading()}>
-          <div role="status" class="cappy-card text-center">
-            <p class="text-sm font-bold text-(--ink-muted)">Carregando trilha do curso…</p>
-          </div>
+          <CappyLoading label="CARREGANDO TRILHA..." fullHeight />
         </Show>
 
         <Show when={loadError()}>
@@ -191,17 +190,18 @@ export default function CoursePage() {
                     {(courseStats) => (
                       <div class="col-span-full space-y-1.5">
                         <div
-                          class="h-2.5 overflow-hidden rounded-full bg-(--cappy-violet-border)"
+                          class="cappy-glossy-track"
                           role="progressbar"
                           aria-label="Lições concluídas na trilha"
                           aria-valuenow={courseStats().completedLessons}
                           aria-valuemin={0}
                           aria-valuemax={courseStats().totalLessons}
                         >
-                          <span
-                            class="block h-full rounded-full bg-(--cappy-violet) transition-[width] duration-300"
+                          <div
+                            class="cappy-glossy-fill"
                             style={{
                               width: `${String((courseStats().completedLessons / Math.max(1, courseStats().totalLessons)) * 100)}%`,
+                              "--bar-color": "var(--cappy-violet)",
                             }}
                           />
                         </div>

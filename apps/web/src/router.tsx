@@ -1,8 +1,6 @@
 import { createRouter, defineRoutes } from "@solidjs/router";
 import { lazy } from "solid-js";
-import { AboutPage } from "./pages/AboutPage";
 import { HomePage } from "./pages/HomePage";
-import { NotFoundPage } from "./pages/NotFoundPage";
 
 declare module "@solidjs/router" {
   interface RouteInfo {
@@ -11,6 +9,12 @@ declare module "@solidjs/router" {
   }
 }
 
+const AboutPage = lazy(() =>
+  import("./pages/AboutPage").then((mod) => ({ default: mod.AboutPage })),
+);
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage").then((mod) => ({ default: mod.NotFoundPage })),
+);
 const CoursePage = lazy(() => import("./pages/CoursePage"));
 const LessonPage = lazy(() => import("./pages/LessonPage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));

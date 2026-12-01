@@ -30,14 +30,17 @@ test.describe("JavaScript multi-module navigation, prerequisites, cross-module r
       await expect(page.getByTestId(`module-section-${moduleId}`)).toBeVisible();
     }
 
-    // 2. Open Module 1 challenge lesson and cross into Module 2 via adjacent nav
-    await page.locator('a[href="/cursos/javascript/licoes/js-fundamentos-05"]').click();
+    // 2. Open Module 1 challenge lesson via shared path popover and return to syllabus via topbar close button
+    await page.locator('button[data-lesson-id="js-fundamentos-05"]').click();
+    await expect(page.getByTestId("path-node-popover")).toContainText("Desafio do módulo");
+    await page.getByTestId("path-node-cta").click();
     await expect(page.getByText("Desafio do módulo")).toBeVisible();
-    const nextModuleLink = page.getByTestId("lesson-next-link");
-    await expect(nextModuleLink).toContainText("Próximo módulo (Decisões e repetição)");
-    await nextModuleLink.click();
+    await page.getByRole("link", { name: "Sair da lição" }).click();
+    await expect(page).toHaveURL(/\/cursos\/javascript$/);
 
-    // 3. Module 2 Lesson 1 shows non-blocking prerequisite notice pointing back to js-fundamentos-05
+    // 3. Open Module 2 Lesson 1 directly via shared path popover and verify non-blocking prerequisite notice pointing back to js-fundamentos-05
+    await page.locator('button[data-lesson-id="js-controle-01"]').click();
+    await page.getByTestId("path-node-cta").click();
     await expect(page).toHaveURL(/\/cursos\/javascript\/licoes\/js-controle-01$/);
     const prereqNotice = page.getByTestId("prerequisite-notice");
     await expect(prereqNotice).toBeVisible();
@@ -46,8 +49,8 @@ test.describe("JavaScript multi-module navigation, prerequisites, cross-module r
     ).toBeVisible();
 
     // Complete first activity in Module 2 Lesson 1 to verify cross-module resume
-    await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Verificar resposta" }).click();
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: "Verificar" }).click();
     const feedback = page.getByTestId("exercise-feedback");
     await expect(feedback).toBeVisible();
     // If first radio wasn't correct, pick each until correct so we stay resilient to option order
@@ -57,16 +60,13 @@ test.describe("JavaScript multi-module navigation, prerequisites, cross-module r
       if (text.includes("Resposta correta!")) {
         break;
       }
-      await page.getByRole("radio").nth(i).check();
-      await page.getByRole("button", { name: "Verificar resposta" }).click();
+      await page.getByRole("radio").nth(i).click();
+      await page.getByRole("button", { name: "Verificar" }).click();
     }
     await expect(feedback).toContainText("Resposta correta!");
 
     // Return to /cursos/javascript and / and verify resume points to Module 2 (js-controle-01)
-    await page
-      .getByRole("navigation", { name: "Trilha de navegação" })
-      .getByRole("link", { name: "JavaScript do zero à prática" })
-      .click();
+    await page.getByRole("link", { name: "Sair da lição" }).click();
     await expect(page.getByTestId("course-resume-link")).toHaveAttribute(
       "href",
       "/cursos/javascript/licoes/js-controle-01",
@@ -84,7 +84,7 @@ test.describe("JavaScript multi-module navigation, prerequisites, cross-module r
 
     await page.getByRole("button", { name: /3\. Lacuna de código/i }).click();
     await page.getByLabel(/Trecho que substitui/i).fill("await");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Código executado com sucesso!",
     );
@@ -97,7 +97,7 @@ test.describe("JavaScript multi-module navigation, prerequisites, cross-module r
     await page.keyboard.type(
       "async function somarPontosAsync(manha, tarde) { const a = await Promise.resolve(manha); const b = await Promise.resolve(tarde); return a + b }",
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText("Todos os testes passaram!");
   });
 

@@ -34,7 +34,7 @@ export function JourneyRail(props: JourneyRailProps) {
     <aside class="cappy-journey-rail" aria-label="Seu dia">
       <section class="cappy-card">
         <div class="flex items-center gap-3">
-          <FlameIcon size={34} filled class="shrink-0 text-[#f97316]" />
+          <FlameIcon size={34} filled class="shrink-0 text-(--cappy-streak-icon)" />
           <div>
             <strong class="block text-base font-extrabold text-(--ink-primary)">
               {props.stats.streak} {props.stats.streak === 1 ? "dia" : "dias"} seguidos
@@ -58,9 +58,9 @@ export function JourneyRail(props: JourneyRailProps) {
               const pct = () => Math.min(100, (mission.value / mission.total) * 100);
               return (
                 <li class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5">
-                  <span class={done() ? "text-(--cappy-success)" : "text-[#d97706]"}>
+                  <span class={done() ? "text-(--cappy-success)" : "text-(--cappy-level-icon)"}>
                     {mission.icon === "zap" ? (
-                      <ZapIcon size={24} />
+                      <ZapIcon size={24} filled />
                     ) : mission.icon === "target" ? (
                       <TargetIcon size={24} />
                     ) : (
@@ -72,7 +72,7 @@ export function JourneyRail(props: JourneyRailProps) {
                       {mission.title}
                     </strong>
                     <div
-                      class="cappy-glossy-track h-2.5"
+                      class="cappy-glossy-track h-3"
                       role="progressbar"
                       aria-label={mission.title}
                       aria-valuenow={clamped()}
@@ -83,7 +83,9 @@ export function JourneyRail(props: JourneyRailProps) {
                         class="cappy-glossy-fill"
                         style={{
                           width: `${String(pct())}%`,
-                          "--bar-color": done() ? "#0b7a5e" : "#f59e0b",
+                          "--bar-color": done()
+                            ? "var(--cappy-success)"
+                            : "var(--cappy-warning-bright)",
                         }}
                       />
                     </div>
@@ -117,7 +119,7 @@ export function JourneyRail(props: JourneyRailProps) {
           <p class="text-sm leading-relaxed text-(--ink-primary)">{tip.text}</p>
           <a
             href="/progresso"
-            class="mt-2 inline-block text-sm font-extrabold text-(--cappy-violet-hover) hover:underline"
+            class="mt-2 inline-block text-sm font-extrabold text-(--cappy-info-ink) hover:underline"
           >
             Ver meu progresso
           </a>

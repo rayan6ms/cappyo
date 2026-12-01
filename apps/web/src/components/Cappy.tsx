@@ -1,6 +1,6 @@
 import { createEffect, Show } from "solid-js";
 
-export type CappyHumor = "acertou" | "errou" | "concluida" | "dormindo" | "espiando";
+export type CappyHumor = "acertou" | "errou" | "concluida" | "dormindo" | "espiando" | "duvida";
 
 interface CappyProps {
   humor: CappyHumor;
@@ -48,6 +48,13 @@ const IMAGENS: Record<
     largura: 0.86,
     width: 240,
     height: 167,
+  },
+  duvida: {
+    src: "/cappy/cappy-duvida.png",
+    webp: "/cappy/cappy-duvida.webp",
+    largura: 0.74,
+    width: 240,
+    height: 230,
   },
 };
 
@@ -372,6 +379,31 @@ const CENAS: Record<CappyHumor, (p: Palco) => void> = {
     depois(p, 3300, () => {
       p.timers.push(window.setInterval(piscar, 3500));
     });
+  },
+
+  duvida(p) {
+    const ciclo = { duration: 2800, iterations: Number.POSITIVE_INFINITY, easing: "ease-in-out" };
+    anima(
+      p,
+      p.ator,
+      [
+        { transform: "rotate(0deg) translateY(0)" },
+        { transform: "rotate(-5deg) translateY(-3px)", offset: 0.35 },
+        { transform: "rotate(4deg) translateY(-2px)", offset: 0.7 },
+        { transform: "rotate(0deg) translateY(0)" },
+      ],
+      ciclo,
+    );
+    anima(
+      p,
+      p.sombra,
+      [
+        { transform: "scaleX(1)" },
+        { transform: "scaleX(.92)", offset: 0.5 },
+        { transform: "scaleX(1)" },
+      ],
+      ciclo,
+    );
   },
 };
 

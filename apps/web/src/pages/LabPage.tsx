@@ -361,13 +361,13 @@ export default function LabPage() {
                 onClick={() => {
                   switchDatabase(db.id);
                 }}
-                class={`flex flex-col gap-1 rounded-2xl border-2 p-4 text-start transition-all ${
-                  active()
-                    ? "border-(--cappy-violet) bg-(--cappy-primary-light) shadow-[0_4px_0_#7c3aed]"
-                    : "border-(--border-subtle) bg-(--surface-card) shadow-[0_4px_0_#e2e8f0] hover:bg-(--surface-subtle)"
-                }`}
+                class="cappy-lab-db-card"
               >
-                <strong class="text-base font-black text-(--ink-primary)">{db.name}</strong>
+                <strong
+                  class={`text-base font-black ${active() ? "text-(--cappy-info-ink)" : "text-(--ink-primary)"}`}
+                >
+                  {db.name}
+                </strong>
                 <span class="text-xs font-bold text-(--ink-muted)">{db.description}</span>
               </button>
             );
@@ -391,7 +391,7 @@ export default function LabPage() {
                     onClick={() => {
                       insertIdentifier(table.name);
                     }}
-                    class="rounded-md bg-(--cappy-violet-light) px-2 py-0.5 font-mono text-sm font-extrabold text-(--cappy-violet-hover) hover:underline"
+                    class="rounded-md bg-(--cappy-info-bg) px-2 py-0.5 font-mono text-sm font-extrabold text-(--cappy-info-ink) hover:underline"
                     title={`Inserir tabela ${table.name}`}
                   >
                     {table.name}
@@ -412,13 +412,13 @@ export default function LabPage() {
                           onClick={() => {
                             insertIdentifier(col.name);
                           }}
-                          class="inline-flex min-h-7 items-center gap-1 rounded-lg border border-(--border-subtle) bg-(--surface-canvas) px-2 py-0.5 font-mono text-xs font-bold text-(--ink-primary) hover:border-(--cappy-violet)"
+                          class="inline-flex min-h-8 items-center gap-1 rounded-lg border-2 border-(--border-subtle) bg-(--surface-subtle) px-2 py-0.5 font-mono text-xs font-bold text-(--ink-primary) hover:border-(--cappy-info-border)"
                           title={`Inserir coluna ${col.name} (${col.type})`}
                         >
                           <span>{col.name}</span>
                           <Show when={col.key}>
                             {(k) => (
-                              <span class="rounded bg-(--cappy-primary-light) px-1 text-[10px] font-black text-(--cappy-primary-edge)">
+                              <span class="rounded bg-(--cappy-info-bg) px-1 text-[10px] font-black text-(--cappy-info-ink)">
                                 {k()}
                               </span>
                             )}
@@ -443,7 +443,7 @@ export default function LabPage() {
                   onClick={() => {
                     setCode(example.sql);
                   }}
-                  class="min-h-8 rounded-full border-2 border-(--border-dark) bg-(--surface-card) px-3 py-1 text-xs font-extrabold text-(--cappy-primary-strong) hover:border-(--cappy-primary-strong) hover:bg-(--cappy-primary-light)"
+                  class="min-h-8 rounded-full border-2 border-(--border-subtle) bg-(--surface-card) px-3 py-1 text-xs font-extrabold text-(--cappy-info-ink) hover:border-(--cappy-info-border) hover:bg-(--cappy-info-bg)"
                 >
                   {example.label}
                 </button>
@@ -465,6 +465,9 @@ export default function LabPage() {
               value={code()}
               language="sql"
               onChange={setCode}
+              onRun={() => {
+                void handleExecute();
+              }}
               ariaLabel="Editor do laboratório SQL"
             />
           </Loading>
@@ -479,7 +482,7 @@ export default function LabPage() {
               class="btn-3d btn-3d-violet"
             >
               <PlayIcon size={16} filled />
-              {running() ? "Executando…" : "Executar SQL"}
+              {running() ? "Executando…" : "Executar"}
             </button>
 
             <button
@@ -489,7 +492,7 @@ export default function LabPage() {
               class="btn-3d btn-3d-outline"
             >
               <RotateCcwIcon size={16} />
-              Restaurar banco
+              Resetar
             </button>
           </div>
 
@@ -504,8 +507,8 @@ export default function LabPage() {
           <Show
             when={result()}
             fallback={
-              <div class="rounded-2xl border-2 border-dashed border-(--border-subtle) bg-(--surface-card) p-8 text-center text-sm font-bold text-(--ink-muted)">
-                Clique em <strong>Executar SQL</strong> para ver o resultado da sua consulta aqui.
+              <div class="rounded-2xl border-2 border-dashed border-(--border-subtle) bg-(--surface-subtle) p-8 text-center text-sm font-bold text-(--ink-muted)">
+                Clique em <strong>Executar</strong> para ver o resultado da sua consulta aqui.
               </div>
             }
           >

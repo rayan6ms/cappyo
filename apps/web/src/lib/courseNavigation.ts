@@ -3,7 +3,6 @@ import type {
   PublicCatalogLesson,
   PublicCatalogModule,
 } from "@cappyo/content-build/types";
-import { loadAllAccountProgress } from "../storage/accountStore";
 import { loadAllLessonProgress } from "../storage/guestStore";
 
 export interface LessonProgressSummary {
@@ -49,6 +48,7 @@ export async function loadActiveActorProgressMap(
   accountId?: string,
 ): Promise<Record<string, LessonProgressSummary>> {
   if (accountId) {
+    const { loadAllAccountProgress } = await import("../storage/accountStore");
     return loadAllAccountProgress(accountId);
   }
   return loadAllLessonProgress();

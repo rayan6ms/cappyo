@@ -1,16 +1,23 @@
 import type { PublicCatalog, PublicCatalogCourse } from "@cappyo/content-build/types";
 import { useNavigate } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { getAuthState } from "../auth/sessionStore";
-import { Cappy } from "../components/Cappy";
-import { FoundationDisclosure } from "../components/FoundationDisclosure";
-import { JourneyRail } from "../components/JourneyRail";
+import { createEffect, createMemo, createSignal, For, lazy, Loading, Show } from "solid-js";
+import { getAuthState } from "../auth/authSignal";
+import { CappyLoading } from "../components/CappyLoading";
+
+const FoundationDisclosure = lazy(() =>
+  import("../components/FoundationDisclosure").then((mod) => ({
+    default: mod.FoundationDisclosure,
+  })),
+);
+const JourneyRail = lazy(() =>
+  import("../components/JourneyRail").then((mod) => ({
+    default: mod.JourneyRail,
+  })),
+);
 import { fetchCatalog } from "../lib/contentClient";
 import {
   findResumeLesson,
-  formatLessonStatusLabel,
   getCourseProgressStats,
-  lessonProgressKey,
   loadActiveActorProgressMap,
   type LessonProgressSummary,
 } from "../lib/courseNavigation";
@@ -91,25 +98,39 @@ export function HomePage() {
 
   function resumeActionLabel(course: PublicCatalogCourse): string {
     const target = findResumeLesson(course, progressMap());
-    if (!target) {
-      return "Iniciar lição";
+    if (!target || target.reason === "start") {
+      return "Começar";
     }
-    const progress = progressMap()[lessonProgressKey(course.id, target.ref.lesson.id)];
     if (target.reason === "completed") {
-      return formatLessonStatusLabel(target.ref.lesson, progress);
+      return "Revisar";
     }
-    if (target.reason === "next-incomplete") {
-      return "Continuar trilha";
-    }
-    return formatLessonStatusLabel(target.ref.lesson, progress);
+    return "Continuar";
   }
 
   return (
     <div class="cappy-journey-layout">
       <div class="flex min-w-0 flex-col gap-8">
         <section class="cappy-hero-wrap" aria-label="Boas-vindas e continuação">
-          <div class="cappy-hero-cappy">
-            <Cappy humor="espiando" tamanho={110} borda={false} priority />
+          <div class="cappy-hero-cappy" aria-hidden="true">
+            <div
+              class="cappy-palco cappy-palco-espiando"
+              style={{ width: "110px", height: "105px" }}
+            >
+              <div class="cappy-ator cappy-peek-actor" style={{ width: "86%" }}>
+                <picture>
+                  <source srcset="/cappy/cappy-espiando.webp" type="image/webp" />
+                  <img
+                    src="/cappy/cappy-espiando.png"
+                    alt=""
+                    width="240"
+                    height="167"
+                    draggable={false}
+                    decoding="async"
+                    loading="eager"
+                  />
+                </picture>
+              </div>
+            </div>
           </div>
 
           <div class="cappy-hero-card cappy-hero-card-split">
@@ -145,7 +166,7 @@ export function HomePage() {
             </button>
 
             <div
-              class="col-span-full h-2.5 overflow-hidden rounded-full bg-(--cappy-violet-border)"
+              class="cappy-glossy-track col-span-full"
               role="progressbar"
               aria-label="Lições concluídas na plataforma"
               aria-valuenow={overallProgress().completed}
@@ -153,10 +174,11 @@ export function HomePage() {
               aria-valuemax={Math.max(1, overallProgress().total)}
               title={`${String(overallProgress().completed)} de ${String(overallProgress().total)} lições`}
             >
-              <span
-                class="block h-full rounded-full bg-(--cappy-violet) transition-[width] duration-300"
+              <div
+                class="cappy-glossy-fill"
                 style={{
                   width: `${String((overallProgress().completed / Math.max(1, overallProgress().total)) * 100)}%`,
+                  "--bar-color": "var(--cappy-violet)",
                 }}
               />
             </div>
@@ -186,13 +208,7 @@ export function HomePage() {
 
           <Show
             when={catalog()}
-            fallback={
-              <div role="status" class="min-h-dvh space-y-5">
-                <div class="cappy-card text-center">
-                  <p class="text-sm font-bold text-(--ink-muted)">Carregando trilhas…</p>
-                </div>
-              </div>
-            }
+            fallback={<CappyLoading label="CARREGANDO TRILHAS..." fullHeight />}
           >
             {(loadedCatalog) => (
               <div class="flex flex-col gap-5">
@@ -224,7 +240,7 @@ export function HomePage() {
                             </p>
                             <h3 class="mt-0.5 text-xl font-black leading-tight">{course.title}</h3>
                           </div>
-                          <span class="rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold text-white">
+                          <span class="rounded-full bg-black/25 px-3 py-1 text-xs font-extrabold text-white">
                             {stats().completedLessons}/{stats().totalLessons} feitas
                           </span>
                         </header>
@@ -236,7 +252,7 @@ export function HomePage() {
 
                           <div class="space-y-1.5">
                             <div
-                              class="cappy-glossy-track h-3"
+                              class="cappy-glossy-track"
                               role="progressbar"
                               aria-label={`Progresso em ${course.title}`}
                               aria-valuenow={stats().completedLessons}
@@ -259,7 +275,7 @@ export function HomePage() {
 
                           <Show when={resume()}>
                             {(target) => (
-                              <div class="flex flex-col gap-3 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-4 sm:flex-row sm:items-center sm:justify-between">
+                              <div class="flex flex-col gap-3 border-t-2 border-(--border-subtle) pt-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="min-w-0 space-y-0.5">
                                   <p class="m-0 text-xs font-extrabold text-(--soft-ink)">
                                     Módulo {target().ref.moduleIndex + 1} ·{" "}
@@ -268,20 +284,12 @@ export function HomePage() {
                                   <p class="m-0 text-sm font-extrabold text-(--ink-primary)">
                                     {target().ref.lesson.position}. {target().ref.lesson.title}
                                   </p>
-                                  <p class="m-0 text-xs font-semibold text-(--ink-muted)">
-                                    {target().ref.lesson.objective}
-                                  </p>
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2.5">
                                   <a
                                     href={target().ref.href}
-                                    class="btn-3d shrink-0 px-4 text-xs"
-                                    style={{
-                                      background: "var(--face)",
-                                      "box-shadow": "0 4px 0 var(--edge)",
-                                      color: "#ffffff",
-                                    }}
+                                    class="btn-3d btn-3d-theme shrink-0 px-4 text-xs"
                                   >
                                     {resumeActionLabel(course)}
                                   </a>
@@ -309,11 +317,19 @@ export function HomePage() {
           <h2 id="visitante-heading" class="text-lg font-black text-(--ink-primary)">
             Prática sem barreiras
           </h2>
-          <FoundationDisclosure />
+          <Loading
+            fallback={
+              <div class="min-h-14 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-card)" />
+            }
+          >
+            <FoundationDisclosure />
+          </Loading>
         </section>
       </div>
 
-      <JourneyRail stats={learnerStats()} />
+      <Loading fallback={<aside class="cappy-journey-rail" aria-hidden="true" />}>
+        <JourneyRail stats={learnerStats()} />
+      </Loading>
     </div>
   );
 }

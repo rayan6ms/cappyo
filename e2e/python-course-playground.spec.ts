@@ -217,7 +217,7 @@ test.describe("Python course bank, lazy isolated Pyodide Worker, CSP, interrupti
 
     // 2. First execution boots Pyodide lazily on the isolated playground origin
     await page.getByLabel(/Trecho que substitui/i).fill("caixas");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Código executado com sucesso!",
       { timeout: 30_000 },
@@ -427,23 +427,26 @@ def total_cartoes(anteriores, novos):
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(networkProbeCode);
-    await page.getByRole("button", { name: "Executar testes" }).click();
-    await expect(page.getByTestId("exercise-feedback")).toContainText("blocked: [True, True]", {
-      timeout: 30_000,
-    });
+    await page.getByRole("button", { name: "Executar" }).click();
+    await expect(page.getByTestId("exercise-stage-results")).toContainText(
+      "blocked: [True, True]",
+      {
+        timeout: 30_000,
+      },
+    );
     expect(apiNetworkHits).toBe(0);
     expect(externalNetworkHits).toBe(0);
 
-    // 2. Run infinite loop, interrupt via "Parar execução", then retry with valid solution
+    // 2. Run infinite loop, interrupt via "Parar", then retry with valid solution
     const infiniteLoopCode = `def total_cartoes(anteriores, novos):
     while True:
         pass`;
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(infiniteLoopCode);
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
 
-    const stopBtn = page.getByRole("button", { name: "Parar execução" });
+    const stopBtn = page.getByRole("button", { name: "Parar" });
     await expect(stopBtn).toBeVisible();
     await stopBtn.click();
     await expect(page.getByTestId("exercise-feedback")).toContainText("Execução interrompida");
@@ -464,7 +467,7 @@ def total_cartoes(anteriores, novos):
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(validSolution);
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText("Todos os testes passaram!", {
       timeout: 30_000,
     });
@@ -509,7 +512,7 @@ def total_cartoes(anteriores, novos):
     await page.keyboard.insertText(CAPSTONE_PYTHON_SOLUTION);
 
     const startedAt = Date.now();
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText("Todos os testes passaram!", {
       timeout: 60_000,
     });

@@ -5,7 +5,25 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" href="/content/catalog.json" as="fetch" crossorigin="anonymous" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem("cappyo-color-scheme");
+        if (s === "light" || s === "dark" || s === "system") {
+          document.documentElement.setAttribute("data-color-scheme", s);
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.content = s === "system" ? "light dark" : s;
+        }
+        if (location.pathname.indexOf("/licoes/") !== -1) {
+          var l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          l.type = "image/webp";
+          l.href = "/cappy/cappy-notebook.webp";
+          document.head.appendChild(l);
+        }
+      } catch {}
+    </script>
     <meta name="text-scale" content="scale" />
     <meta
       name="description"

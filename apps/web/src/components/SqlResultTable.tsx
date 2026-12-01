@@ -41,7 +41,7 @@ export function SqlResultTable(props: SqlResultTableProps) {
         <table class="sql-result-table w-full text-start text-sm">
           <caption
             id={captionId()}
-            class="border-b border-(--border-subtle) bg-(--surface-canvas) px-3.5 py-2 text-start text-xs font-extrabold text-(--ink-muted)"
+            class="border-b-2 border-(--border-subtle) bg-(--surface-subtle) px-3.5 py-2 text-start text-xs font-extrabold text-(--ink-muted)"
           >
             Resultado da consulta ({rowCountLabel()})
           </caption>
@@ -51,7 +51,7 @@ export function SqlResultTable(props: SqlResultTableProps) {
                 {(column) => (
                   <th
                     scope="col"
-                    class="border-b-2 border-(--border-subtle) bg-(--surface-canvas) px-3.5 py-2 text-start font-mono text-xs font-extrabold text-(--ink-primary)"
+                    class="border-b-2 border-(--border-subtle) bg-(--surface-subtle) px-3.5 py-2 text-start font-mono text-xs font-extrabold text-(--ink-primary)"
                   >
                     {column}
                   </th>
@@ -75,7 +75,7 @@ export function SqlResultTable(props: SqlResultTableProps) {
             >
               <For each={props.table.rows}>
                 {(row) => (
-                  <tr class="border-b border-(--border-subtle) last:border-b-0 hover:bg-(--surface-subtle)">
+                  <tr class="border-b-2 border-(--border-subtle) last:border-b-0 hover:bg-(--surface-subtle)">
                     <For each={props.table.columns}>
                       {(column, colIndex) => {
                         const cell = () => row[colIndex()];

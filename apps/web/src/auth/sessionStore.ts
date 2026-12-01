@@ -1,11 +1,9 @@
-import { createSignal } from "solid-js";
-import {
-  createCappyoApiClient,
-  fetchAuthenticatedUser,
-  type AuthenticatedUserResponse,
-} from "../api/client";
+import { createCappyoApiClient, fetchAuthenticatedUser } from "../api/client";
 import { clearAccountLocalData } from "../storage/accountStore";
+import { getAuthState, getInMemoryApiToken, setAuthState, setInMemoryApiToken } from "./authSignal";
 import { hydrateAccountProgressAndReplay, resetAccountSyncContext } from "./progressSync";
+
+export { getAuthState, getInMemoryApiToken };
 
 const SESSION_HINT_COOKIE = "cappyo_session_hint";
 
@@ -13,13 +11,6 @@ export interface AuthProviderAvailability {
   authConfigured: boolean;
   googleEnabled: boolean;
   apiTokenConfigured: boolean;
-}
-
-export interface SignedInSessionState {
-  status: "guest" | "loading" | "authenticated";
-  user: AuthenticatedUserResponse | undefined;
-  tokenExpiresAt: string | undefined;
-  errorMessage: string | undefined;
 }
 
 interface MintedTokenResponse {
@@ -60,28 +51,8 @@ function hasSessionHintCookie(): boolean {
   return document.cookie.split(";").some((part) => part.trim() === `${SESSION_HINT_COOKIE}=1`);
 }
 
-let inMemoryToken: { token: string; expiresAtMs: number } | undefined;
-
-const [authState, setAuthState] = createSignal<SignedInSessionState>({
-  status: "guest",
-  user: undefined,
-  tokenExpiresAt: undefined,
-  errorMessage: undefined,
-});
-
-export function getInMemoryApiToken(nowMs = Date.now()): string | undefined {
-  if (!inMemoryToken) {
-    return undefined;
-  }
-  if (nowMs >= inMemoryToken.expiresAtMs) {
-    inMemoryToken = undefined;
-    return undefined;
-  }
-  return inMemoryToken.token;
-}
-
 export function clearInMemorySession(): void {
-  inMemoryToken = undefined;
+  setInMemoryApiToken(undefined);
   resetAccountSyncContext(undefined);
   setAuthState({
     status: "guest",
@@ -89,10 +60,6 @@ export function clearInMemorySession(): void {
     tokenExpiresAt: undefined,
     errorMessage: undefined,
   });
-}
-
-export function getAuthState(): SignedInSessionState {
-  return authState();
 }
 
 export async function fetchAuthProviders(
@@ -147,14 +114,14 @@ export async function refreshSignedInSession(
       return false;
     }
 
-    inMemoryToken = { token: body.token, expiresAtMs };
+    setInMemoryApiToken({ token: body.token, expiresAtMs });
 
     const apiClient = createCappyoApiClient({
       fetch: (request) => fetchImpl(request),
     });
     const meOutcome = await fetchAuthenticatedUser(body.token, apiClient);
     if (!meOutcome.ok) {
-      inMemoryToken = undefined;
+      setInMemoryApiToken(undefined);
       resetAccountSyncContext(undefined);
       setAuthState({
         status: "guest",
@@ -177,7 +144,7 @@ export async function refreshSignedInSession(
     void hydrateAccountProgressAndReplay(meOutcome.data.userId, body.token, fetchImpl);
     return true;
   } catch {
-    inMemoryToken = undefined;
+    setInMemoryApiToken(undefined);
     resetAccountSyncContext(undefined);
     setAuthState({
       status: "guest",
@@ -245,7 +212,7 @@ export async function signOutAccount(
 export async function deleteSignedInAccount(
   fetchImpl: typeof globalThis.fetch = globalThis.fetch,
 ): Promise<{ ok: boolean; message: string }> {
-  const currentUserId = authState().user?.userId;
+  const currentUserId = getAuthState().user?.userId;
   try {
     const response = await fetchImpl("/api/auth/delete-account", {
       method: "POST",

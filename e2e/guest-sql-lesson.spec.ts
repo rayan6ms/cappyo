@@ -49,7 +49,7 @@ test.describe("First guest SQL lesson (production assets via Wrangler)", () => {
 
     await page.getByRole("button", { name: /3\. Lacuna de código/i }).click();
     await page.getByLabel(/Trecho que substitui/i).fill("NAME");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
 
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Código executado com sucesso!",
@@ -76,33 +76,33 @@ test.describe("First guest SQL lesson (production assets via Wrangler)", () => {
     const feedback = page.getByTestId("exercise-feedback");
 
     // 1. Multiple choice
-    await page.getByRole("radio", { name: "INSERT" }).check();
-    await page.getByRole("button", { name: "Verificar resposta" }).click();
+    await page.getByRole("radio", { name: "INSERT" }).click();
+    await page.getByRole("button", { name: "Verificar" }).click();
     await expect(feedback).toContainText("Ainda não é essa opção");
 
-    await page.getByRole("radio", { name: "SELECT" }).check();
-    await page.getByRole("button", { name: "Verificar resposta" }).click();
+    await page.getByRole("radio", { name: "SELECT" }).click();
+    await page.getByRole("button", { name: "Verificar" }).click();
     await expect(feedback).toContainText("Resposta correta!");
-    await page.getByRole("button", { name: "Próximo exercício" }).click();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
     // 2. Text completion (case-insensitive SQL)
     const textInput = page.getByLabel("Palavra para completar a lacuna");
     await textInput.fill("from");
     await textInput.press("Enter");
     await expect(feedback).toContainText("Lacuna correta!");
-    await page.getByRole("button", { name: "Próximo exercício" }).click();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
     // 3. Code completion: wrong column first, then valid quoted alternative
     const codeInput = page.getByLabel(/Trecho que substitui/i);
     await codeInput.fill("email");
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Resultado diferente do esperado");
     await expect(page.getByTestId("sql-result-table")).toBeVisible();
 
     await codeInput.fill('"name"');
-    await page.getByRole("button", { name: "Executar e verificar" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Código executado com sucesso!");
-    await page.getByRole("button", { name: "Próximo exercício" }).click();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
     // 4. Code writing: destructive query must NOT poison the next run (fresh fixture per run!)
     const editor = page.getByTestId("code-editor").locator(".cm-content");
@@ -113,14 +113,14 @@ test.describe("First guest SQL lesson (production assets via Wrangler)", () => {
     await page.keyboard.type(
       "DELETE FROM orders; DELETE FROM users; SELECT name, email FROM users;",
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Resultado diferente do esperado");
 
     // Wrong query missing WHERE
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("SELECT name, email FROM users;");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Esperava 3 linha(s), mas obteve 5");
     await expect(page.getByTestId("sql-result-table")).toBeVisible();
 
@@ -128,9 +128,10 @@ test.describe("First guest SQL lesson (production assets via Wrangler)", () => {
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("SELECT name, email FROM users WHERE active = 1 ORDER BY name;");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Consulta validada com sucesso!");
     await expect(page.getByTestId("sql-result-table")).toContainText("João Silva");
+    await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByTestId("lesson-complete-banner")).toBeVisible();
 
     const axeResult = await new AxeBuilder({ page }).analyze();

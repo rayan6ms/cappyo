@@ -1,4 +1,9 @@
 import type { CssFixtureSpec } from "@cappyo/content-build/types";
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/solid/segmented-control";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import type { CssPreviewPreferences } from "../runners/domRunner";
 import { resolveIsolatedPlaygroundOrigin } from "../runners/playgroundOrigin";
@@ -181,12 +186,10 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 id="html-preview-heading" class="text-sm font-extrabold text-(--ink-primary)">
-          Prévia isolada
+          Prévia ao vivo
         </h4>
-        <span class="rounded-full bg-(--surface-subtle) px-2.5 py-0.5 text-xs font-bold text-(--ink-muted)">
-          {playgroundOrigin
-            ? "Origem separada · rede bloqueada por CSP"
-            : "Origem isolada não configurada"}
+        <span class="rounded-full border-2 border-(--border-subtle) bg-(--surface-subtle) px-2.5 py-0.5 text-xs font-bold text-(--ink-muted)">
+          {playgroundOrigin ? "Ambiente seguro no navegador" : "Prévia indisponível neste ambiente"}
         </span>
       </div>
 
@@ -197,88 +200,73 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
           data-testid="css-preview-controls"
           class="flex flex-wrap items-center gap-3 text-xs"
         >
-          <div
-            class="flex flex-wrap items-center gap-1"
-            role="group"
-            aria-label="Largura da prévia"
-          >
+          <div class="flex flex-wrap items-center gap-1.5">
             <span class="font-extrabold text-(--ink-muted)">Largura:</span>
-            {(
-              [
-                { id: "auto", label: "Auto" },
-                { id: "360", label: "360px" },
-                { id: "800", label: "800px" },
-              ] as const
-            ).map((option) => (
-              <button
-                type="button"
-                aria-pressed={widthPreset() === option.id ? "true" : "false"}
-                onClick={() => {
-                  setWidthPreset(option.id);
-                }}
-                class={`min-h-9 rounded-xl border-2 px-3 py-1 font-extrabold transition-colors ${
-                  widthPreset() === option.id
-                    ? "border-(--cappy-violet) bg-(--cappy-violet) text-white"
-                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary) hover:bg-(--surface-subtle)"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
+            <SegmentedControl
+              aria-label="Largura da prévia"
+              value={widthPreset()}
+              onValueChange={(next) => {
+                if (next === "auto" || next === "360" || next === "800") {
+                  setWidthPreset(next);
+                }
+              }}
+              class="cappy-segmented"
+            >
+              <SegmentedControlIndicator class="cappy-segmented-indicator" />
+              <SegmentedControlItem value="auto" class="cappy-segmented-item">
+                Auto
+              </SegmentedControlItem>
+              <SegmentedControlItem value="360" class="cappy-segmented-item">
+                360px
+              </SegmentedControlItem>
+              <SegmentedControlItem value="800" class="cappy-segmented-item">
+                800px
+              </SegmentedControlItem>
+            </SegmentedControl>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Tema da prévia">
+          <div class="flex flex-wrap items-center gap-1.5">
             <span class="font-extrabold text-(--ink-muted)">Tema:</span>
-            {(
-              [
-                { id: "light", label: "Claro" },
-                { id: "dark", label: "Escuro" },
-              ] as const
-            ).map((option) => (
-              <button
-                type="button"
-                aria-pressed={colorScheme() === option.id ? "true" : "false"}
-                onClick={() => {
-                  setColorScheme(option.id);
-                }}
-                class={`min-h-9 rounded-xl border-2 px-3 py-1 font-extrabold transition-colors ${
-                  colorScheme() === option.id
-                    ? "border-(--cappy-violet) bg-(--cappy-violet) text-white"
-                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary) hover:bg-(--surface-subtle)"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
+            <SegmentedControl
+              aria-label="Tema da prévia"
+              value={colorScheme()}
+              onValueChange={(next) => {
+                if (next === "light" || next === "dark") {
+                  setColorScheme(next);
+                }
+              }}
+              class="cappy-segmented"
+            >
+              <SegmentedControlIndicator class="cappy-segmented-indicator" />
+              <SegmentedControlItem value="light" class="cappy-segmented-item">
+                Claro
+              </SegmentedControlItem>
+              <SegmentedControlItem value="dark" class="cappy-segmented-item">
+                Escuro
+              </SegmentedControlItem>
+            </SegmentedControl>
           </div>
 
-          <div
-            class="flex flex-wrap items-center gap-1"
-            role="group"
-            aria-label="Preferência de movimento da prévia"
-          >
+          <div class="flex flex-wrap items-center gap-1.5">
             <span class="font-extrabold text-(--ink-muted)">Movimento:</span>
-            {(
-              [
-                { id: "no-preference", label: "Normal" },
-                { id: "reduce", label: "Reduzido" },
-              ] as const
-            ).map((option) => (
-              <button
-                type="button"
-                aria-pressed={reducedMotion() === option.id ? "true" : "false"}
-                onClick={() => {
-                  setReducedMotion(option.id);
-                }}
-                class={`min-h-9 rounded-xl border-2 px-3 py-1 font-extrabold transition-colors ${
-                  reducedMotion() === option.id
-                    ? "border-(--cappy-violet) bg-(--cappy-violet) text-white"
-                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary) hover:bg-(--surface-subtle)"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
+            <SegmentedControl
+              aria-label="Preferência de movimento da prévia"
+              value={reducedMotion()}
+              onValueChange={(next) => {
+                if (next === "no-preference" || next === "reduce") {
+                  setReducedMotion(next);
+                }
+              }}
+              class="cappy-segmented"
+            >
+              <SegmentedControlIndicator class="cappy-segmented-indicator" />
+              <SegmentedControlItem value="no-preference" class="cappy-segmented-item">
+                Normal
+              </SegmentedControlItem>
+              <SegmentedControlItem value="reduce" class="cappy-segmented-item">
+                Reduzido
+              </SegmentedControlItem>
+            </SegmentedControl>
           </div>
         </div>
       </Show>
@@ -290,8 +278,8 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
             role="alert"
             class="rounded-xl border-2 border-(--status-warn-border) bg-(--status-warn-bg) p-3 text-xs font-bold text-(--status-warn-ink)"
           >
-            A prévia isolada exige uma origem separada do aplicativo. Configure{" "}
-            <code>VITE_PLAYGROUND_ORIGIN</code> ou inicie o servidor da prévia local.
+            A prévia visual não pôde ser iniciada neste ambiente. Você ainda pode escrever e
+            verificar seu código normalmente.
           </p>
         }
       >
@@ -313,7 +301,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
 
       <Show when={isCssMode() && props.cssFixture}>
         {(fixture) => (
-          <details class="rounded-xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-3 text-xs">
+          <details class="rounded-xl border-2 border-(--border-subtle) bg-(--surface-subtle) p-3 text-xs">
             <summary class="cursor-pointer font-extrabold text-(--ink-primary)">
               Ver HTML base usado na prévia
             </summary>
@@ -322,7 +310,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
                 tabindex="0"
                 role="region"
                 aria-label="HTML base usado na prévia"
-                class="overflow-x-auto rounded-lg border border-(--border-subtle) bg-[#1e1e2e] p-3 font-mono text-xs text-[#cdd6f4]"
+                class="overflow-x-auto rounded-lg border-2 border-[#37464f] bg-[#1e1e2e] p-3 font-mono text-xs text-[#cdd6f4]"
               >
                 <code>{fixture().html}</code>
               </pre>
@@ -334,7 +322,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
                       tabindex="0"
                       role="region"
                       aria-label="CSS base do exercício"
-                      class="overflow-x-auto rounded-lg border border-(--border-subtle) bg-[#1e1e2e] p-3 font-mono text-xs text-[#cdd6f4]"
+                      class="overflow-x-auto rounded-lg border-2 border-[#37464f] bg-[#1e1e2e] p-3 font-mono text-xs text-[#cdd6f4]"
                     >
                       <code>{fixtureCss()}</code>
                     </pre>

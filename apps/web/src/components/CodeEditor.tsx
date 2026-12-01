@@ -1,6 +1,6 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { bracketMatching, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
+import { Compartment, EditorState, Prec, type Extension } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
@@ -29,6 +29,7 @@ interface CodeEditorProps {
   value: string;
   language: string;
   onChange: (value: string) => void;
+  onRun?: (() => void) | undefined;
   ariaLabel: string;
   readOnly?: boolean;
 }
@@ -43,7 +44,7 @@ const editorTheme = EditorView.theme(
       minBlockSize: "11rem",
     },
     "&.cm-focused": {
-      outline: "3px solid #7c3aed",
+      outline: "3px solid var(--cappy-info-border)",
       outlineOffset: "2px",
     },
     ".cm-scroller": {
@@ -126,6 +127,20 @@ export default function CodeEditor(props: CodeEditorProps) {
           languageCompartment.of([]),
           EditorView.lineWrapping,
           syntaxHighlighting(cappyoHighlightStyle),
+          Prec.highest(
+            keymap.of([
+              {
+                key: "Mod-Enter",
+                run: () => {
+                  if (!props.onRun) {
+                    return false;
+                  }
+                  props.onRun();
+                  return true;
+                },
+              },
+            ]),
+          ),
           keymap.of([...defaultKeymap, ...historyKeymap]),
           editorTheme,
           EditorView.contentAttributes.of({

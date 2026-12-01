@@ -96,7 +96,7 @@ test.describe("HTML course isolated playground, fixtures, CSP isolation, and key
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(maliciousProbe);
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
 
     const frame = page.frameLocator('[data-testid="html-preview-iframe"]');
     const mapImage = frame.locator('img[src="/courses/html/fixtures/mapa-480.png"]');
@@ -150,7 +150,7 @@ test.describe("HTML course isolated playground, fixtures, CSP isolation, and key
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(cleanSolution);
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Estrutura HTML validada com sucesso!",
     );
@@ -171,14 +171,14 @@ test.describe("HTML course isolated playground, fixtures, CSP isolation, and key
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText("<h1>Feira</h1>");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText("verificações passaram");
 
     // Complete valid capstone document passes all DOM checks
     await editor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.insertText(CAPSTONE_HTML_SOLUTION);
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(page.getByTestId("exercise-feedback")).toContainText(
       "Estrutura HTML validada com sucesso!",
     );

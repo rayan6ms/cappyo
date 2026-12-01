@@ -4,6 +4,8 @@ import type {
   PublicLessonDocument,
 } from "@cappyo/content-build/types";
 import { useParams } from "@solidjs/router";
+import { Radio, RadioGroup } from "@ui-sdk/solid/radio";
+import { useShortcut, useShortcutHint } from "@ui-sdk/solid/shortcuts";
 import {
   createEffect,
   createMemo,
@@ -16,19 +18,16 @@ import {
   Show,
   Switch,
 } from "solid-js";
-import { recordSignedInCompletion } from "../auth/progressSync";
-import { getAuthState, getInMemoryApiToken } from "../auth/sessionStore";
-import { Cappy } from "../components/Cappy";
+import { getAuthState, getInMemoryApiToken } from "../auth/authSignal";
+import { CappyLoading } from "../components/CappyLoading";
 import {
   BookOpenIcon,
   CheckIcon,
+  FlameIcon,
   HeartIcon,
   RotateCcwIcon,
-  SparklesIcon,
   XIcon,
 } from "../components/Icons";
-import { LessonHintDisclosure } from "../components/LessonHintDisclosure";
-import { SqlResultTable } from "../components/SqlResultTable";
 import { fetchCatalog, fetchFixtureText, fetchLessonByIds } from "../lib/contentClient";
 import {
   getAdjacentLessons,
@@ -37,16 +36,10 @@ import {
   loadActiveActorProgressMap,
   type LessonProgressSummary,
 } from "../lib/courseNavigation";
-import { evaluatePracticeExercise, type ExerciseFeedback } from "../lib/exerciseGrader";
+import type { ExerciseFeedback } from "../lib/exerciseGrader";
 import { HEARTS_PER_LESSON, notifyLearnerStatsChanged, XP_PER_EXERCISE } from "../lib/learnerStats";
-import { createPracticeRunner } from "../runners/createPracticeRunner";
 import type { CssPreviewPreferences, DomPlaygroundHost } from "../runners/domRunner";
 import type { PracticeRunner } from "../runners/types";
-import {
-  loadAccountDrafts,
-  loadAccountLessonProgress,
-  saveAccountDraft,
-} from "../storage/accountStore";
 import {
   loadLessonDrafts,
   loadLessonProgress,
@@ -56,6 +49,17 @@ import {
 
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 const HtmlPreviewFrame = lazy(() => import("../components/HtmlPreviewFrame"));
+const LessonGuideDrawer = lazy(() => import("../components/LessonGuideDrawer"));
+const LessonCelebrationCard = lazy(() => import("../components/LessonCelebrationCard"));
+const Cappy = lazy(() => import("../components/Cappy").then((mod) => ({ default: mod.Cappy })));
+const LessonHintDisclosure = lazy(() =>
+  import("../components/LessonHintDisclosure").then((mod) => ({
+    default: mod.LessonHintDisclosure,
+  })),
+);
+const SqlResultTable = lazy(() =>
+  import("../components/SqlResultTable").then((mod) => ({ default: mod.SqlResultTable })),
+);
 
 function exerciseTypeLabel(exercise: PublicExercise): string {
   if (exercise.gradingScope === "server-checkpoint") {
@@ -93,21 +97,64 @@ function exerciseInstruction(exercise: PublicExercise): string {
   }
 }
 
+function runnerLoadingLabel(runnerId: string): string {
+  switch (runnerId) {
+    case "pyodide":
+      return "Carregando Python…";
+    case "sqljs":
+      return "Carregando SQL…";
+    case "quickjs":
+      return "Carregando JavaScript…";
+    case "dom":
+    case "css-dom":
+      return "Carregando prévia…";
+    default:
+      return "Carregando…";
+  }
+}
+
+function asMultipleChoice(
+  ex: PublicExercise,
+): Extract<PublicExercise, { type: "multiple-choice" }> | undefined {
+  return ex.type === "multiple-choice" ? ex : undefined;
+}
+
+function asTextCompletion(
+  ex: PublicExercise,
+): Extract<PublicExercise, { type: "text-completion" }> | undefined {
+  return ex.type === "text-completion" ? ex : undefined;
+}
+
+function asCodeCompletion(
+  ex: PublicExercise,
+): Extract<PublicExercise, { type: "code-completion" }> | undefined {
+  return ex.type === "code-completion" ? ex : undefined;
+}
+
+function asCodeWriting(
+  ex: PublicExercise,
+): Extract<PublicExercise, { type: "code-writing" }> | undefined {
+  return ex.type === "code-writing" ? ex : undefined;
+}
+
 function defaultDraftFor(exercise: PublicExercise): string {
   return exercise.type === "code-writing" ? exercise.initialCode : "";
 }
 
-function feedbackClasses(status: ExerciseFeedback["status"]): string {
+function dockStateClass(status: ExerciseFeedback["status"] | undefined): string {
+  if (!status) {
+    return "";
+  }
   if (status === "correct") {
-    return "border-(--status-success-border) bg-(--status-success-bg) text-(--status-success-ink)";
+    return "is-correct";
   }
   if (status === "timeout" || status === "aborted") {
-    return "border-(--status-warn-border) bg-(--status-warn-bg) text-(--status-warn-ink)";
+    return "is-warn";
   }
-  return "border-(--status-error-border) bg-(--status-error-bg) text-(--status-error-ink)";
+  return "is-incorrect";
 }
 
-function persistDraftForActiveActor(input: {
+async function persistDraftForActiveActor(input: {
   courseId: string;
   lessonId: string;
   exerciseId: string;
@@ -117,6 +164,7 @@ function persistDraftForActiveActor(input: {
   const auth = getAuthState();
   const accountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
   if (accountId) {
+    const { saveAccountDraft } = await import("../storage/accountStore");
     return saveAccountDraft(accountId, input);
   }
   return saveExerciseDraft(input);
@@ -186,12 +234,20 @@ export default function LessonPage() {
   const [feedbackByExercise, setFeedbackByExercise] = createSignal<
     Record<string, ExerciseFeedback>
   >({});
+  const [failedAttemptsByExercise, setFailedAttemptsByExercise] = createSignal<
+    Record<string, number>
+  >({});
   const [hearts, setHearts] = createSignal(HEARTS_PER_LESSON);
   const [mistakes, setMistakes] = createSignal(0);
+  const [comboCount, setComboCount] = createSignal(0);
   const [running, setRunning] = createSignal(false);
   const [runPhase, setRunPhase] = createSignal<"idle" | "loading" | "running">("idle");
-  const [draftStatus, setDraftStatus] = createSignal("Rascunhos salvos neste navegador");
+  const [guideOpen, setGuideOpen] = createSignal(false);
+  const [guideMounted, setGuideMounted] = createSignal(false);
+  const [hintOpen, setHintOpen] = createSignal(false);
+  const [showCelebration, setShowCelebration] = createSignal(false);
   const checkpointSubmissionIds = new Map<string, string>();
+  const dirtyExerciseIds = new Set<string>();
 
   let feedbackRef: HTMLDivElement | undefined;
   let draftTimer: ReturnType<typeof setTimeout> | undefined;
@@ -222,48 +278,87 @@ export default function LessonPage() {
       runner?.dispose();
       runner = undefined;
       fixtureCache.clear();
+      dirtyExerciseIds.clear();
       setLoading(true);
       setLoadError(undefined);
       setFeedbackByExercise({});
+      setFailedAttemptsByExercise({});
       setHearts(HEARTS_PER_LESSON);
       setMistakes(0);
+      setComboCount(0);
+      setGuideOpen(false);
+      setHintOpen(false);
+      setShowCelebration(false);
 
-      void Promise.all([
-        fetchLessonByIds(courseId, lessonId),
-        fetchCatalog(),
-        loadActiveActorProgressMap(signedInAccountId),
+      const lessonPromise = fetchLessonByIds(courseId, lessonId);
+      const catalogPromise = fetchCatalog().catch(() => undefined);
+      const progressMapPromise = loadActiveActorProgressMap(signedInAccountId).catch(() => ({}));
+      const savedDraftsPromise = (
         signedInAccountId
-          ? loadAccountDrafts(signedInAccountId, courseId, lessonId)
-          : loadLessonDrafts(courseId, lessonId),
+          ? import("../storage/accountStore").then((mod) =>
+              mod.loadAccountDrafts(signedInAccountId, courseId, lessonId),
+            )
+          : loadLessonDrafts(courseId, lessonId)
+      ).catch((): Record<string, string> => ({}));
+      const savedProgressPromise = (
         signedInAccountId
-          ? loadAccountLessonProgress(signedInAccountId, courseId, lessonId)
-          : loadLessonProgress(courseId, lessonId),
-      ])
-        .then(([loadedLesson, loadedCatalog, loadedProgressMap, savedDrafts, savedProgress]) => {
+          ? import("../storage/accountStore").then((mod) =>
+              mod.loadAccountLessonProgress(signedInAccountId, courseId, lessonId),
+            )
+          : loadLessonProgress(courseId, lessonId)
+      ).catch(() => undefined);
+
+      void lessonPromise
+        .then((loadedLesson) => {
           if (cancelled) {
             return;
           }
-          runner = createPracticeRunner(loadedLesson.runner.id, {
-            courseId: loadedLesson.courseId,
-            domHost,
-            onStatusChange: setRunPhase,
-          });
-          const initialDrafts: Record<string, string> = {};
+          const defaultDrafts: Record<string, string> = {};
           for (const ex of loadedLesson.exercises) {
-            initialDrafts[ex.id] = savedDrafts[ex.id] ?? defaultDraftFor(ex);
+            defaultDrafts[ex.id] = defaultDraftFor(ex);
           }
           setLesson(loadedLesson);
-          setCourse(loadedCatalog.courses.find((item) => item.id === courseId));
-          setCourseProgressMap(loadedProgressMap);
-          setDrafts(initialDrafts);
-          setCompletedIds(savedProgress?.completedExerciseIds ?? []);
-          const safeIndex = Math.min(
-            Math.max(0, savedProgress?.lastExerciseIndex ?? 0),
-            Math.max(0, loadedLesson.exercises.length - 1),
-          );
-          setActiveIndex(safeIndex);
+          setDrafts(defaultDrafts);
+          setCompletedIds([]);
+          setActiveIndex(0);
           document.title = `${loadedLesson.title} | Cappyo`;
           setLoading(false);
+
+          void Promise.all([
+            catalogPromise,
+            progressMapPromise,
+            savedDraftsPromise,
+            savedProgressPromise,
+          ]).then(([loadedCatalog, loadedProgressMap, savedDrafts, savedProgress]) => {
+            if (cancelled) {
+              return;
+            }
+            if (loadedCatalog) {
+              setCourse(loadedCatalog.courses.find((item) => item.id === courseId));
+            }
+            setCourseProgressMap(loadedProgressMap);
+            setDrafts((prev) => {
+              const merged = { ...prev };
+              for (const ex of loadedLesson.exercises) {
+                if (!dirtyExerciseIds.has(ex.id) && savedDrafts[ex.id] !== undefined) {
+                  merged[ex.id] = savedDrafts[ex.id]!;
+                }
+              }
+              return merged;
+            });
+            if (savedProgress) {
+              setCompletedIds((prev) =>
+                prev.length > 0 ? prev : savedProgress.completedExerciseIds,
+              );
+              if (dirtyExerciseIds.size === 0) {
+                const safeIndex = Math.min(
+                  Math.max(0, savedProgress.lastExerciseIndex),
+                  Math.max(0, loadedLesson.exercises.length - 1),
+                );
+                setActiveIndex(safeIndex);
+              }
+            }
+          });
         })
         .catch((error: unknown) => {
           if (cancelled) {
@@ -303,6 +398,27 @@ export default function LessonPage() {
       return undefined;
     }
     return feedbackByExercise()[ex.id];
+  });
+
+  const canSubmit = createMemo(() => {
+    const ex = activeExercise();
+    if (!ex) {
+      return false;
+    }
+    return activeDraft().trim().length > 0;
+  });
+
+  const isSplitStage = createMemo(() => {
+    const currentLesson = lesson();
+    const ex = activeExercise();
+    if (!currentLesson || !ex || ex.type !== "code-writing") {
+      return false;
+    }
+    return (
+      currentLesson.runner.id === "dom" ||
+      currentLesson.runner.id === "css-dom" ||
+      currentLesson.runner.id === "sqljs"
+    );
   });
 
   const requiredPracticeExercises = createMemo(() => {
@@ -357,6 +473,18 @@ export default function LessonPage() {
     return getUnmetPrerequisites(currentCourse, currentLesson.id, courseProgressMap());
   });
 
+  const canRevealWorkedSolution = createMemo(() => {
+    const ex = activeExercise();
+    if (!ex || !ex.workedSolution) {
+      return false;
+    }
+    return (
+      (failedAttemptsByExercise()[ex.id] ?? 0) >= 1 ||
+      activeFeedback() !== undefined ||
+      completedIds().includes(ex.id)
+    );
+  });
+
   function persistPosition(nextIndex: number, nextCompleted: string[]): void {
     const currentLesson = lesson();
     if (!currentLesson) {
@@ -379,20 +507,24 @@ export default function LessonPage() {
     const auth = getAuthState();
     const accountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
     if (accountId) {
-      void recordSignedInCompletion({
-        accountId,
-        bearerToken: getInMemoryApiToken(),
-        operation: {
-          courseId: currentLesson.courseId,
-          lessonId: currentLesson.id,
-          lessonVersion: currentLesson.version,
-          completedExerciseIds: completedPracticeIds,
-          lastExerciseIndex: nextIndex,
-          totalExercises: requiredIds.size,
-        },
-      }).then(() => {
-        notifyLearnerStatsChanged();
-      });
+      void import("../auth/progressSync")
+        .then((mod) =>
+          mod.recordSignedInCompletion({
+            accountId,
+            bearerToken: getInMemoryApiToken(),
+            operation: {
+              courseId: currentLesson.courseId,
+              lessonId: currentLesson.id,
+              lessonVersion: currentLesson.version,
+              completedExerciseIds: completedPracticeIds,
+              lastExerciseIndex: nextIndex,
+              totalExercises: requiredIds.size,
+            },
+          }),
+        )
+        .then(() => {
+          notifyLearnerStatsChanged();
+        });
       return;
     }
     void saveLessonProgress({
@@ -407,19 +539,38 @@ export default function LessonPage() {
     });
   }
 
+  function clearFeedbackFor(exerciseId: string): void {
+    setFeedbackByExercise((prev) => {
+      if (!(exerciseId in prev)) {
+        return prev;
+      }
+      const copy = { ...prev };
+      delete copy[exerciseId];
+      return copy;
+    });
+  }
+
   function selectStep(nextIndex: number): void {
+    dirtyExerciseIds.add("__nav__");
     if (running()) {
       runner?.stop();
       setRunning(false);
     }
+    setShowCelebration(false);
+    setHintOpen(false);
     setActiveIndex(nextIndex);
     persistPosition(nextIndex, completedIds());
   }
 
   function updateDraft(exercise: PublicExercise, value: string): void {
     const currentLesson = lesson();
+    dirtyExerciseIds.add(exercise.id);
     setDrafts((prev) => ({ ...prev, [exercise.id]: value }));
-    setDraftStatus("Salvando rascunho…");
+
+    const currentFb = feedbackByExercise()[exercise.id];
+    if (currentFb) {
+      clearFeedbackFor(exercise.id);
+    }
 
     if (draftTimer) {
       clearTimeout(draftTimer);
@@ -434,8 +585,6 @@ export default function LessonPage() {
         exerciseId: exercise.id,
         exerciseVersion: exercise.version,
         value,
-      }).then(() => {
-        setDraftStatus("Rascunho salvo neste navegador");
       });
     }, 150);
   }
@@ -455,8 +604,6 @@ export default function LessonPage() {
       exerciseId: exercise.id,
       exerciseVersion: exercise.version,
       value,
-    }).then(() => {
-      setDraftStatus("Rascunho salvo neste navegador");
     });
   }
 
@@ -488,24 +635,12 @@ export default function LessonPage() {
       return;
     }
     const answer = drafts()[exercise.id] ?? defaultDraftFor(exercise);
+    if (!answer.trim()) {
+      return;
+    }
     flushDraftNow(exercise, answer);
 
     if (exercise.gradingScope === "server-checkpoint") {
-      if (!answer.trim()) {
-        setFeedbackByExercise((prev) => ({
-          ...prev,
-          [exercise.id]: {
-            status: "incorrect",
-            headline: "Selecione uma resposta antes de enviar o checkpoint.",
-            detail: "Escolha uma das alternativas para enviar para verificação no servidor.",
-          },
-        }));
-        queueMicrotask(() => {
-          feedbackRef?.focus();
-        });
-        return;
-      }
-
       const token = getInMemoryApiToken();
       if (!token) {
         setFeedbackByExercise((prev) => ({
@@ -570,10 +705,11 @@ export default function LessonPage() {
             ...prev,
             [exercise.id]: {
               status: "correct",
-              headline: "Checkpoint verificado pelo servidor!",
+              headline: "Checkpoint verificado!",
               detail: xpDetail,
             },
           }));
+          setComboCount((c) => c + 1);
           const nextCompleted = completedIds().includes(exercise.id)
             ? completedIds()
             : [...completedIds(), exercise.id];
@@ -581,7 +717,12 @@ export default function LessonPage() {
           notifyLearnerStatsChanged();
         } else {
           setMistakes((m) => m + 1);
+          setComboCount(0);
           setHearts((h) => Math.max(1, h - 1));
+          setFailedAttemptsByExercise((prev) => ({
+            ...prev,
+            [exercise.id]: (prev[exercise.id] ?? 0) + 1,
+          }));
           setFeedbackByExercise((prev) => ({
             ...prev,
             [exercise.id]: {
@@ -600,18 +741,21 @@ export default function LessonPage() {
       return;
     }
 
-    runner ??= createPracticeRunner(currentLesson.runner.id, {
-      courseId: currentLesson.courseId,
-      domHost,
-      onStatusChange: setRunPhase,
-    });
-
     const isExecutable = exercise.type === "code-completion" || exercise.type === "code-writing";
     if (isExecutable) {
       setRunning(true);
     }
 
     try {
+      const [{ evaluatePracticeExercise }, { createPracticeRunner }] = await Promise.all([
+        import("../lib/exerciseGrader"),
+        import("../runners/createPracticeRunner"),
+      ]);
+      runner ??= createPracticeRunner(currentLesson.runner.id, {
+        courseId: currentLesson.courseId,
+        domHost,
+        onStatusChange: setRunPhase,
+      });
       const fixtures = isExecutable ? await loadFixturesForExercise(currentLesson, exercise) : {};
       const result = await evaluatePracticeExercise(exercise, answer, runner, fixtures);
       setFeedbackByExercise((prev) => ({
@@ -620,6 +764,7 @@ export default function LessonPage() {
       }));
 
       if (result.status === "correct") {
+        setComboCount((c) => c + 1);
         const nextCompleted = completedIds().includes(exercise.id)
           ? completedIds()
           : [...completedIds(), exercise.id];
@@ -627,7 +772,12 @@ export default function LessonPage() {
         persistPosition(activeIndex(), nextCompleted);
       } else if (result.status === "incorrect" || result.status === "error") {
         setMistakes((m) => m + 1);
+        setComboCount(0);
         setHearts((h) => Math.max(1, h - 1));
+        setFailedAttemptsByExercise((prev) => ({
+          ...prev,
+          [exercise.id]: (prev[exercise.id] ?? 0) + 1,
+        }));
       }
     } finally {
       setRunning(false);
@@ -648,16 +798,143 @@ export default function LessonPage() {
     }
     updateDraft(exercise, exercise.initialCode);
     flushDraftNow(exercise, exercise.initialCode);
-    setFeedbackByExercise((prev) => {
-      const copy = { ...prev };
-      delete copy[exercise.id];
-      return copy;
-    });
+    clearFeedbackFor(exercise.id);
   }
+
+  function handleContinueAfterCorrect(): void {
+    const currentLesson = lesson();
+    if (!currentLesson) {
+      return;
+    }
+    const nextRequired = currentLesson.exercises.findIndex(
+      (ex, idx) =>
+        idx > activeIndex() &&
+        ex.gradingScope !== "server-checkpoint" &&
+        !completedIds().includes(ex.id),
+    );
+    if (nextRequired >= 0) {
+      selectStep(nextRequired);
+      return;
+    }
+    if (lessonCompleted()) {
+      setShowCelebration(true);
+      return;
+    }
+    if (activeIndex() + 1 < currentLesson.exercises.length) {
+      selectStep(activeIndex() + 1);
+      return;
+    }
+    const firstIncompleteIndex = currentLesson.exercises.findIndex(
+      (ex) => ex.gradingScope !== "server-checkpoint" && !completedIds().includes(ex.id),
+    );
+    if (firstIncompleteIndex >= 0) {
+      selectStep(firstIncompleteIndex);
+    }
+  }
+
+  function handleRetryAfterFeedback(): void {
+    const ex = activeExercise();
+    const fb = activeFeedback();
+    if (!ex || !fb) {
+      return;
+    }
+    clearFeedbackFor(ex.id);
+    if (fb.status === "timeout" || fb.status === "aborted") {
+      void handleVerify(ex);
+    }
+  }
+
+  function selectMultipleChoiceByIndex(optionIndex: number): void {
+    const ex = activeExercise();
+    if (!ex || ex.type !== "multiple-choice") {
+      return;
+    }
+    const option = ex.options[optionIndex];
+    if (!option) {
+      return;
+    }
+    updateDraft(ex, option.id);
+  }
+
+  const canUseChoiceShortcut = () => {
+    const ex = activeExercise();
+    return (
+      !showCelebration() &&
+      !guideOpen() &&
+      ex !== undefined &&
+      ex.type === "multiple-choice" &&
+      activeFeedback()?.status !== "correct"
+    );
+  };
+
+  useShortcut("1", () => selectMultipleChoiceByIndex(0), {
+    when: canUseChoiceShortcut,
+    description: "Selecionar alternativa 1",
+  });
+  useShortcut("2", () => selectMultipleChoiceByIndex(1), {
+    when: canUseChoiceShortcut,
+    description: "Selecionar alternativa 2",
+  });
+  useShortcut("3", () => selectMultipleChoiceByIndex(2), {
+    when: canUseChoiceShortcut,
+    description: "Selecionar alternativa 3",
+  });
+  useShortcut("4", () => selectMultipleChoiceByIndex(3), {
+    when: canUseChoiceShortcut,
+    description: "Selecionar alternativa 4",
+  });
+
+  useShortcut(
+    "mod+enter",
+    () => {
+      const ex = activeExercise();
+      if (ex && canSubmit() && !running()) {
+        void handleVerify(ex);
+      }
+    },
+    {
+      when: () => !showCelebration() && !guideOpen() && canSubmit() && !running(),
+      description: "Verificar ou executar resposta",
+    },
+  );
+
+  useShortcut(
+    "enter",
+    () => {
+      const fb = activeFeedback();
+      if (!fb) {
+        return;
+      }
+      if (fb.status === "correct") {
+        handleContinueAfterCorrect();
+      } else {
+        handleRetryAfterFeedback();
+      }
+    },
+    {
+      when: () => {
+        if (showCelebration() || guideOpen() || !activeFeedback()) {
+          return false;
+        }
+        const tag = typeof document !== "undefined" ? document.activeElement?.tagName : undefined;
+        return tag !== "BUTTON" && tag !== "A";
+      },
+      description: "Continuar após feedback",
+    },
+  );
+
+  const modEnterHint = useShortcutHint("mod+enter");
 
   function exitHref(): string {
     const id = params.courseId;
     return id ? `/cursos/${id}` : "/";
+  }
+
+  function primaryCtaLabel(currentLesson: PublicLessonDocument, ex: PublicExercise): string {
+    if (running()) {
+      return runPhase() === "loading" ? runnerLoadingLabel(currentLesson.runner.id) : "Executando…";
+    }
+    return ex.type === "code-writing" || ex.type === "code-completion" ? "Executar" : "Verificar";
   }
 
   return (
@@ -682,17 +959,43 @@ export default function LessonPage() {
             aria-label="Progresso da lição"
           >
             <div
-              class="cappy-glossy-fill"
+              class={`cappy-glossy-fill ${comboCount() >= 3 ? "is-combo" : ""}`}
               style={{
                 width: `${String(progressPercentage())}%`,
-                "--bar-color": "#10b981",
               }}
             />
           </div>
 
+          <Show when={comboCount() >= 3}>
+            <span
+              data-testid="lesson-combo-badge"
+              class="inline-flex items-center gap-1 rounded-full border-2 border-(--cappy-warning-bright) bg-(--cappy-warning-light) px-2.5 py-0.5 text-xs font-black text-(--cappy-warning-ink)"
+              title="Sequência de acertos"
+            >
+              <FlameIcon size={14} filled />
+              {comboCount()}x
+            </span>
+          </Show>
+
           <span class="min-w-11 text-end text-sm font-extrabold text-(--ink-muted)">
             {completedPracticeCount()} / {requiredPracticeExercises().length}
           </span>
+
+          <Show when={lesson()}>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={guideOpen() ? "true" : "false"}
+              onClick={() => {
+                setGuideMounted(true);
+                setGuideOpen(true);
+              }}
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-(--border-subtle) bg-(--surface-card) px-3 py-1.5 text-xs font-extrabold tracking-wide text-(--cappy-info-ink) uppercase transition-colors hover:border-(--cappy-info-border) hover:bg-(--cappy-info-bg)"
+            >
+              <BookOpenIcon size={16} />
+              <span>Guia</span>
+            </button>
+          </Show>
 
           <span
             class="cappy-lesson-hearts"
@@ -705,46 +1008,21 @@ export default function LessonPage() {
         </div>
       </header>
 
-      <div class="mx-auto flex w-full max-w-[880px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <nav aria-label="Trilha de navegação" class="breadcrumb">
-            <ol>
-              <li>
-                <a href="/">Cursos</a>
-              </li>
-              <Show when={course()}>
-                {(loadedCourse) => (
-                  <li>
-                    <a href={`/cursos/${loadedCourse().id}`}>{loadedCourse().title}</a>
-                  </li>
-                )}
-              </Show>
-              <Show when={lesson()}>
-                {(loadedLesson) => (
-                  <li>
-                    <a
-                      href={`/cursos/${loadedLesson().courseId}/licoes/${loadedLesson().id}`}
-                      aria-current="page"
-                    >
-                      {loadedLesson().title}
-                    </a>
-                  </li>
-                )}
-              </Show>
-            </ol>
-          </nav>
+      <Show when={guideMounted() && lesson()}>
+        <Loading fallback={null}>
+          <LessonGuideDrawer
+            open={guideOpen()}
+            onOpenChange={setGuideOpen}
+            title={lesson()!.title}
+            objective={lesson()!.objective}
+            explanationHtml={lesson()!.explanationHtml}
+          />
+        </Loading>
+      </Show>
 
-          <span class="text-xs font-bold text-(--ink-muted)" data-testid="draft-status">
-            {draftStatus()}
-          </span>
-        </div>
-
+      <div class={`cappy-lesson-stage ${isSplitStage() && !showCelebration() ? "is-split" : ""}`}>
         <Show when={loading()}>
-          <div role="status" class="min-h-dvh">
-            <div class="cappy-card py-12 text-center">
-              <p class="text-sm font-bold text-(--ink-muted)">Carregando lição…</p>
-            </div>
-          </div>
+          <CappyLoading label="CARREGANDO LIÇÃO..." fullHeight />
         </Show>
 
         <Show when={loadError()}>
@@ -763,8 +1041,27 @@ export default function LessonPage() {
 
         <Show when={lesson()}>
           {(loadedLesson) => (
-            <>
-              <header class="space-y-3">
+            <Show
+              when={!showCelebration()}
+              fallback={
+                <Loading fallback={<CappyLoading label="PREPARANDO RESUMO..." fullHeight />}>
+                  <LessonCelebrationCard
+                    title={loadedLesson().title}
+                    courseId={loadedLesson().courseId}
+                    totalActivities={requiredPracticeExercises().length}
+                    accuracyPercentage={accuracyPercentage()}
+                    xpEarned={completedPracticeCount() * XP_PER_EXERCISE}
+                    correctCount={completedPracticeCount()}
+                    mistakes={mistakes()}
+                    nextLessonHref={adjacentLessons().next?.ref.href}
+                    onReview={() => {
+                      setShowCelebration(false);
+                    }}
+                  />
+                </Loading>
+              }
+            >
+              <header class="space-y-2.5">
                 <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
                   <Show when={adjacentLessons().current}>
                     {(currentRef) => (
@@ -778,18 +1075,26 @@ export default function LessonPage() {
                       Desafio do módulo
                     </span>
                   </Show>
-                  <span class="rounded-full bg-(--surface-subtle) px-3 py-1 text-(--ink-muted)">
+                  <span class="rounded-full border-2 border-(--border-subtle) bg-(--surface-subtle) px-3 py-1 text-(--ink-muted)">
                     {completedPracticeCount()} de {requiredPracticeExercises().length} atividades
                     concluídas
                   </span>
+                  <Show when={lessonCompleted()}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCelebration(true);
+                      }}
+                      class="rounded-full border-2 border-(--cappy-success-bright) bg-(--cappy-success-light) px-3 py-1 text-xs font-extrabold text-(--cappy-success-ink)"
+                    >
+                      Ver resumo
+                    </button>
+                  </Show>
                 </div>
 
-                <h1 id="conteudo-principal" tabindex="-1" class="page-title">
+                <h1 id="conteudo-principal" tabindex="-1" class="page-title m-0">
                   {loadedLesson().title}
                 </h1>
-                <p class="m-0 text-base font-semibold text-(--ink-muted)">
-                  {loadedLesson().objective}
-                </p>
               </header>
 
               <Show when={unmetPrerequisites().length > 0}>
@@ -798,7 +1103,7 @@ export default function LessonPage() {
                   data-testid="prerequisite-notice"
                   class="space-y-2 rounded-2xl border-2 border-(--status-warn-border) bg-(--status-warn-bg) p-4 text-sm text-(--status-warn-ink)"
                 >
-                  <h2 id="prereq-heading" class="text-base font-extrabold">
+                  <h2 id="prereq-heading" class="m-0 text-base font-extrabold">
                     Pré-requisito recomendado
                   </h2>
                   <p class="m-0 font-semibold">
@@ -810,7 +1115,7 @@ export default function LessonPage() {
                         <li>
                           <a
                             href={prereq.href}
-                            class="inline-flex min-h-10 items-center rounded-xl border-2 border-(--status-warn-border) bg-white px-3 py-1.5 font-extrabold text-(--ink-primary) no-underline hover:bg-(--surface-subtle)"
+                            class="inline-flex min-h-10 items-center rounded-xl border-2 border-(--status-warn-border) bg-(--surface-card) px-3 py-1.5 font-extrabold text-(--ink-primary) no-underline hover:bg-(--surface-subtle)"
                           >
                             {prereq.title} ({prereq.moduleTitle})
                           </a>
@@ -821,443 +1126,305 @@ export default function LessonPage() {
                 </aside>
               </Show>
 
-              <section aria-labelledby="explicacao-heading" class="cappy-card min-w-0 space-y-3">
-                <div class="flex items-center gap-2 text-(--cappy-violet)">
-                  <BookOpenIcon size={20} />
-                  <h2 id="explicacao-heading" class="m-0 text-base font-black text-(--ink-primary)">
-                    Explicação e exemplo resolvido
-                  </h2>
-                </div>
-                <div class="lesson-prose" innerHTML={loadedLesson().explanationHtml} />
-              </section>
-
-              <Show when={lessonCompleted()}>
-                <section
-                  data-testid="lesson-complete-banner"
-                  class="mx-auto flex w-full max-w-[560px] flex-col items-center gap-5 rounded-3xl border-2 border-(--cappy-success-bright) bg-(--surface-card) p-6 text-center shadow-md sm:p-8"
-                >
-                  <Cappy humor="concluida" tamanho={180} />
-
-                  <div class="space-y-1">
-                    <h2 class="text-2xl font-black text-(--ink-primary)">Lição concluída!</h2>
-                    <p class="m-0 text-sm font-semibold text-(--ink-muted)">
-                      Você concluiu todas as {requiredPracticeExercises().length} atividades
-                      práticas desta lição. Seu progresso está salvo localmente neste navegador.
-                    </p>
-                  </div>
-
-                  <div class="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-3">
-                      <span class="text-xl font-black text-(--cappy-violet)">
-                        {accuracyPercentage()}%
-                      </span>
-                      <span class="text-[11px] font-extrabold tracking-wide text-(--ink-muted) uppercase">
-                        Precisão
-                      </span>
-                    </div>
-                    <div class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-3">
-                      <span class="inline-flex items-center gap-1 text-xl font-black text-(--cappy-violet)">
-                        <SparklesIcon size={18} />
-                        {completedPracticeCount() * XP_PER_EXERCISE}
-                      </span>
-                      <span class="text-[11px] font-extrabold tracking-wide text-(--ink-muted) uppercase">
-                        XP ganhos
-                      </span>
-                    </div>
-                    <div class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-3">
-                      <span class="text-xl font-black text-(--cappy-success)">
-                        {completedPracticeCount()}
-                      </span>
-                      <span class="text-[11px] font-extrabold tracking-wide text-(--ink-muted) uppercase">
-                        Acertos
-                      </span>
-                    </div>
-                    <div class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-3">
-                      <span class="text-xl font-black text-(--cappy-danger)">{mistakes()}</span>
-                      <span class="text-[11px] font-extrabold tracking-wide text-(--ink-muted) uppercase">
-                        Erros
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
-                    <Show when={adjacentLessons().next}>
-                      {(nextLesson) => (
-                        <a
-                          href={nextLesson().ref.href}
-                          data-testid="complete-next-lesson-link"
-                          class="btn-3d btn-3d-violet"
-                        >
-                          {nextLesson().crossesModule
-                            ? `Próximo módulo: ${nextLesson().ref.lesson.title}`
-                            : `Próxima lição: ${nextLesson().ref.lesson.title}`}
-                        </a>
-                      )}
-                    </Show>
-                    <a href={`/cursos/${loadedLesson().courseId}`} class="btn-3d btn-3d-outline">
-                      Ver trilha do curso
-                    </a>
-                  </div>
-                </section>
-              </Show>
-
-              <section aria-labelledby="atividades-heading" class="min-w-0 space-y-5">
-                <h2 id="atividades-heading" class="text-xl font-black text-(--ink-primary)">
-                  Prática guiada
-                </h2>
-
-                <ol class="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 lg:grid-cols-4">
-                  <For each={loadedLesson().exercises}>
-                    {(ex, index) => {
-                      const isCurrent = () => activeIndex() === index();
-                      const isDone = () => completedIds().includes(ex.id);
-                      return (
-                        <li>
-                          <button
-                            type="button"
-                            aria-current={isCurrent() ? "step" : undefined}
-                            onClick={() => {
-                              selectStep(index());
-                            }}
-                            class={`flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border-2 px-3.5 py-2.5 text-start text-sm font-extrabold transition-all ${
-                              isCurrent()
-                                ? "border-(--cappy-violet) bg-(--cappy-violet-light) text-(--cappy-violet-ink) shadow-[0_3px_0_#c4b5fd]"
-                                : isDone()
-                                  ? "border-(--cappy-success-bright) bg-(--cappy-success-light) text-(--cappy-success-ink)"
-                                  : "border-(--border-subtle) bg-(--surface-card) text-(--ink-muted) hover:bg-(--surface-subtle)"
-                            }`}
-                          >
-                            <span>
-                              {index() + 1}. {exerciseTypeLabel(ex)}
-                            </span>
-                            <Show when={isDone()}>
-                              <span
-                                class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-(--cappy-success) text-white"
-                                aria-label="Concluído"
-                              >
-                                <CheckIcon size={12} />
-                              </span>
-                            </Show>
-                          </button>
-                        </li>
-                      );
-                    }}
-                  </For>
-                </ol>
-
-                <Show when={activeExercise()}>
-                  {(exercise) => {
-                    const inputId = () => `exercise-input-${exercise().id}`;
-                    const feedbackId = () => `exercise-feedback-${exercise().id}`;
-                    const isInvalid = () => {
-                      const fb = activeFeedback();
-                      return (
-                        fb !== undefined && (fb.status === "incorrect" || fb.status === "error")
-                      );
-                    };
-
+              <ol
+                aria-label="Atividades da lição"
+                class="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                <For each={loadedLesson().exercises}>
+                  {(ex, index) => {
+                    const isCurrent = () => activeIndex() === index();
+                    const isDone = () => completedIds().includes(ex.id);
                     return (
-                      <article class="min-w-0 space-y-6 rounded-3xl border-2 border-(--border-subtle) bg-(--surface-card) p-5 sm:p-7">
-                        <header class="space-y-4">
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="m-0 text-xl font-black text-(--ink-primary) sm:text-2xl">
-                              {exerciseInstruction(exercise())}
-                            </p>
-                            <span class="rounded-full bg-(--cappy-primary-light) px-3 py-1 text-xs font-extrabold text-(--cappy-primary-edge)">
-                              Atividade {activeIndex() + 1} de {loadedLesson().exercises.length}
+                      <li>
+                        <button
+                          type="button"
+                          aria-current={isCurrent() ? "step" : undefined}
+                          onClick={() => {
+                            selectStep(index());
+                          }}
+                          class={`flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border-2 px-3 py-2 text-start text-xs font-extrabold transition-colors ${
+                            isCurrent()
+                              ? "border-(--cappy-info-border) bg-(--cappy-info-bg) text-(--cappy-info-ink)"
+                              : isDone()
+                                ? "border-(--cappy-success-bright) bg-(--cappy-success-light) text-(--cappy-success-ink)"
+                                : "border-(--border-subtle) bg-(--surface-card) text-(--ink-muted) hover:bg-(--surface-subtle)"
+                          }`}
+                        >
+                          <span>
+                            {index() + 1}. {exerciseTypeLabel(ex)}
+                          </span>
+                          <Show when={isDone()}>
+                            <span
+                              class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-(--cappy-success) text-(--cappy-success-cta-ink)"
+                              aria-label="Concluído"
+                            >
+                              <CheckIcon size={12} />
                             </span>
+                          </Show>
+                        </button>
+                      </li>
+                    );
+                  }}
+                </For>
+              </ol>
+
+              <Show when={activeExercise()}>
+                {(exercise) => {
+                  const inputId = () => `exercise-input-${exercise().id}`;
+                  const feedbackId = () => `exercise-feedback-${exercise().id}`;
+                  const isInvalid = () => {
+                    const fb = activeFeedback();
+                    return fb !== undefined && (fb.status === "incorrect" || fb.status === "error");
+                  };
+
+                  return (
+                    <article class="min-w-0 space-y-5">
+                      <header class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <h2 class="m-0 text-xl font-black text-(--ink-primary) sm:text-2xl">
+                            {exerciseInstruction(exercise())}
+                          </h2>
+                          <span class="rounded-full border-2 border-(--cappy-info-border) bg-(--cappy-info-bg) px-3 py-0.5 text-xs font-extrabold text-(--cappy-info-ink)">
+                            Atividade {activeIndex() + 1} de {loadedLesson().exercises.length}
+                          </span>
+                        </div>
+
+                        <div class="flex items-end gap-3">
+                          <picture class="w-18 shrink-0 select-none sm:w-22">
+                            <source srcset="/cappy/cappy-notebook.webp" type="image/webp" />
+                            <img
+                              src="/cappy/cappy-notebook.png"
+                              alt=""
+                              width="104"
+                              height="95"
+                              draggable={false}
+                              decoding="async"
+                              fetchpriority="high"
+                              class="block h-auto w-full"
+                            />
+                          </picture>
+                          <div class="cappy-balao mb-2">
+                            <h3 class="m-0 text-sm font-extrabold text-(--cappy-violet-hover)">
+                              {exercise().title}
+                            </h3>
+                            <p class="mt-1 mb-0 text-base font-bold leading-snug text-(--ink-primary)">
+                              {exercise().question}
+                            </p>
                           </div>
+                        </div>
+                      </header>
 
-                          <div class="flex items-end gap-3">
-                            <picture class="w-20 shrink-0 select-none sm:w-26">
-                              <source srcset="/cappy/cappy-notebook.webp" type="image/webp" />
-                              <img
-                                src="/cappy/cappy-notebook.png"
-                                alt=""
-                                width="104"
-                                height="95"
-                                draggable={false}
-                                loading="lazy"
-                                decoding="async"
-                                class="block h-auto w-full"
-                              />
-                            </picture>
-                            <div class="cappy-balao mb-3">
-                              <h3 class="m-0 text-sm font-extrabold text-(--cappy-violet-hover)">
-                                {exercise().title}
-                              </h3>
-                              <p class="mt-1 mb-0 text-base font-bold leading-snug text-(--ink-primary)">
-                                {exercise().question}
-                              </p>
-                            </div>
-                          </div>
-                        </header>
+                      <Switch>
+                        <Match when={asMultipleChoice(exercise())}>
+                          {(ex) => (
+                            <div class="space-y-5">
+                              <Show when={ex().highlightedCodeHtml}>
+                                {(html) => <div class="code-snippet" innerHTML={html()} />}
+                              </Show>
 
-                        <Switch>
-                          <Match when={exercise().type === "multiple-choice"}>
-                            {(() => {
-                              const ex = exercise();
-                              if (ex.type !== "multiple-choice") {
-                                return null;
-                              }
-                              return (
-                                <form
-                                  class="space-y-5"
-                                  onSubmit={(event) => {
-                                    event.preventDefault();
-                                    void handleVerify(ex);
-                                  }}
-                                >
-                                  <Show when={ex.highlightedCodeHtml}>
-                                    {(html) => <div class="code-snippet" innerHTML={html()} />}
-                                  </Show>
-
-                                  <fieldset class="border-0 p-0">
-                                    <legend class="mb-3 text-sm font-extrabold text-(--ink-muted)">
-                                      Selecione uma alternativa
-                                    </legend>
-                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                                      <For each={ex.options}>
-                                        {(option, optionIndex) => {
-                                          const letter = () =>
-                                            String.fromCharCode(65 + optionIndex());
-                                          const isSelected = () => activeDraft() === option.id;
-                                          const optionStateClass = () => {
-                                            const currentFb = activeFeedback();
-                                            if (!currentFb || !isSelected()) {
-                                              return "";
-                                            }
-                                            return currentFb.status === "correct"
-                                              ? "is-correct"
-                                              : "is-incorrect";
-                                          };
-
-                                          return (
-                                            <label class={`cappy-mc-option ${optionStateClass()}`}>
-                                              <input
-                                                type="radio"
-                                                name={`choice-${ex.id}`}
-                                                value={option.id}
-                                                checked={isSelected()}
-                                                onChange={() => {
-                                                  updateDraft(ex, option.id);
-                                                }}
-                                                class="absolute inset-0 m-0 size-full cursor-pointer opacity-0"
-                                              />
-                                              <span class="cappy-key-badge" aria-hidden="true">
-                                                {letter()}
-                                              </span>
-                                              <span class="flex-1 text-base font-bold text-(--ink-primary)">
-                                                {option.label}
-                                              </span>
-                                            </label>
-                                          );
-                                        }}
-                                      </For>
-                                    </div>
-                                  </fieldset>
-
-                                  <div class="flex flex-wrap items-center gap-3">
-                                    <button type="submit" class="btn-3d btn-3d-primary">
-                                      Verificar resposta
-                                    </button>
-                                  </div>
-                                </form>
-                              );
-                            })()}
-                          </Match>
-
-                          <Match when={exercise().type === "text-completion"}>
-                            {(() => {
-                              const ex = exercise();
-                              if (ex.type !== "text-completion") {
-                                return null;
-                              }
-                              const parts = ex.content.split("{{blank}}");
-                              return (
-                                <form
-                                  class="space-y-5"
-                                  onSubmit={(event) => {
-                                    event.preventDefault();
-                                    void handleVerify(ex);
-                                  }}
-                                >
-                                  <div class="space-y-4 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-5">
-                                    <p class="m-0 flex flex-wrap items-center gap-2 text-lg font-bold leading-relaxed text-(--ink-primary)">
-                                      <span>{parts[0] ?? ""}</span>
-                                      <span class="rounded-lg border-2 border-dashed border-(--cappy-primary-strong) bg-(--cappy-primary-light) px-3 py-0.5 font-mono text-base font-extrabold text-(--cappy-primary-edge)">
-                                        {activeDraft() || "_____"}
-                                      </span>
-                                      <span>{parts[1] ?? ""}</span>
-                                    </p>
-
-                                    <div class="space-y-1.5">
-                                      <label
-                                        for={inputId()}
-                                        class="block text-sm font-extrabold text-(--ink-primary)"
-                                      >
-                                        Palavra para completar a lacuna
-                                      </label>
-                                      <input
-                                        id={inputId()}
-                                        type="text"
-                                        value={activeDraft()}
-                                        aria-invalid={isInvalid() ? "true" : "false"}
-                                        aria-describedby={isInvalid() ? feedbackId() : undefined}
-                                        autocomplete="off"
-                                        autocapitalize="none"
-                                        spellcheck={false}
-                                        placeholder="Digite sua resposta…"
-                                        onInput={(event) => {
-                                          updateDraft(ex, event.currentTarget.value);
-                                        }}
-                                        class="cappy-blank-input w-full"
-                                      />
-                                    </div>
-                                  </div>
-
-                                  <button type="submit" class="btn-3d btn-3d-primary">
-                                    Verificar resposta
-                                  </button>
-                                </form>
-                              );
-                            })()}
-                          </Match>
-
-                          <Match when={exercise().type === "code-completion"}>
-                            {(() => {
-                              const ex = exercise();
-                              if (ex.type !== "code-completion") {
-                                return null;
-                              }
-                              return (
-                                <form
-                                  class="space-y-5"
-                                  onSubmit={(event) => {
-                                    event.preventDefault();
-                                    void handleVerify(ex);
-                                  }}
-                                >
-                                  <div class="cappy-code-window">
-                                    <div class="cappy-code-window-bar">
-                                      <div class="cappy-window-dots" aria-hidden="true">
-                                        <span class="cappy-window-dot bg-[#f38ba8]" />
-                                        <span class="cappy-window-dot bg-[#f9e2af]" />
-                                        <span class="cappy-window-dot bg-[#a6e3a1]" />
-                                      </div>
-                                      <span class="cappy-code-window-lang">
-                                        {ex.language.toUpperCase()}
-                                      </span>
-                                    </div>
-
-                                    <div innerHTML={ex.highlightedTemplateHtml} />
-
-                                    <div class="border-t border-[#313244] bg-[#181825] p-4">
-                                      <label
-                                        for={inputId()}
-                                        class="mb-2 block text-xs font-extrabold text-[#cdd6f4]"
-                                      >
-                                        Trecho que substitui{" "}
-                                        <code class="rounded bg-[#313244] px-1.5 py-0.5 text-[#89b4fa]">
-                                          {"{{blank}}"}
-                                        </code>
-                                      </label>
-                                      <input
-                                        id={inputId()}
-                                        type="text"
-                                        value={activeDraft()}
-                                        aria-invalid={isInvalid() ? "true" : "false"}
-                                        aria-describedby={isInvalid() ? feedbackId() : undefined}
-                                        autocomplete="off"
-                                        autocapitalize="none"
-                                        spellcheck={false}
-                                        placeholder="____"
-                                        onInput={(event) => {
-                                          updateDraft(ex, event.currentTarget.value);
-                                        }}
-                                        class="cappy-code-blank-input w-full max-w-sm"
-                                      />
-                                    </div>
-                                  </div>
-
-                                  <Show
-                                    when={
-                                      loadedLesson().runner.id === "dom" ||
-                                      loadedLesson().runner.id === "css-dom"
-                                    }
-                                  >
-                                    <Loading
-                                      fallback={
-                                        <div
-                                          role="status"
-                                          class="rounded-2xl border-2 border-(--border-subtle) bg-(--surface-subtle) p-4 text-sm font-bold text-(--ink-muted)"
-                                        >
-                                          Carregando prévia isolada…
-                                        </div>
+                              <RadioGroup
+                                value={activeDraft() || null}
+                                onValueChange={(nextValue) => {
+                                  if (nextValue) {
+                                    updateDraft(ex(), nextValue);
+                                  }
+                                }}
+                                aria-label="Selecione uma alternativa"
+                                class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
+                              >
+                                <For each={ex().options}>
+                                  {(option, optionIndex) => {
+                                    const isSelected = () => activeDraft() === option.id;
+                                    const optionStateClass = () => {
+                                      const currentFb = activeFeedback();
+                                      if (!currentFb || !isSelected()) {
+                                        return "";
                                       }
-                                    >
-                                      <HtmlPreviewFrame
-                                        courseId={loadedLesson().courseId}
-                                        mode={
-                                          loadedLesson().runner.id === "css-dom" ? "css" : "html"
-                                        }
-                                        html={ex.code.replace("{{blank}}", activeDraft())}
-                                        parseMode={ex.parseMode ?? "fragment"}
-                                        cssFixture={ex.cssFixture}
-                                        css={ex.code.replace("{{blank}}", activeDraft())}
-                                        onIframeChange={(el) => {
-                                          domIframe = el;
-                                        }}
-                                        onReadyChange={setDomReadyState}
-                                        onCssPreferencesChange={(prefs) => {
-                                          cssPreviewPreferences = prefs;
-                                        }}
-                                      />
-                                    </Loading>
-                                  </Show>
+                                      return currentFb.status === "correct"
+                                        ? "is-correct"
+                                        : "is-incorrect";
+                                    };
 
-                                  <div class="flex flex-wrap items-center gap-3">
-                                    <button
-                                      type="submit"
-                                      disabled={running()}
-                                      class="btn-3d btn-3d-primary"
-                                    >
-                                      {running()
-                                        ? runPhase() === "loading"
-                                          ? "Carregando Python…"
-                                          : "Executando…"
-                                        : "Executar e verificar"}
-                                    </button>
-                                    <Show when={running()}>
-                                      <button
-                                        type="button"
-                                        onClick={handleStopRun}
-                                        class="btn-3d btn-3d-warning"
+                                    return (
+                                      <Radio
+                                        value={option.id}
+                                        class={`cappy-mc-option ${optionStateClass()}`}
                                       >
-                                        Parar execução
-                                      </button>
-                                    </Show>
-                                  </div>
-                                </form>
-                              );
-                            })()}
-                          </Match>
+                                        <span class="cappy-key-badge" aria-hidden="true">
+                                          {optionIndex() + 1}
+                                        </span>
+                                        <span class="flex-1 text-base font-bold">
+                                          {option.label}
+                                        </span>
+                                      </Radio>
+                                    );
+                                  }}
+                                </For>
+                              </RadioGroup>
+                            </div>
+                          )}
+                        </Match>
 
-                          <Match when={exercise().type === "code-writing"}>
-                            {(() => {
-                              const ex = exercise();
-                              if (ex.type !== "code-writing") {
-                                return null;
-                              }
-                              return (
-                                <div class="min-w-0 space-y-5">
-                                  <Show when={ex.instructions.length > 0}>
-                                    <div class="rounded-2xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-4">
+                        <Match when={asTextCompletion(exercise())}>
+                          {(ex) => {
+                            const parts = () => ex().content.split("{{blank}}");
+                            return (
+                              <form
+                                class="space-y-5"
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  void handleVerify(ex());
+                                }}
+                              >
+                                <div class="space-y-4 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-subtle) p-5">
+                                  <p class="m-0 flex flex-wrap items-center gap-2 text-lg font-bold leading-relaxed text-(--ink-primary)">
+                                    <span>{parts()[0] ?? ""}</span>
+                                    <span class="rounded-lg border-2 border-dashed border-(--cappy-info-border) bg-(--cappy-info-bg) px-3 py-0.5 font-mono text-base font-extrabold text-(--cappy-info-ink)">
+                                      {activeDraft() || "_____"}
+                                    </span>
+                                    <span>{parts()[1] ?? ""}</span>
+                                  </p>
+
+                                  <div class="space-y-1.5">
+                                    <label
+                                      for={inputId()}
+                                      class="block text-sm font-extrabold text-(--ink-primary)"
+                                    >
+                                      Palavra para completar a lacuna
+                                    </label>
+                                    <input
+                                      id={inputId()}
+                                      type="text"
+                                      value={activeDraft()}
+                                      aria-invalid={isInvalid() ? "true" : "false"}
+                                      aria-describedby={isInvalid() ? feedbackId() : undefined}
+                                      autocomplete="off"
+                                      autocapitalize="none"
+                                      spellcheck={false}
+                                      placeholder="Digite sua resposta…"
+                                      onInput={(event) => {
+                                        updateDraft(ex(), event.currentTarget.value);
+                                      }}
+                                      class="cappy-blank-input w-full"
+                                    />
+                                  </div>
+                                </div>
+                              </form>
+                            );
+                          }}
+                        </Match>
+
+                        <Match when={asCodeCompletion(exercise())}>
+                          {(ex) => (
+                            <form
+                              class="space-y-5"
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                void handleVerify(ex());
+                              }}
+                            >
+                              <div class="cappy-code-window">
+                                <div class="cappy-code-window-bar">
+                                  <div class="cappy-window-dots" aria-hidden="true">
+                                    <span class="cappy-window-dot bg-[#f38ba8]" />
+                                    <span class="cappy-window-dot bg-[#f9e2af]" />
+                                    <span class="cappy-window-dot bg-[#a6e3a1]" />
+                                  </div>
+                                  <span class="cappy-code-window-lang">
+                                    {ex().language.toUpperCase()}
+                                  </span>
+                                </div>
+
+                                <div innerHTML={ex().highlightedTemplateHtml} />
+
+                                <div class="border-t-2 border-[#313244] bg-[#181825] p-4">
+                                  <label
+                                    for={inputId()}
+                                    class="mb-2 block text-xs font-extrabold text-[#cdd6f4]"
+                                  >
+                                    Trecho que substitui{" "}
+                                    <code class="rounded bg-[#313244] px-1.5 py-0.5 text-[#89b4fa]">
+                                      {"{{blank}}"}
+                                    </code>
+                                  </label>
+                                  <input
+                                    id={inputId()}
+                                    type="text"
+                                    value={activeDraft()}
+                                    aria-invalid={isInvalid() ? "true" : "false"}
+                                    aria-describedby={isInvalid() ? feedbackId() : undefined}
+                                    autocomplete="off"
+                                    autocapitalize="none"
+                                    spellcheck={false}
+                                    placeholder="____"
+                                    onInput={(event) => {
+                                      updateDraft(ex(), event.currentTarget.value);
+                                    }}
+                                    class="cappy-code-blank-input w-full max-w-sm"
+                                  />
+                                </div>
+                              </div>
+
+                              <Show
+                                when={
+                                  loadedLesson().runner.id === "dom" ||
+                                  loadedLesson().runner.id === "css-dom"
+                                }
+                              >
+                                <Loading
+                                  fallback={
+                                    <div
+                                      role="status"
+                                      class="rounded-2xl border-2 border-(--border-subtle) bg-(--surface-subtle) p-4 text-sm font-bold text-(--ink-muted)"
+                                    >
+                                      Carregando prévia ao vivo…
+                                    </div>
+                                  }
+                                >
+                                  <HtmlPreviewFrame
+                                    courseId={loadedLesson().courseId}
+                                    mode={loadedLesson().runner.id === "css-dom" ? "css" : "html"}
+                                    html={ex().code.replace("{{blank}}", activeDraft())}
+                                    parseMode={ex().parseMode ?? "fragment"}
+                                    cssFixture={ex().cssFixture}
+                                    css={ex().code.replace("{{blank}}", activeDraft())}
+                                    onIframeChange={(el) => {
+                                      domIframe = el;
+                                    }}
+                                    onReadyChange={setDomReadyState}
+                                    onCssPreferencesChange={(prefs) => {
+                                      cssPreviewPreferences = prefs;
+                                    }}
+                                  />
+                                </Loading>
+                              </Show>
+                            </form>
+                          )}
+                        </Match>
+
+                        <Match when={asCodeWriting(exercise())}>
+                          {(ex) => {
+                            const hasHtmlPreview = () =>
+                              loadedLesson().runner.id === "dom" ||
+                              loadedLesson().runner.id === "css-dom";
+                            const isSqlWriting = () => loadedLesson().runner.id === "sqljs";
+
+                            return (
+                              <div
+                                class={
+                                  isSplitStage()
+                                    ? "grid min-w-0 items-start gap-5 lg:grid-cols-2"
+                                    : "min-w-0 space-y-5"
+                                }
+                              >
+                                <div class="min-w-0 space-y-4">
+                                  <Show when={ex().instructions.length > 0}>
+                                    <div class="rounded-2xl border-2 border-(--border-subtle) bg-(--surface-subtle) p-4">
                                       <p class="mb-2 text-xs font-extrabold tracking-wide text-(--cappy-violet-hover) uppercase">
                                         Requisitos
                                       </p>
                                       <ul class="m-0 list-disc space-y-1.5 ps-5 text-sm font-semibold text-(--ink-primary)">
-                                        <For each={ex.instructions}>
+                                        <For each={ex().instructions}>
                                           {(instruction) => <li>{instruction}</li>}
                                         </For>
                                       </ul>
@@ -1276,27 +1443,29 @@ export default function LessonPage() {
                                   >
                                     <CodeEditor
                                       value={activeDraft()}
-                                      language={ex.language}
+                                      language={ex().language}
                                       onChange={(nextCode) => {
-                                        updateDraft(ex, nextCode);
+                                        updateDraft(ex(), nextCode);
                                       }}
-                                      ariaLabel={`Editor de código para ${ex.title}`}
+                                      onRun={() => {
+                                        if (canSubmit() && !running()) {
+                                          void handleVerify(ex());
+                                        }
+                                      }}
+                                      ariaLabel={`Editor de código para ${ex().title}`}
                                     />
                                   </Loading>
+                                </div>
 
-                                  <Show
-                                    when={
-                                      loadedLesson().runner.id === "dom" ||
-                                      loadedLesson().runner.id === "css-dom"
-                                    }
-                                  >
+                                <Show when={hasHtmlPreview()}>
+                                  <div class="min-w-0 space-y-4">
                                     <Loading
                                       fallback={
                                         <div
                                           role="status"
                                           class="rounded-2xl border-2 border-(--border-subtle) bg-(--surface-subtle) p-4 text-sm font-bold text-(--ink-muted)"
                                         >
-                                          Carregando prévia isolada…
+                                          Carregando prévia ao vivo…
                                         </div>
                                       }
                                     >
@@ -1306,8 +1475,8 @@ export default function LessonPage() {
                                           loadedLesson().runner.id === "css-dom" ? "css" : "html"
                                         }
                                         html={activeDraft()}
-                                        parseMode={ex.parseMode ?? "fragment"}
-                                        cssFixture={ex.cssFixture}
+                                        parseMode={ex().parseMode ?? "fragment"}
+                                        cssFixture={ex().cssFixture}
                                         css={activeDraft()}
                                         onIframeChange={(el) => {
                                           domIframe = el;
@@ -1318,89 +1487,73 @@ export default function LessonPage() {
                                         }}
                                       />
                                     </Loading>
-                                  </Show>
-
-                                  <div class="flex flex-wrap items-center gap-3">
-                                    <button
-                                      type="button"
-                                      disabled={running()}
-                                      onClick={() => {
-                                        void handleVerify(ex);
-                                      }}
-                                      class="btn-3d btn-3d-primary"
-                                    >
-                                      {running()
-                                        ? runPhase() === "loading"
-                                          ? "Carregando Python…"
-                                          : "Executando…"
-                                        : "Executar testes"}
-                                    </button>
-                                    <Show when={running()}>
-                                      <button
-                                        type="button"
-                                        onClick={handleStopRun}
-                                        class="btn-3d btn-3d-warning"
-                                      >
-                                        Parar execução
-                                      </button>
-                                    </Show>
-                                    <button
-                                      type="button"
-                                      disabled={running()}
-                                      onClick={() => {
-                                        handleResetStarter(ex);
-                                      }}
-                                      class="btn-3d btn-3d-outline"
-                                    >
-                                      <RotateCcwIcon size={16} />
-                                      Restaurar código inicial
-                                    </button>
                                   </div>
-                                </div>
-                              );
-                            })()}
-                          </Match>
-                        </Switch>
+                                </Show>
 
-                        <Show when={activeFeedback()}>
-                          {(fb) => (
-                            <div
-                              id={feedbackId()}
-                              ref={(el) => {
-                                feedbackRef = el;
-                              }}
-                              tabindex="-1"
-                              role="status"
-                              aria-live="polite"
-                              data-testid="exercise-feedback"
-                              class={`space-y-4 rounded-2xl border-2 p-5 ${feedbackClasses(fb().status)}`}
-                            >
-                              <div class="flex items-start gap-4">
-                                <Cappy
-                                  humor={fb().status === "correct" ? "acertou" : "errou"}
-                                  tamanho={84}
-                                  class="hidden sm:flex"
-                                />
-                                <div class="min-w-0 flex-1 space-y-1">
-                                  <p class="m-0 text-lg font-black">{fb().headline}</p>
-                                  <p class="m-0 text-sm font-semibold">{fb().detail}</p>
-                                </div>
+                                <Show when={isSqlWriting()}>
+                                  <div class="min-w-0 space-y-4">
+                                    <Show
+                                      when={activeFeedback()?.table}
+                                      fallback={
+                                        <div class="rounded-2xl border-2 border-dashed border-(--border-subtle) bg-(--surface-subtle) p-6 text-center text-sm font-bold text-(--ink-muted)">
+                                          Clique em <strong>Executar</strong> para visualizar a
+                                          tabela retornada pela sua consulta.
+                                        </div>
+                                      }
+                                    >
+                                      {(tableResult) => (
+                                        <Loading fallback={null}>
+                                          <SqlResultTable
+                                            id={`sql-table-${exercise().id}`}
+                                            table={tableResult()}
+                                          />
+                                        </Loading>
+                                      )}
+                                    </Show>
+                                  </div>
+                                </Show>
                               </div>
+                            );
+                          }}
+                        </Match>
+                      </Switch>
 
-                              <Show when={fb().table}>
-                                {(tableResult) => (
+                      <Show when={activeFeedback()}>
+                        {(fb) => (
+                          <Show
+                            when={
+                              (fb().table &&
+                                !(
+                                  exercise().type === "code-writing" &&
+                                  loadedLesson().runner.id === "sqljs"
+                                )) ||
+                              (fb().caseResults?.length ?? 0) > 0 ||
+                              (fb().output?.length ?? 0) > 0
+                            }
+                          >
+                            <div class="space-y-3" data-testid="exercise-stage-results">
+                              <Show
+                                when={
+                                  fb().table &&
+                                  !(
+                                    exercise().type === "code-writing" &&
+                                    loadedLesson().runner.id === "sqljs"
+                                  )
+                                }
+                              >
+                                <Loading fallback={null}>
                                   <SqlResultTable
                                     id={`sql-table-${exercise().id}`}
-                                    table={tableResult()}
+                                    table={fb().table!}
                                   />
-                                )}
+                                </Loading>
                               </Show>
 
                               <Show when={(fb().caseResults?.length ?? 0) > 0}>
                                 <ul class="m-0 list-none space-y-2 p-0 text-xs">
                                   <For each={fb().caseResults}>
                                     {(tc) => (
-                                      <li class="rounded-xl border-2 border-current/20 bg-white px-3.5 py-2.5 text-(--ink-primary)">
+                                      <li class="rounded-xl border-2 border-(--border-subtle) bg-(--surface-card) px-3.5 py-2.5 text-(--ink-primary)">
                                         <p class="m-0 font-extrabold">
                                           {tc.passed ? "Passou" : "Falhou"} · {tc.label}
                                         </p>
@@ -1417,7 +1570,7 @@ export default function LessonPage() {
                               </Show>
 
                               <Show when={(fb().output?.length ?? 0) > 0}>
-                                <div class="rounded-xl border-2 border-current/20 bg-[#1e1e2e] p-3.5 text-[#cdd6f4]">
+                                <div class="rounded-xl border-2 border-[#37464f] bg-[#1e1e2e] p-3.5 text-[#cdd6f4]">
                                   <p class="m-0 text-xs font-extrabold text-[#a6adc8]">
                                     Saída do console
                                   </p>
@@ -1426,134 +1579,192 @@ export default function LessonPage() {
                                   </pre>
                                 </div>
                               </Show>
-
-                              <div class="flex flex-wrap gap-3 pt-1">
-                                <Show
-                                  when={
-                                    fb().status === "correct" &&
-                                    activeIndex() + 1 < loadedLesson().exercises.length
-                                  }
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      selectStep(activeIndex() + 1);
-                                    }}
-                                    class="btn-3d btn-3d-success"
-                                  >
-                                    Próximo exercício
-                                  </button>
-                                </Show>
-                                <Show when={fb().status === "timeout" || fb().status === "aborted"}>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      void handleVerify(exercise());
-                                    }}
-                                    class="btn-3d btn-3d-outline"
-                                  >
-                                    Tentar novamente
-                                  </button>
-                                </Show>
-                              </div>
                             </div>
-                          )}
-                        </Show>
-
-                        <div class="space-y-3 pt-1">
-                          <Show when={exercise().hint}>
-                            {(hintText) => (
-                              <LessonHintDisclosure title="Ver dica">
-                                <p class="m-0">{hintText()}</p>
-                              </LessonHintDisclosure>
-                            )}
                           </Show>
+                        )}
+                      </Show>
 
-                          <Show when={exercise().workedSolution}>
-                            {(solution) => (
-                              <LessonHintDisclosure title="Ver solução comentada">
-                                <p class="m-0">{solution().explanation}</p>
-                                <Show when={solution().answer}>
-                                  {(ans) => (
-                                    <p class="m-0">
-                                      Resposta esperada:{" "}
-                                      <code class="rounded bg-(--cappy-primary-light) px-1.5 py-0.5 font-mono font-bold text-(--cappy-primary-edge)">
-                                        {ans()}
-                                      </code>
-                                    </p>
-                                  )}
-                                </Show>
-                                <Show when={solution().highlightedCodeHtml}>
-                                  {(html) => <div class="code-snippet" innerHTML={html()} />}
-                                </Show>
-                              </LessonHintDisclosure>
-                            )}
-                          </Show>
-                        </div>
-                      </article>
-                    );
-                  }}
-                </Show>
-              </section>
+                      <Show when={hintOpen() && exercise().hint}>
+                        {(hintText) => (
+                          <aside
+                            role="note"
+                            data-testid="exercise-hint-panel"
+                            class="rounded-2xl border-2 border-(--cappy-info-border) bg-(--cappy-info-bg) p-4 text-sm font-bold text-(--cappy-info-ink)"
+                          >
+                            <p class="m-0 text-xs font-black tracking-wide uppercase">Dica</p>
+                            <p class="mt-1 mb-0 font-semibold text-(--ink-primary)">{hintText()}</p>
+                          </aside>
+                        )}
+                      </Show>
 
-              <nav
-                aria-label="Navegação entre lições"
-                data-testid="lesson-adjacent-nav"
-                class="flex flex-wrap items-stretch justify-between gap-3 border-t-2 border-(--border-subtle) pt-6"
-              >
-                <div class="min-w-0">
-                  <Show when={adjacentLessons().previous}>
-                    {(prev) => (
-                      <a
-                        href={prev().ref.href}
-                        data-testid="lesson-prev-link"
-                        class="inline-flex min-h-12 flex-col justify-center rounded-2xl border-2 border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-sm no-underline hover:bg-(--surface-subtle)"
-                      >
-                        <span class="text-xs font-extrabold text-(--ink-muted)">
-                          {prev().crossesModule
-                            ? `← Módulo anterior (${prev().ref.moduleTitle})`
-                            : "← Lição anterior"}
-                        </span>
-                        <span class="font-extrabold text-(--ink-primary)">
-                          {prev().ref.lesson.title}
-                        </span>
-                      </a>
-                    )}
-                  </Show>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                  <a
-                    href={`/cursos/${loadedLesson().courseId}`}
-                    class="btn-3d btn-3d-outline text-xs"
-                  >
-                    Ver todos os módulos
-                  </a>
-
-                  <Show when={adjacentLessons().next}>
-                    {(next) => (
-                      <a
-                        href={next().ref.href}
-                        data-testid="lesson-next-link"
-                        class="inline-flex min-h-12 flex-col justify-center rounded-2xl border-2 border-(--cappy-violet) bg-(--cappy-violet-light) px-4 py-2.5 text-end text-sm no-underline hover:bg-[#ede9fe]"
-                      >
-                        <span class="text-xs font-extrabold text-(--cappy-violet-hover)">
-                          {next().crossesModule
-                            ? `Próximo módulo (${next().ref.moduleTitle}) →`
-                            : "Próxima lição →"}
-                        </span>
-                        <span class="font-extrabold text-(--cappy-violet-ink)">
-                          {next().ref.lesson.title}
-                        </span>
-                      </a>
-                    )}
-                  </Show>
-                </div>
-              </nav>
-            </>
+                      <Show when={canRevealWorkedSolution() && exercise().workedSolution}>
+                        {(solution) => (
+                          <Loading fallback={null}>
+                            <LessonHintDisclosure title="Ver solução comentada">
+                              <p class="m-0">{solution().explanation}</p>
+                              <Show when={solution().answer}>
+                                {(ans) => (
+                                  <p class="m-0">
+                                    Resposta esperada:{" "}
+                                    <code class="rounded bg-(--cappy-info-bg) px-1.5 py-0.5 font-mono font-bold text-(--cappy-info-ink)">
+                                      {ans()}
+                                    </code>
+                                  </p>
+                                )}
+                              </Show>
+                              <Show when={solution().highlightedCodeHtml}>
+                                {(html) => <div class="code-snippet" innerHTML={html()} />}
+                              </Show>
+                            </LessonHintDisclosure>
+                          </Loading>
+                        )}
+                      </Show>
+                    </article>
+                  );
+                }}
+              </Show>
+            </Show>
           )}
         </Show>
       </div>
+
+      <Show
+        when={
+          lesson() && activeExercise() && !showCelebration()
+            ? { lesson: lesson()!, exercise: activeExercise()! }
+            : undefined
+        }
+      >
+        {(dock) => {
+          const feedbackId = () => `exercise-feedback-${dock().exercise.id}`;
+
+          return (
+            <footer
+              data-testid="lesson-action-dock"
+              class={`cappy-feedback-footer ${dockStateClass(activeFeedback()?.status)}`}
+            >
+              <div class="cappy-feedback-inner">
+                <Show
+                  when={activeFeedback()}
+                  fallback={
+                    <>
+                      <div class="flex flex-wrap items-center gap-2.5">
+                        <Show when={dock().exercise.type === "code-writing"}>
+                          <button
+                            type="button"
+                            disabled={running()}
+                            onClick={() => {
+                              handleResetStarter(dock().exercise);
+                            }}
+                            class="btn-3d btn-3d-outline"
+                          >
+                            <RotateCcwIcon size={16} />
+                            Resetar
+                          </button>
+                        </Show>
+                        <Show when={dock().exercise.hint}>
+                          <button
+                            type="button"
+                            aria-expanded={hintOpen() ? "true" : "false"}
+                            onClick={() => {
+                              setHintOpen((open) => !open);
+                            }}
+                            class="btn-3d btn-3d-outline"
+                          >
+                            Dica
+                          </button>
+                        </Show>
+                        <Show when={running()}>
+                          <button
+                            type="button"
+                            onClick={handleStopRun}
+                            class="btn-3d btn-3d-warning"
+                          >
+                            Parar
+                          </button>
+                        </Show>
+                      </div>
+
+                      <div class="flex items-center justify-end">
+                        <button
+                          type="button"
+                          disabled={!canSubmit() || running()}
+                          aria-keyshortcuts={modEnterHint.ariaKeyshortcuts()}
+                          onClick={() => {
+                            void handleVerify(dock().exercise);
+                          }}
+                          class="btn-3d btn-3d-violet w-full sm:w-auto"
+                        >
+                          {primaryCtaLabel(dock().lesson, dock().exercise)}
+                        </button>
+                      </div>
+                    </>
+                  }
+                >
+                  {(feedback) => (
+                    <>
+                      <div
+                        id={feedbackId()}
+                        ref={(el) => {
+                          feedbackRef = el;
+                        }}
+                        tabindex="-1"
+                        role="status"
+                        aria-live="polite"
+                        data-testid="exercise-feedback"
+                        class="flex min-w-0 flex-1 items-center gap-3.5"
+                      >
+                        <Loading
+                          fallback={
+                            <div class="hidden size-16 shrink-0 sm:block" aria-hidden="true" />
+                          }
+                        >
+                          <Cappy
+                            humor={feedback().status === "correct" ? "acertou" : "errou"}
+                            tamanho={64}
+                            class="hidden sm:flex"
+                          />
+                        </Loading>
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                          <p class="m-0 text-base font-black sm:text-lg">{feedback().headline}</p>
+                          <p class="m-0 text-sm font-semibold">{feedback().detail}</p>
+                        </div>
+                      </div>
+
+                      <div class="flex shrink-0 items-center justify-end gap-2.5">
+                        <Show
+                          when={feedback().status === "correct"}
+                          fallback={
+                            <button
+                              type="button"
+                              onClick={handleRetryAfterFeedback}
+                              class={`btn-3d w-full sm:w-auto ${
+                                feedback().status === "timeout" || feedback().status === "aborted"
+                                  ? "btn-3d-warning"
+                                  : "btn-3d-danger"
+                              }`}
+                            >
+                              Tentar de novo
+                            </button>
+                          }
+                        >
+                          <button
+                            type="button"
+                            onClick={handleContinueAfterCorrect}
+                            class="btn-3d btn-3d-success w-full sm:w-auto"
+                          >
+                            Continuar
+                          </button>
+                        </Show>
+                      </div>
+                    </>
+                  )}
+                </Show>
+              </div>
+            </footer>
+          );
+        }}
+      </Show>
     </div>
   );
 }

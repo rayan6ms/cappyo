@@ -1,5 +1,3 @@
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-
 interface GuestDraftRecord {
   key: string;
   courseId: string;
@@ -21,16 +19,7 @@ export interface GuestLessonProgressRecord {
   updatedAt: string;
 }
 
-interface GuestDBSchema extends DBSchema {
-  drafts: {
-    key: string;
-    value: GuestDraftRecord;
-  };
-  progress: {
-    key: string;
-    value: GuestLessonProgressRecord;
-  };
-}
+type GuestStoreName = "drafts" | "progress";
 
 const DB_NAME = "cappyo-guest";
 const DB_VERSION = 1;
@@ -38,7 +27,7 @@ const DB_VERSION = 1;
 const memoryDrafts = new Map<string, GuestDraftRecord>();
 const memoryProgress = new Map<string, GuestLessonProgressRecord>();
 
-let dbPromise: Promise<IDBPDatabase<GuestDBSchema> | null> | undefined;
+let dbPromise: Promise<IDBDatabase | null> | undefined;
 
 function draftKey(courseId: string, lessonId: string, exerciseId: string): string {
   return `${courseId}:${lessonId}:${exerciseId}`;
@@ -48,21 +37,54 @@ function progressKey(courseId: string, lessonId: string): string {
   return `${courseId}:${lessonId}`;
 }
 
-function getGuestDb(): Promise<IDBPDatabase<GuestDBSchema> | null> {
+function getGuestDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === "undefined") {
     return Promise.resolve(null);
   }
-  dbPromise ??= openDB<GuestDBSchema>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      if (!db.objectStoreNames.contains("drafts")) {
-        db.createObjectStore("drafts", { keyPath: "key" });
-      }
-      if (!db.objectStoreNames.contains("progress")) {
-        db.createObjectStore("progress", { keyPath: "key" });
-      }
-    },
-  }).catch(() => null);
+  dbPromise ??= new Promise<IDBDatabase | null>((resolve) => {
+    try {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.addEventListener("upgradeneeded", () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("drafts")) {
+          db.createObjectStore("drafts", { keyPath: "key" });
+        }
+        if (!db.objectStoreNames.contains("progress")) {
+          db.createObjectStore("progress", { keyPath: "key" });
+        }
+      });
+      request.addEventListener("success", () => {
+        resolve(request.result);
+      });
+      request.addEventListener("error", () => {
+        resolve(null);
+      });
+      request.addEventListener("blocked", () => {
+        resolve(null);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
   return dbPromise;
+}
+
+function runRequest<T>(
+  db: IDBDatabase,
+  storeName: GuestStoreName,
+  mode: IDBTransactionMode,
+  execute: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const tx = db.transaction(storeName, mode);
+    const req = execute(tx.objectStore(storeName));
+    req.addEventListener("success", () => {
+      resolve(req.result);
+    });
+    req.addEventListener("error", () => {
+      reject(req.error ?? new Error("IndexedDB request failed"));
+    });
+  });
 }
 
 export async function loadLessonDrafts(
@@ -81,7 +103,9 @@ export async function loadLessonDrafts(
     return result;
   }
 
-  const all = await db.getAll("drafts");
+  const all = await runRequest<GuestDraftRecord[]>(db, "drafts", "readonly", (store) =>
+    store.getAll(),
+  );
   for (const record of all) {
     if (record.key.startsWith(prefix)) {
       result[record.exerciseId] = record.value;
@@ -111,7 +135,7 @@ export async function saveExerciseDraft(input: {
     memoryDrafts.set(record.key, record);
     return;
   }
-  await db.put("drafts", record);
+  await runRequest(db, "drafts", "readwrite", (store) => store.put(record));
 }
 
 export async function loadLessonProgress(
@@ -123,7 +147,9 @@ export async function loadLessonProgress(
   if (!db) {
     return memoryProgress.get(key);
   }
-  return db.get("progress", key);
+  return runRequest<GuestLessonProgressRecord | undefined>(db, "progress", "readonly", (store) =>
+    store.get(key),
+  );
 }
 
 export async function loadAllLessonProgress(): Promise<Record<string, GuestLessonProgressRecord>> {
@@ -135,7 +161,9 @@ export async function loadAllLessonProgress(): Promise<Record<string, GuestLesso
     }
     return map;
   }
-  const all = await db.getAll("progress");
+  const all = await runRequest<GuestLessonProgressRecord[]>(db, "progress", "readonly", (store) =>
+    store.getAll(),
+  );
   for (const item of all) {
     map[item.key] = item;
   }
@@ -172,6 +200,6 @@ export async function saveLessonProgress(input: {
     memoryProgress.set(key, record);
     return record;
   }
-  await db.put("progress", record);
+  await runRequest(db, "progress", "readwrite", (store) => store.put(record));
   return record;
 }

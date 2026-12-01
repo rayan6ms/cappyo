@@ -1,9 +1,8 @@
 import type { PublicCatalog } from "@cappyo/content-build/types";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { getAccountSyncState } from "../auth/progressSync";
-import { getAuthState } from "../auth/sessionStore";
+import { getAuthState } from "../auth/authSignal";
 import { Cappy } from "../components/Cappy";
-import { FlameIcon, GemIcon, GraduationCapIcon } from "../components/Icons";
+import { FlameIcon, GraduationCapIcon, ZapIcon } from "../components/Icons";
 import { fetchCatalog } from "../lib/contentClient";
 import {
   findResumeLesson,
@@ -16,6 +15,7 @@ import {
   deriveLearnerStats,
   getCourseThemeTone,
   getModuleThemeTone,
+  getVerifiedXpBonus,
   XP_PER_LEVEL,
   type LearnerStatsSummary,
 } from "../lib/learnerStats";
@@ -59,9 +59,7 @@ export default function ProgressPage() {
     },
   );
 
-  const stats = createMemo(() =>
-    deriveLearnerStats(progressMap(), getAccountSyncState().verifiedXpTotal),
-  );
+  const stats = createMemo(() => deriveLearnerStats(progressMap(), getVerifiedXpBonus()));
 
   const totals = createMemo(() => {
     const loaded = catalog();
@@ -128,7 +126,7 @@ export default function ProgressPage() {
 
       <ul class="m-0 grid list-none grid-cols-3 gap-3 p-0" aria-label="Estatísticas">
         <li class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-card) p-3.5 text-center sm:flex-row sm:gap-3 sm:text-start">
-          <FlameIcon size={28} filled class="shrink-0 text-[#f97316]" />
+          <FlameIcon size={28} filled class="shrink-0 text-(--cappy-streak-icon)" />
           <div>
             <strong class="block text-xl font-black leading-none text-(--ink-primary)">
               {stats().streak}
@@ -140,7 +138,7 @@ export default function ProgressPage() {
         </li>
 
         <li class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-card) p-3.5 text-center sm:flex-row sm:gap-3 sm:text-start">
-          <GemIcon size={28} filled class="shrink-0 text-[#7c3aed]" />
+          <ZapIcon size={28} filled class="shrink-0 text-(--cappy-xp-icon)" />
           <div>
             <strong class="block text-xl font-black leading-none text-(--ink-primary)">
               {stats().xp}
@@ -150,7 +148,7 @@ export default function ProgressPage() {
         </li>
 
         <li class="flex flex-col items-center gap-1 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-card) p-3.5 text-center sm:flex-row sm:gap-3 sm:text-start">
-          <GraduationCapIcon size={28} class="shrink-0 text-[#0b7a5e]" />
+          <GraduationCapIcon size={28} class="shrink-0 text-(--cappy-success)" />
           <div>
             <strong class="block text-xl font-black leading-none text-(--ink-primary)">
               {totals().completed}/{totals().total}
@@ -163,7 +161,7 @@ export default function ProgressPage() {
       <section class="cappy-card flex flex-col gap-3">
         <div class="flex items-center gap-3.5">
           <span
-            class="grid size-13 shrink-0 place-items-center rounded-full bg-(--cappy-violet) text-2xl font-black text-white shadow-[0_4px_0_#5b21b6]"
+            class="grid size-13 shrink-0 place-items-center rounded-full border-2 border-(--cappy-violet-edge) bg-(--cappy-violet) text-2xl font-black text-(--cappy-violet-cta-ink)"
             aria-hidden="true"
           >
             {stats().level}
@@ -176,7 +174,7 @@ export default function ProgressPage() {
           </div>
         </div>
         <div
-          class="cappy-glossy-track h-4"
+          class="cappy-glossy-track"
           role="progressbar"
           aria-label={`XP para o nível ${String(stats().level + 1)}`}
           aria-valuenow={stats().xpInLevel}
@@ -187,7 +185,7 @@ export default function ProgressPage() {
             class="cappy-glossy-fill"
             style={{
               width: `${String(Math.min(100, (stats().xpInLevel / XP_PER_LEVEL) * 100))}%`,
-              "--bar-color": "#7c3aed",
+              "--bar-color": "var(--cappy-violet)",
             }}
           />
         </div>
@@ -196,7 +194,7 @@ export default function ProgressPage() {
       <section class="cappy-card flex flex-col gap-3">
         <h2 class="m-0 text-lg font-black text-(--ink-primary)">Meta de hoje</h2>
         <div
-          class="cappy-glossy-track h-4"
+          class="cappy-glossy-track"
           role="progressbar"
           aria-label="Meta diária de XP"
           aria-valuenow={Math.min(stats().dailyXp, stats().dailyGoal)}
@@ -207,7 +205,7 @@ export default function ProgressPage() {
             class="cappy-glossy-fill"
             style={{
               width: `${String(Math.min(100, (stats().dailyXp / stats().dailyGoal) * 100))}%`,
-              "--bar-color": "#f59e0b",
+              "--bar-color": "var(--cappy-warning-bright)",
             }}
           />
         </div>
@@ -228,7 +226,7 @@ export default function ProgressPage() {
                     <h2 class="m-0 text-lg font-black text-(--ink-primary)">{course.title}</h2>
                     <a
                       href={`/cursos/${course.id}`}
-                      class="text-sm font-extrabold text-(--cappy-violet-hover) hover:underline"
+                      class="text-sm font-extrabold text-(--cappy-info-ink) hover:underline"
                     >
                       {cStats().completedLessons}/{cStats().totalLessons} lições →
                     </a>
@@ -252,7 +250,7 @@ export default function ProgressPage() {
                               </span>
                             </div>
                             <div
-                              class="cappy-glossy-track h-3"
+                              class="cappy-glossy-track"
                               role="progressbar"
                               aria-label={`Progresso em ${mod.title}`}
                               aria-valuenow={mStats().completedLessons}
@@ -288,9 +286,14 @@ export default function ProgressPage() {
         }
       >
         {(target) => (
-          <a href={target().href} class="btn-3d btn-3d-violet w-full text-center">
-            Continuar: {target().lesson.title}
-          </a>
+          <div class="space-y-2 text-center">
+            <p class="m-0 text-xs font-extrabold text-(--ink-muted)">
+              Próxima lição: {target().lesson.title}
+            </p>
+            <a href={target().href} class="btn-3d btn-3d-violet w-full text-center">
+              Continuar
+            </a>
+          </div>
         )}
       </Show>
     </div>

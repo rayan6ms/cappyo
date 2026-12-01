@@ -30,12 +30,12 @@ export function FoundationDisclosure() {
       <CollapsiblePanel>
         <div class="space-y-3 px-5 py-4 text-sm leading-relaxed text-(--ink-muted)">
           <p class="m-0">
-            As lições rodam direto no navegador a partir de ativos estáticos, sem depender de login
-            nem da API de contas.
+            Todas as lições rodam direto no seu navegador, sem precisar criar conta nem depender de
+            conexão com servidores.
           </p>
           <p class="m-0">
-            Seus rascunhos, XP, sequência e progresso ficam salvos localmente em IndexedDB para você
-            retomar de onde parou a qualquer momento.
+            Seus rascunhos, XP, sequência e progresso ficam salvos neste navegador para você retomar
+            de onde parou a qualquer momento.
           </p>
         </div>
       </CollapsiblePanel>

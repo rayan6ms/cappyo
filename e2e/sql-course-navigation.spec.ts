@@ -18,7 +18,8 @@ test.describe("SQL multi-module syllabus, transaction verification, DDL schema c
     }
 
     // 2. dml-04-writing: requires explicit BEGIN TRANSACTION + COMMIT in addition to final stock
-    await page.locator('a[href="/cursos/sql/licoes/dml-04"]').click();
+    await page.locator('button[data-lesson-id="dml-04"]').click();
+    await page.getByTestId("path-node-cta").click();
     await expect(page.getByTestId("prerequisite-notice")).toBeVisible();
     await page.getByRole("button", { name: /4\. Desafio de escrita/i }).click();
     const dmlEditor = page.getByTestId("code-editor").locator(".cm-content");
@@ -30,7 +31,7 @@ test.describe("SQL multi-module syllabus, transaction verification, DDL schema c
     await dmlEditor.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("UPDATE products SET stock = 0 WHERE id = 2;");
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("transação explícita");
 
     // Explicit BEGIN TRANSACTION + COMMIT must pass
@@ -39,7 +40,7 @@ test.describe("SQL multi-module syllabus, transaction verification, DDL schema c
     await page.keyboard.type(
       "BEGIN TRANSACTION; UPDATE products SET stock = 0 WHERE id = 2; COMMIT;",
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Consulta validada com sucesso!");
 
     // 3. ddl-04-writing: accepts valid inline REFERENCES schema style
@@ -52,7 +53,7 @@ test.describe("SQL multi-module syllabus, transaction verification, DDL schema c
     await page.keyboard.type(
       "CREATE TABLE reviews (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), product_id INTEGER REFERENCES products(id));",
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Consulta validada com sucesso!");
 
     // 4. join-04-writing: accepts alternate alias and tie-breaking order
@@ -65,7 +66,7 @@ test.describe("SQL multi-module syllabus, transaction verification, DDL schema c
     await page.keyboard.type(
       "SELECT u.name, COUNT(o.id) AS total_pedidos FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name ORDER BY total_pedidos DESC, u.name DESC;",
     );
-    await page.getByRole("button", { name: "Executar testes" }).click();
+    await page.getByRole("button", { name: "Executar" }).click();
     await expect(feedback).toContainText("Consulta validada com sucesso!");
     await expect(page.getByTestId("sql-result-table")).toContainText("João Silva");
   });
