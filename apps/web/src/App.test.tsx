@@ -58,6 +58,9 @@ describe("Cappyo web shell", () => {
     expect(root.querySelector('footer a[href="/sobre"]')).not.toBeNull();
     expect(root.querySelector('footer a[href="/design-system"]')).not.toBeNull();
 
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-slot="collapsible-trigger"]')).not.toBeNull();
+    });
     const trigger = root.querySelector<HTMLButtonElement>('[data-slot="collapsible-trigger"]');
     expect(trigger).not.toBeNull();
     expect(trigger?.getAttribute("aria-expanded")).toBe("false");
@@ -90,6 +93,9 @@ describe("Cappyo web shell", () => {
     const root = mountAt("/");
     await settle();
 
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-slot="switch"][aria-label="Tema escuro"]')).not.toBeNull();
+    });
     const themeSwitch = root.querySelector<HTMLButtonElement>(
       '[data-slot="switch"][aria-label="Tema escuro"]',
     );

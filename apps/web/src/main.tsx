@@ -8,6 +8,7 @@ import "./styles/app.css";
 const lessonMatch = /^\/cursos\/([^/]+)\/licoes\/([^/]+)\/?$/.exec(window.location.pathname);
 if (lessonMatch?.[1] && lessonMatch[2]) {
   void fetchLessonByIds(lessonMatch[1], lessonMatch[2]).catch(() => undefined);
+  void import("./pages/LessonPage").catch(() => undefined);
 }
 
 const root = document.getElementById("app");

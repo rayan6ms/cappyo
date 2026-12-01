@@ -156,11 +156,10 @@ describe("Focused LessonPage Phase 1 interactions", () => {
     });
 
     const root = mountLesson();
-    for (let i = 0; i < 6; i++) {
-      await settle();
-    }
-
-    expect(root.querySelector("h1")?.textContent).toBe("Variáveis e constantes");
+    await vi.waitFor(() => {
+      expect(root.querySelector("h1")?.textContent).toBe("Variáveis e constantes");
+    });
+    await settle();
     expect(root.querySelector('nav[aria-label="Trilha de navegação"]')).toBeNull();
     expect(root.querySelector('[data-testid="draft-status"]')).toBeNull();
 
@@ -201,7 +200,9 @@ describe("Focused LessonPage Phase 1 interactions", () => {
     const wrongFeedback = root.querySelector('[data-testid="exercise-feedback"]');
     expect(wrongFeedback).not.toBeNull();
     expect(root.querySelector(".cappy-lesson-hearts")?.textContent?.trim()).toBe("4");
-    expect(root.textContent).toContain("Ver solução comentada");
+    await vi.waitFor(() => {
+      expect(root.textContent).toContain("Ver solução comentada");
+    });
 
     // Shortcut "2" selects correct option "const" (and clears stale error feedback)
     document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "2", bubbles: true }));
@@ -230,9 +231,10 @@ describe("Focused LessonPage Phase 1 interactions", () => {
     );
     expect(guideBtn).toBeDefined();
     guideBtn?.click();
-    for (let i = 0; i < 6; i++) {
-      await settle();
-    }
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-slot="drawer-content"]')).not.toBeNull();
+    });
+    await settle();
 
     const drawerContent = document.querySelector('[data-slot="drawer-content"]');
     expect(drawerContent).not.toBeNull();

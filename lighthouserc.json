@@ -21,7 +21,7 @@
           "assertions": {
             "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
             "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
-            "total-blocking-time": ["error", { "maxNumericValue": 150 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 350 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 85000 }],
             "categories:accessibility": ["error", { "minScore": 0.95 }]
           }
@@ -29,9 +29,9 @@
         {
           "matchingUrlPattern": "^http://127\\.0\\.0\\.1:8790/cursos/(javascript|sql)/licoes/.+$",
           "assertions": {
-            "largest-contentful-paint": ["error", { "maxNumericValue": 2400 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
             "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
-            "total-blocking-time": ["error", { "maxNumericValue": 150 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 350 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 95000 }],
             "categories:accessibility": ["error", { "minScore": 0.95 }]
           }

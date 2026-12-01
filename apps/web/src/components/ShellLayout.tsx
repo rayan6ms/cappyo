@@ -1,7 +1,7 @@
 import { useLocation, useRouteMatches } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { Preferences } from "@ui-sdk/solid/preferences";
-import { createEffect, createMemo, createSignal, lazy, Loading, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, lazy, Loading, onCleanup, Show } from "solid-js";
 import { getAuthState } from "../auth/authSignal";
 import { loadActiveActorProgressMap, type LessonProgressSummary } from "../lib/courseNavigation";
 import {
@@ -61,6 +61,22 @@ export function ShellLayout(props: ShellLayoutProps) {
   const [switcherMounted, setSwitcherMounted] = createSignal(false);
   const [switcherOpen, setSwitcherOpen] = createSignal(false);
   const [switcherAnchor, setSwitcherAnchor] = createSignal<HTMLButtonElement | undefined>();
+  const [isMobileViewport, setIsMobileViewport] = createSignal(
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 699px)").matches
+      : false,
+  );
+
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    const mq = window.matchMedia("(max-width: 699px)");
+    const onViewportChange = (event: MediaQueryListEvent) => {
+      setIsMobileViewport(event.matches);
+    };
+    mq.addEventListener("change", onViewportChange);
+    onCleanup(() => {
+      mq.removeEventListener("change", onViewportChange);
+    });
+  }
 
   const isMinimalChrome = createMemo(() => matches().at(-1)?.route.info?.chrome === "minimal");
 
@@ -92,12 +108,16 @@ export function ShellLayout(props: ShellLayoutProps) {
     () => {
       const auth = getAuthState();
       return {
+        minimal: isMinimalChrome(),
         accountId: auth.status === "authenticated" ? auth.user?.userId : undefined,
         verifiedXp: getVerifiedXpBonus(),
         version: getLearnerStatsVersion(),
       };
     },
-    ({ accountId, verifiedXp }) => {
+    ({ minimal, accountId, verifiedXp }) => {
+      if (minimal) {
+        return undefined;
+      }
       let cancelled = false;
       void loadActiveActorProgressMap(accountId)
         .then((loadedProgress) => {
@@ -195,9 +215,11 @@ export function ShellLayout(props: ShellLayoutProps) {
 
             <div class="cappy-sidebar-footer">
               <span class="cappy-sidebar-theme-label">Tema escuro</span>
-              <Loading fallback={<span class="inline-block h-6 w-[52px] shrink-0" />}>
-                <ThemeSwitch compact />
-              </Loading>
+              <Show when={!isMobileViewport()}>
+                <Loading fallback={<span class="inline-block h-6 w-[52px] shrink-0" />}>
+                  <ThemeSwitch compact />
+                </Loading>
+              </Show>
             </div>
           </aside>
         </Show>
@@ -254,11 +276,13 @@ export function ShellLayout(props: ShellLayoutProps) {
                     </a>
                   </div>
 
-                  <span class="cappy-mobile-theme">
-                    <Loading fallback={<span class="inline-block h-6 w-[52px] shrink-0" />}>
-                      <ThemeSwitch compact />
-                    </Loading>
-                  </span>
+                  <Show when={isMobileViewport()}>
+                    <span class="cappy-mobile-theme">
+                      <Loading fallback={<span class="inline-block h-6 w-[52px] shrink-0" />}>
+                        <ThemeSwitch compact />
+                      </Loading>
+                    </span>
+                  </Show>
                 </div>
               </div>
             </header>
