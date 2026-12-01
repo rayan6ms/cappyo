@@ -1,0 +1,136 @@
+import * as v from "valibot";
+
+const NonEmptyString = v.pipe(v.string(), v.trim(), v.minLength(1));
+const PositiveInt = v.pipe(v.number(), v.integer(), v.minValue(1));
+const GradingScopeSchema = v.optional(v.picklist(["practice", "server-checkpoint"]), "practice");
+
+const FixtureRefSchema = v.object({
+  id: NonEmptyString,
+  path: NonEmptyString,
+  role: v.optional(v.picklist(["seed", "file", "reference"]), "file"),
+});
+
+const ChoiceOptionSchema = v.object({
+  id: NonEmptyString,
+  label: NonEmptyString,
+  value: NonEmptyString,
+  correct: v.boolean(),
+});
+
+const CodeTestCaseSchema = v.object({
+  label: NonEmptyString,
+  args: v.array(v.unknown()),
+  expected: v.optional(v.unknown()),
+  expectedError: v.optional(NonEmptyString),
+  preserveInput: v.optional(v.boolean()),
+  returnsNewReference: v.optional(v.boolean()),
+});
+
+const ExerciseBaseFields = {
+  id: NonEmptyString,
+  version: PositiveInt,
+  title: NonEmptyString,
+  question: NonEmptyString,
+  explanation: NonEmptyString,
+  hint: v.optional(NonEmptyString),
+  gradingScope: GradingScopeSchema,
+  fixtures: v.optional(v.array(FixtureRefSchema)),
+};
+
+const MultipleChoiceExerciseSchema = v.object({
+  ...ExerciseBaseFields,
+  type: v.literal("multiple-choice"),
+  code: v.optional(NonEmptyString),
+  language: v.optional(NonEmptyString),
+  options: v.pipe(v.array(ChoiceOptionSchema), v.minLength(2)),
+});
+
+const TextCompletionExerciseSchema = v.object({
+  ...ExerciseBaseFields,
+  type: v.literal("text-completion"),
+  content: NonEmptyString,
+  answer: NonEmptyString,
+  caseSensitive: v.optional(v.boolean(), true),
+});
+
+const CodeCompletionExerciseSchema = v.object({
+  ...ExerciseBaseFields,
+  type: v.literal("code-completion"),
+  language: NonEmptyString,
+  code: NonEmptyString,
+  answer: NonEmptyString,
+  expected: v.unknown(),
+});
+
+const CodeWritingExerciseSchema = v.object({
+  ...ExerciseBaseFields,
+  type: v.literal("code-writing"),
+  language: NonEmptyString,
+  instructions: v.pipe(v.array(NonEmptyString), v.minLength(1)),
+  functionName: NonEmptyString,
+  async: v.boolean(),
+  initialCode: NonEmptyString,
+  solutionCode: NonEmptyString,
+  tests: v.pipe(v.array(CodeTestCaseSchema), v.minLength(1)),
+});
+
+const ExerciseSourceSchema = v.variant("type", [
+  MultipleChoiceExerciseSchema,
+  TextCompletionExerciseSchema,
+  CodeCompletionExerciseSchema,
+  CodeWritingExerciseSchema,
+]);
+
+const LessonSourceSchema = v.object({
+  id: NonEmptyString,
+  version: PositiveInt,
+  position: PositiveInt,
+  title: NonEmptyString,
+  objective: NonEmptyString,
+  skills: v.pipe(v.array(NonEmptyString), v.minLength(1)),
+  kind: v.picklist(["lesson", "checkpoint"]),
+  requires: v.array(NonEmptyString),
+  explanationFile: NonEmptyString,
+  fixtures: v.optional(v.array(FixtureRefSchema)),
+  exercises: v.pipe(v.array(ExerciseSourceSchema), v.minLength(1)),
+});
+
+export const ModuleSourceSchema = v.object({
+  id: NonEmptyString,
+  title: NonEmptyString,
+  level: NonEmptyString,
+  description: NonEmptyString,
+  lessons: v.pipe(v.array(LessonSourceSchema), v.minLength(1)),
+});
+
+const CourseModuleEntrySchema = v.object({
+  id: NonEmptyString,
+  title: NonEmptyString,
+  level: NonEmptyString,
+  file: NonEmptyString,
+  lessonCount: PositiveInt,
+  exerciseCount: PositiveInt,
+});
+
+export const CourseManifestSchema = v.object({
+  schemaVersion: v.literal(1),
+  id: NonEmptyString,
+  title: NonEmptyString,
+  description: NonEmptyString,
+  locale: NonEmptyString,
+  language: NonEmptyString,
+  version: PositiveInt,
+  mode: v.picklist(["practice", "verified"]),
+  prerequisites: v.array(NonEmptyString),
+  runner: v.object({
+    id: NonEmptyString,
+    package: NonEmptyString,
+    version: NonEmptyString,
+  }),
+  modules: v.pipe(v.array(CourseModuleEntrySchema), v.minLength(1)),
+});
+
+export type CourseManifestSource = v.InferOutput<typeof CourseManifestSchema>;
+export type ModuleSource = v.InferOutput<typeof ModuleSourceSchema>;
+export type ExerciseSource = v.InferOutput<typeof ExerciseSourceSchema>;
+export type FixtureRefSource = v.InferOutput<typeof FixtureRefSchema>;

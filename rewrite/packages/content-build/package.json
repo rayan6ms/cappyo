@@ -1,0 +1,22 @@
+{
+  "name": "@cappyo/content-build",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "content:build": "bun src/cli.ts",
+    "content:check": "bun src/cli.ts --check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "marked": "18.3.0",
+    "shiki": "4.6.0",
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

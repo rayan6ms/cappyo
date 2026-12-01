@@ -1,0 +1,112 @@
+{
+  "id": "js-fundamentos",
+  "title": "Fundamentos do JavaScript",
+  "level": "iniciante",
+  "description": "Declare valores, reconheça tipos e combine operações para calcular e apresentar resultados.",
+  "lessons": [
+    {
+      "id": "js-fundamentos-01",
+      "version": 1,
+      "position": 1,
+      "title": "Variáveis e constantes",
+      "objective": "Use const para valores que não serão reatribuídos e let quando o valor precisar mudar.",
+      "skills": ["declaracoes", "atribuicao"],
+      "kind": "lesson",
+      "requires": [],
+      "explanationFile": "lessons/js-fundamentos-01.md",
+      "exercises": [
+        {
+          "id": "js-fundamentos-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Escolha da declaração",
+          "question": "Qual declaração permite trocar o valor de uma variável depois de inicializá-la?",
+          "options": [
+            {
+              "id": "a",
+              "label": "const",
+              "value": "const",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "let",
+              "value": "let",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "return",
+              "value": "return",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "typeof",
+              "value": "typeof",
+              "correct": false
+            }
+          ],
+          "explanation": "Use let quando precisar reatribuir a variável."
+        },
+        {
+          "id": "js-fundamentos-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Valor fixo",
+          "question": "Complete a declaração de uma variável que receberá um valor uma única vez.",
+          "content": "{{blank}} limite = 12",
+          "answer": "const",
+          "explanation": "const impede reatribuir o nome declarado."
+        },
+        {
+          "id": "js-fundamentos-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Contagem de reservas",
+          "question": "Complete a operação de modo que a última linha avalie para 5.",
+          "language": "javascript",
+          "code": "let reservas = 2\nreservas = reservas {{blank}} 3\nreservas",
+          "answer": "+",
+          "expected": 5,
+          "explanation": "A soma usa o valor atual de reservas e guarda o novo total."
+        },
+        {
+          "id": "js-fundamentos-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: reserva de lugares",
+          "question": "Calcule quantos lugares sobram após confirmar as reservas de uma oficina.",
+          "language": "javascript",
+          "instructions": [
+            "total e reservas são inteiros, com 0 ≤ reservas ≤ total.",
+            "Retorne um número com a quantidade de lugares livres."
+          ],
+          "functionName": "lugaresLivres",
+          "async": false,
+          "initialCode": "function lugaresLivres(total, reservas) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function lugaresLivres(total, reservas) {\n  return total - reservas\n}",
+          "tests": [
+            {
+              "label": "Sala com lugares livres",
+              "args": [18, 5],
+              "expected": 13
+            },
+            {
+              "label": "Oficina lotada",
+              "args": [8, 8],
+              "expected": 0
+            },
+            {
+              "label": "Sem reservas",
+              "args": [7, 0],
+              "expected": 7
+            }
+          ],
+          "hint": "Comece pelo total e retire a quantidade reservada.",
+          "explanation": "A diferença entre o total e as reservas é o número de lugares livres."
+        }
+      ]
+    }
+  ]
+}

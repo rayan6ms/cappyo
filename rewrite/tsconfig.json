@@ -3,6 +3,9 @@
   "references": [
     {
       "path": "./apps/web"
+    },
+    {
+      "path": "./packages/content-build"
     }
   ]
 }

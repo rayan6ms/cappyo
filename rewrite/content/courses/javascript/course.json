@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "javascript",
+  "title": "JavaScript do zero à prática",
+  "description": "Aprenda a lógica e a linguagem JavaScript com atividades curtas e desafios que rodam em um ambiente de prática no navegador.",
+  "locale": "pt-BR",
+  "language": "javascript",
+  "version": 1,
+  "mode": "practice",
+  "prerequisites": [],
+  "runner": {
+    "id": "quickjs",
+    "package": "quickjs-emscripten",
+    "version": "0.32.0"
+  },
+  "modules": [
+    {
+      "id": "js-fundamentos",
+      "title": "Fundamentos do JavaScript",
+      "level": "iniciante",
+      "file": "modules/01-fundamentos.json",
+      "lessonCount": 1,
+      "exerciseCount": 4
+    }
+  ]
+}

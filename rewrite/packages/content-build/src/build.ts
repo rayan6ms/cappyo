@@ -1,0 +1,587 @@
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, join, resolve } from "node:path";
+import type { Highlighter } from "shiki";
+import * as v from "valibot";
+import { createContentHighlighter, highlightCodeSnippet, renderLessonMarkdown } from "./markdown";
+import {
+  CourseManifestSchema,
+  ModuleSourceSchema,
+  type ExerciseSource,
+  type FixtureRefSource,
+} from "./schema";
+import type {
+  PrivateGradingBundle,
+  PrivateGradingManifest,
+  PrivateGradingRule,
+  PublicCatalog,
+  PublicCatalogCourse,
+  PublicCatalogLesson,
+  PublicCatalogModule,
+  PublicExercise,
+  PublicFixtureAsset,
+  PublicLessonDocument,
+} from "./types";
+import { validateLoadedCourses, type LoadedCourse } from "./validate";
+
+export interface BuildCoursesOptions {
+  contentDir: string;
+  publicOutDir: string;
+  privateOutDir: string;
+  checkOnly?: boolean;
+}
+
+export interface BuildCoursesResult {
+  catalog: PublicCatalog;
+  lessonFiles: Array<{
+    assetPath: string;
+    document: PublicLessonDocument;
+  }>;
+  privateManifest: PrivateGradingManifest;
+  privateBundles: Array<{
+    file: string;
+    bundle: PrivateGradingBundle;
+  }>;
+}
+
+function formatValibotIssues(
+  sourceLabel: string,
+  issues: [v.BaseIssue<unknown>, ...v.BaseIssue<unknown>[]],
+): string[] {
+  return issues.map((issue) => {
+    const path = v.getDotPath(issue);
+    return path ? `${sourceLabel} (${path}): ${issue.message}` : `${sourceLabel}: ${issue.message}`;
+  });
+}
+
+function readJsonFile(filePath: string): unknown {
+  const raw = readFileSync(filePath, "utf8");
+  return JSON.parse(raw) as unknown;
+}
+
+function mapFixtures(
+  courseId: string,
+  fixtures: FixtureRefSource[] | undefined,
+): PublicFixtureAsset[] {
+  if (!fixtures || fixtures.length === 0) {
+    return [];
+  }
+  return fixtures.map((fixture) => ({
+    id: fixture.id,
+    role: fixture.role,
+    assetPath: `courses/${courseId}/fixtures/${fixture.id}-${basename(fixture.path)}`,
+  }));
+}
+
+function splitExercise(
+  courseId: string,
+  exercise: ExerciseSource,
+  highlighter: Highlighter,
+): {
+  publicExercise: PublicExercise;
+  privateRule?: PrivateGradingRule;
+} {
+  const isServerCheckpoint = exercise.gradingScope === "server-checkpoint";
+  const mappedFixtures = mapFixtures(courseId, exercise.fixtures);
+  const base = {
+    id: exercise.id,
+    version: exercise.version,
+    title: exercise.title,
+    question: exercise.question,
+    gradingScope: exercise.gradingScope,
+    ...(exercise.hint !== undefined ? { hint: exercise.hint } : {}),
+    ...(mappedFixtures.length > 0 ? { fixtures: mappedFixtures } : {}),
+  };
+
+  switch (exercise.type) {
+    case "multiple-choice": {
+      const correctOption = exercise.options.find((opt) => opt.correct);
+      if (!correctOption) {
+        throw new Error(`Exercise "${exercise.id}" is missing correct option.`);
+      }
+      const publicOptions = exercise.options.map(({ id, label, value }) => ({
+        id,
+        label,
+        value,
+      }));
+      const highlightedCodeHtml =
+        exercise.code !== undefined
+          ? highlightCodeSnippet(highlighter, exercise.code, exercise.language)
+          : undefined;
+
+      const publicExercise: PublicExercise = {
+        ...base,
+        type: "multiple-choice",
+        ...(exercise.code !== undefined ? { code: exercise.code } : {}),
+        ...(exercise.language !== undefined ? { language: exercise.language } : {}),
+        ...(highlightedCodeHtml !== undefined ? { highlightedCodeHtml } : {}),
+        options: publicOptions,
+        ...(!isServerCheckpoint
+          ? {
+              practiceCheck: { correctOptionId: correctOption.id },
+              workedSolution: {
+                explanation: exercise.explanation,
+                ...(exercise.hint !== undefined ? { hint: exercise.hint } : {}),
+                answer: correctOption.label,
+              },
+            }
+          : {}),
+      };
+
+      if (isServerCheckpoint) {
+        return {
+          publicExercise,
+          privateRule: {
+            exerciseId: exercise.id,
+            version: exercise.version,
+            type: "multiple-choice",
+            correctOptionId: correctOption.id,
+            explanation: exercise.explanation,
+          },
+        };
+      }
+      return { publicExercise };
+    }
+
+    case "text-completion": {
+      const publicExercise: PublicExercise = {
+        ...base,
+        type: "text-completion",
+        content: exercise.content,
+        caseSensitive: exercise.caseSensitive,
+        ...(!isServerCheckpoint
+          ? {
+              practiceCheck: {
+                answer: exercise.answer,
+                caseSensitive: exercise.caseSensitive,
+              },
+              workedSolution: {
+                explanation: exercise.explanation,
+                ...(exercise.hint !== undefined ? { hint: exercise.hint } : {}),
+                answer: exercise.answer,
+              },
+            }
+          : {}),
+      };
+
+      if (isServerCheckpoint) {
+        return {
+          publicExercise,
+          privateRule: {
+            exerciseId: exercise.id,
+            version: exercise.version,
+            type: "text-completion",
+            answer: exercise.answer,
+            caseSensitive: exercise.caseSensitive,
+            explanation: exercise.explanation,
+          },
+        };
+      }
+      return { publicExercise };
+    }
+
+    case "code-completion": {
+      const highlightedTemplateHtml = highlightCodeSnippet(
+        highlighter,
+        exercise.code,
+        exercise.language,
+      );
+      const solvedCode = exercise.code.replace("{{blank}}", exercise.answer);
+      const highlightedSolutionHtml = highlightCodeSnippet(
+        highlighter,
+        solvedCode,
+        exercise.language,
+      );
+
+      const publicExercise: PublicExercise = {
+        ...base,
+        type: "code-completion",
+        language: exercise.language,
+        code: exercise.code,
+        highlightedTemplateHtml,
+        ...(!isServerCheckpoint
+          ? {
+              practiceCheck: {
+                expected: exercise.expected,
+              },
+              workedSolution: {
+                explanation: exercise.explanation,
+                ...(exercise.hint !== undefined ? { hint: exercise.hint } : {}),
+                answer: exercise.answer,
+                code: solvedCode,
+                highlightedCodeHtml: highlightedSolutionHtml,
+              },
+            }
+          : {}),
+      };
+
+      if (isServerCheckpoint) {
+        return {
+          publicExercise,
+          privateRule: {
+            exerciseId: exercise.id,
+            version: exercise.version,
+            type: "code-completion",
+            answer: exercise.answer,
+            expected: exercise.expected,
+            explanation: exercise.explanation,
+          },
+        };
+      }
+      return { publicExercise };
+    }
+
+    case "code-writing": {
+      const highlightedSolutionHtml = highlightCodeSnippet(
+        highlighter,
+        exercise.solutionCode,
+        exercise.language,
+      );
+      const normalizedTests = exercise.tests.map((testCase) => ({
+        label: testCase.label,
+        args: testCase.args,
+        ...(testCase.expected !== undefined ? { expected: testCase.expected } : {}),
+        ...(testCase.expectedError !== undefined ? { expectedError: testCase.expectedError } : {}),
+        ...(testCase.preserveInput !== undefined ? { preserveInput: testCase.preserveInput } : {}),
+        ...(testCase.returnsNewReference !== undefined
+          ? { returnsNewReference: testCase.returnsNewReference }
+          : {}),
+      }));
+      const publicTests = isServerCheckpoint
+        ? normalizedTests.map(({ label, args }) => ({ label, args }))
+        : normalizedTests;
+
+      const publicExercise: PublicExercise = {
+        ...base,
+        type: "code-writing",
+        language: exercise.language,
+        instructions: exercise.instructions,
+        functionName: exercise.functionName,
+        async: exercise.async,
+        initialCode: exercise.initialCode,
+        tests: publicTests,
+        ...(!isServerCheckpoint
+          ? {
+              workedSolution: {
+                explanation: exercise.explanation,
+                ...(exercise.hint !== undefined ? { hint: exercise.hint } : {}),
+                code: exercise.solutionCode,
+                highlightedCodeHtml: highlightedSolutionHtml,
+              },
+            }
+          : {}),
+      };
+
+      if (isServerCheckpoint) {
+        return {
+          publicExercise,
+          privateRule: {
+            exerciseId: exercise.id,
+            version: exercise.version,
+            type: "code-writing",
+            solutionCode: exercise.solutionCode,
+            tests: normalizedTests,
+            explanation: exercise.explanation,
+          },
+        };
+      }
+      return { publicExercise };
+    }
+    default: {
+      const unexpected: never = exercise;
+      throw new Error(`Unsupported exercise: ${JSON.stringify(unexpected)}`);
+    }
+  }
+}
+
+export async function buildCourses(options: BuildCoursesOptions): Promise<BuildCoursesResult> {
+  const coursesRoot = resolve(options.contentDir, "courses");
+  if (!existsSync(coursesRoot)) {
+    throw new Error(`Courses directory not found: ${coursesRoot}`);
+  }
+
+  const courseEntries = readdirSync(coursesRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .toSorted();
+
+  if (courseEntries.length === 0) {
+    throw new Error(`No course directories found under ${coursesRoot}`);
+  }
+
+  const schemaErrors: string[] = [];
+  const loadedCourses: LoadedCourse[] = [];
+
+  for (const dirName of courseEntries) {
+    const courseDir = join(coursesRoot, dirName);
+    const manifestPath = join(courseDir, "course.json");
+    if (!existsSync(manifestPath)) {
+      schemaErrors.push(`Missing course manifest: ${manifestPath}`);
+      continue;
+    }
+
+    let rawManifest: unknown;
+    try {
+      rawManifest = readJsonFile(manifestPath);
+    } catch (error) {
+      schemaErrors.push(
+        `Invalid JSON in ${manifestPath}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      continue;
+    }
+
+    const parsedManifest = v.safeParse(CourseManifestSchema, rawManifest);
+    if (!parsedManifest.success) {
+      schemaErrors.push(...formatValibotIssues(manifestPath, parsedManifest.issues));
+      continue;
+    }
+
+    const loadedModules: LoadedCourse["modules"] = [];
+    for (const modEntry of parsedManifest.output.modules) {
+      const modulePath = resolve(courseDir, modEntry.file);
+      if (!existsSync(modulePath)) {
+        schemaErrors.push(
+          `Course "${parsedManifest.output.id}": module file not found (${modEntry.file}).`,
+        );
+        continue;
+      }
+
+      let rawModule: unknown;
+      try {
+        rawModule = readJsonFile(modulePath);
+      } catch (error) {
+        schemaErrors.push(
+          `Invalid JSON in ${modulePath}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        continue;
+      }
+
+      const parsedModule = v.safeParse(ModuleSourceSchema, rawModule);
+      if (!parsedModule.success) {
+        schemaErrors.push(...formatValibotIssues(modulePath, parsedModule.issues));
+        continue;
+      }
+
+      loadedModules.push({
+        sourceFile: modulePath,
+        data: parsedModule.output,
+      });
+    }
+
+    loadedCourses.push({
+      courseDir,
+      manifest: parsedManifest.output,
+      modules: loadedModules,
+    });
+  }
+
+  if (schemaErrors.length > 0) {
+    throw new Error(`Content schema validation failed:\n- ${schemaErrors.join("\n- ")}`);
+  }
+
+  const semanticErrors = validateLoadedCourses(loadedCourses);
+  if (semanticErrors.length > 0) {
+    throw new Error(`Content contract validation failed:\n- ${semanticErrors.join("\n- ")}`);
+  }
+
+  const highlighter = await createContentHighlighter();
+  const catalogCourses: PublicCatalogCourse[] = [];
+  const lessonFiles: BuildCoursesResult["lessonFiles"] = [];
+  const privateBundles: BuildCoursesResult["privateBundles"] = [];
+  const fixtureCopies: Array<{ source: string; destRelative: string }> = [];
+
+  try {
+    for (const loaded of loadedCourses) {
+      const { courseDir, manifest, modules } = loaded;
+      const catalogModules: PublicCatalogModule[] = [];
+
+      for (const modWrapper of modules) {
+        const mod = modWrapper.data;
+        const catalogLessons: PublicCatalogLesson[] = [];
+
+        for (const lesson of mod.lessons) {
+          const explanationMarkdown = readFileSync(
+            resolve(courseDir, lesson.explanationFile),
+            "utf8",
+          );
+          const explanationHtml = renderLessonMarkdown(explanationMarkdown, highlighter);
+
+          const publicExercises: PublicExercise[] = [];
+          const privateRules: PrivateGradingRule[] = [];
+
+          for (const exercise of lesson.exercises) {
+            const split = splitExercise(manifest.id, exercise, highlighter);
+            publicExercises.push(split.publicExercise);
+            if (split.privateRule) {
+              privateRules.push(split.privateRule);
+            }
+            for (const fixture of exercise.fixtures ?? []) {
+              fixtureCopies.push({
+                source: resolve(courseDir, fixture.path),
+                destRelative: `courses/${manifest.id}/fixtures/${fixture.id}-${basename(fixture.path)}`,
+              });
+            }
+          }
+
+          for (const fixture of lesson.fixtures ?? []) {
+            fixtureCopies.push({
+              source: resolve(courseDir, fixture.path),
+              destRelative: `courses/${manifest.id}/fixtures/${fixture.id}-${basename(fixture.path)}`,
+            });
+          }
+
+          const assetPath = `courses/${manifest.id}/lessons/${lesson.id}.v${String(lesson.version)}.json`;
+          const lessonDocument: PublicLessonDocument = {
+            schemaVersion: 1,
+            courseId: manifest.id,
+            courseVersion: manifest.version,
+            moduleId: mod.id,
+            id: lesson.id,
+            version: lesson.version,
+            position: lesson.position,
+            title: lesson.title,
+            objective: lesson.objective,
+            skills: lesson.skills,
+            kind: lesson.kind,
+            requires: lesson.requires,
+            runner: manifest.runner,
+            explanationHtml,
+            fixtures: mapFixtures(manifest.id, lesson.fixtures),
+            exercises: publicExercises,
+          };
+
+          lessonFiles.push({ assetPath, document: lessonDocument });
+
+          if (privateRules.length > 0) {
+            const privateFile = `courses/${manifest.id}/lessons/${lesson.id}.v${String(lesson.version)}.grading.json`;
+            privateBundles.push({
+              file: privateFile,
+              bundle: {
+                schemaVersion: 1,
+                courseId: manifest.id,
+                lessonId: lesson.id,
+                lessonVersion: lesson.version,
+                rules: privateRules,
+              },
+            });
+          }
+
+          catalogLessons.push({
+            id: lesson.id,
+            version: lesson.version,
+            position: lesson.position,
+            title: lesson.title,
+            objective: lesson.objective,
+            skills: lesson.skills,
+            kind: lesson.kind,
+            requires: lesson.requires,
+            exerciseCount: lesson.exercises.length,
+            hasServerCheckpoint: privateRules.length > 0,
+            assetPath,
+          });
+        }
+
+        catalogModules.push({
+          id: mod.id,
+          title: mod.title,
+          level: mod.level,
+          description: mod.description,
+          lessonCount: catalogLessons.length,
+          exerciseCount: catalogLessons.reduce((sum, item) => sum + item.exerciseCount, 0),
+          lessons: catalogLessons,
+        });
+      }
+
+      catalogCourses.push({
+        id: manifest.id,
+        version: manifest.version,
+        title: manifest.title,
+        description: manifest.description,
+        locale: manifest.locale,
+        language: manifest.language,
+        mode: manifest.mode,
+        prerequisites: manifest.prerequisites,
+        runner: manifest.runner,
+        modules: catalogModules,
+      });
+    }
+  } finally {
+    highlighter.dispose();
+  }
+
+  const catalog: PublicCatalog = {
+    schemaVersion: 1,
+    courses: catalogCourses,
+  };
+
+  const privateManifest: PrivateGradingManifest = {
+    schemaVersion: 1,
+    publicAssetsExcludePrivateGrading: true,
+    bundles: privateBundles.map(({ file, bundle }) => ({
+      courseId: bundle.courseId,
+      lessonId: bundle.lessonId,
+      lessonVersion: bundle.lessonVersion,
+      file,
+      checkpointCount: bundle.rules.length,
+    })),
+  };
+
+  if (!options.checkOnly) {
+    const publicDir = resolve(options.publicOutDir);
+    const privateDir = resolve(options.privateOutDir);
+    if (
+      privateDir === publicDir ||
+      privateDir.startsWith(`${publicDir}/`) ||
+      publicDir.startsWith(`${privateDir}/`)
+    ) {
+      throw new Error(
+        "Asset boundary violation: privateOutDir and publicOutDir must be disjoint directories.",
+      );
+    }
+
+    rmSync(publicDir, { recursive: true, force: true });
+    rmSync(privateDir, { recursive: true, force: true });
+
+    mkdirSync(publicDir, { recursive: true });
+    mkdirSync(privateDir, { recursive: true });
+
+    writeFileSync(join(publicDir, "catalog.json"), `${JSON.stringify(catalog, null, 2)}\n`);
+
+    for (const item of lessonFiles) {
+      const targetPath = join(publicDir, item.assetPath);
+      mkdirSync(resolve(targetPath, ".."), { recursive: true });
+      writeFileSync(targetPath, `${JSON.stringify(item.document, null, 2)}\n`);
+    }
+
+    for (const fixture of fixtureCopies) {
+      const targetPath = join(publicDir, fixture.destRelative);
+      mkdirSync(resolve(targetPath, ".."), { recursive: true });
+      copyFileSync(fixture.source, targetPath);
+    }
+
+    writeFileSync(
+      join(privateDir, "manifest.json"),
+      `${JSON.stringify(privateManifest, null, 2)}\n`,
+    );
+
+    for (const item of privateBundles) {
+      const targetPath = join(privateDir, item.file);
+      mkdirSync(resolve(targetPath, ".."), { recursive: true });
+      writeFileSync(targetPath, `${JSON.stringify(item.bundle, null, 2)}\n`);
+    }
+  }
+
+  return {
+    catalog,
+    lessonFiles,
+    privateManifest,
+    privateBundles,
+  };
+}

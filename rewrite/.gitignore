@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .wrangler/
+.generated/
+apps/web/public/content/
 *.tsbuildinfo
 .env
 .env.*
