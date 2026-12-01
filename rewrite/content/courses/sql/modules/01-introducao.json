@@ -1,0 +1,129 @@
+{
+  "id": "sql-intro",
+  "title": "Introdução ao SQL",
+  "level": "iniciante",
+  "description": "Consulte registros, escolha colunas e filtre linhas com segurança em SQLite.",
+  "lessons": [
+    {
+      "id": "sql-intro-01",
+      "version": 1,
+      "position": 1,
+      "title": "Comandos básicos",
+      "objective": "Use SELECT, FROM e WHERE para projetar colunas e filtrar registros em uma tabela.",
+      "skills": ["select", "from", "where"],
+      "kind": "lesson",
+      "requires": [],
+      "explanationFile": "lessons/sql-intro-01.md",
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "sql-intro-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Comando de consulta",
+          "question": "Qual comando usamos para consultar dados?",
+          "options": [
+            {
+              "id": "sql-intro-01-choice-0",
+              "label": "INSERT",
+              "value": "INSERT",
+              "correct": false
+            },
+            {
+              "id": "sql-intro-01-choice-1",
+              "label": "SELECT",
+              "value": "SELECT",
+              "correct": true
+            },
+            {
+              "id": "sql-intro-01-choice-2",
+              "label": "UPDATE",
+              "value": "UPDATE",
+              "correct": false
+            },
+            {
+              "id": "sql-intro-01-choice-3",
+              "label": "DELETE",
+              "value": "DELETE",
+              "correct": false
+            }
+          ],
+          "explanation": "SELECT recupera dados de uma ou mais tabelas."
+        },
+        {
+          "id": "sql-intro-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Origem dos dados",
+          "question": "Complete a cláusula que indica a tabela consultada.",
+          "content": "Para ler dados de uma tabela, usamos a cláusula {{blank}}.",
+          "answer": "FROM",
+          "acceptedAnswers": ["from"],
+          "caseSensitive": false,
+          "explanation": "FROM define a origem dos dados."
+        },
+        {
+          "id": "sql-intro-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Projetando colunas",
+          "question": "Selecione apenas o nome dos usuários.",
+          "language": "sql",
+          "code": "SELECT {{blank}} FROM users;",
+          "answer": "name",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name"],
+              "rows": [
+                ["João Silva"],
+                ["Maria Souza"],
+                ["Carlos Oliveira"],
+                ["Ana Costa"],
+                ["Pedro Santos"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "A coluna vem logo depois do SELECT."
+        },
+        {
+          "id": "sql-intro-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: usuários ativos",
+          "question": "Retorne nome e e-mail dos usuários ativos.",
+          "language": "sql",
+          "instructions": [
+            "Use a tabela users.",
+            "Retorne somente name e email.",
+            "Filtre active = true."
+          ],
+          "initialCode": "SELECT name, email\nFROM users\nWHERE ",
+          "solutionCode": "SELECT name, email FROM users WHERE active = true",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "booleanColumns": ["active"],
+            "expectedResult": {
+              "columns": ["name", "email"],
+              "rows": [
+                ["João Silva", "joao@example.com"],
+                ["Maria Souza", "maria@example.com"],
+                ["Ana Costa", "ana@example.com"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "hint": "Em SQLite, você pode filtrar a coluna booleana com active = true ou active = 1.",
+          "explanation": "Você combinou SELECT, FROM e WHERE."
+        }
+      ]
+    }
+  ]
+}

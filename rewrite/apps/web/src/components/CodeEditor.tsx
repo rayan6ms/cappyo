@@ -1,7 +1,6 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { javascript } from "@codemirror/lang-javascript";
 import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
@@ -13,6 +12,7 @@ import { createEffect, onCleanup } from "solid-js";
 
 interface CodeEditorProps {
   value: string;
+  language: string;
   onChange: (value: string) => void;
   ariaLabel: string;
   readOnly?: boolean;
@@ -54,9 +54,23 @@ const editorTheme = EditorView.theme({
   },
 });
 
+async function loadLanguageExtension(language: string): Promise<Extension> {
+  const normalized = language.trim().toLowerCase();
+  if (normalized === "sql") {
+    const mod = await import("@codemirror/lang-sql");
+    return mod.sql({ dialect: mod.SQLite });
+  }
+  if (normalized === "javascript" || normalized === "js") {
+    const mod = await import("@codemirror/lang-javascript");
+    return mod.javascript();
+  }
+  return [];
+}
+
 export default function CodeEditor(props: CodeEditorProps) {
   let hostRef: HTMLDivElement | undefined;
   let view: EditorView | undefined;
+  const languageCompartment = new Compartment();
 
   createEffect(
     () => true,
@@ -72,7 +86,7 @@ export default function CodeEditor(props: CodeEditorProps) {
           highlightActiveLine(),
           bracketMatching(),
           history(),
-          javascript(),
+          languageCompartment.of([]),
           EditorView.lineWrapping,
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
           keymap.of([...defaultKeymap, ...historyKeymap]),
@@ -92,6 +106,24 @@ export default function CodeEditor(props: CodeEditorProps) {
         ],
       });
       view = new EditorView({ state, parent: hostRef });
+    },
+  );
+
+  createEffect(
+    () => props.language,
+    (language) => {
+      let cancelled = false;
+      void loadLanguageExtension(language).then((extension) => {
+        if (cancelled || !view) {
+          return;
+        }
+        view.dispatch({
+          effects: languageCompartment.reconfigure(extension),
+        });
+      });
+      return () => {
+        cancelled = true;
+      };
     },
   );
 

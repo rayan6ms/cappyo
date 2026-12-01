@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "sql",
+  "title": "SQL na prática",
+  "description": "Consulte, filtre e transforme dados relacionais em um banco SQLite descartável direto no navegador.",
+  "locale": "pt-BR",
+  "language": "sql",
+  "version": 1,
+  "mode": "practice",
+  "prerequisites": [],
+  "runner": {
+    "id": "sqljs",
+    "package": "sql.js",
+    "version": "1.17.0"
+  },
+  "modules": [
+    {
+      "id": "sql-intro",
+      "title": "Introdução ao SQL",
+      "level": "iniciante",
+      "file": "modules/01-introducao.json",
+      "lessonCount": 1,
+      "exerciseCount": 4
+    }
+  ]
+}

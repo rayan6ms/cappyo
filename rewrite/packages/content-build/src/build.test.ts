@@ -74,8 +74,9 @@ describe("Cappyo content build pipeline", () => {
     expect(existsSync(catalogPath)).toBe(true);
     expect(JSON.parse(readFileSync(catalogPath, "utf8"))).toEqual(result.catalog);
 
-    const jsCourse = result.catalog.courses[0];
-    expect(result.catalog.courses).toHaveLength(1);
+    const jsCourse = result.catalog.courses.find((course) => course.id === "javascript");
+    const sqlCourse = result.catalog.courses.find((course) => course.id === "sql");
+    expect(result.catalog.courses).toHaveLength(2);
     expect(jsCourse?.id).toBe("javascript");
     expect(jsCourse?.version).toBe(1);
     expect(jsCourse?.runner.id).toBe("quickjs");
@@ -85,7 +86,16 @@ describe("Cappyo content build pipeline", () => {
     );
     expect(jsCourse?.modules[0]?.lessons[0]?.hasServerCheckpoint).toBe(false);
 
-    const lessonEntry = result.lessonFiles[0];
+    expect(sqlCourse?.id).toBe("sql");
+    expect(sqlCourse?.runner.id).toBe("sqljs");
+    expect(sqlCourse?.modules[0]?.lessons[0]?.id).toBe("sql-intro-01");
+    expect(existsSync(join(publicOutDir, "courses/sql/fixtures/practice-db-practice-db.sql"))).toBe(
+      true,
+    );
+
+    const lessonEntry = result.lessonFiles.find(
+      (entry) => entry.document.id === "js-fundamentos-01",
+    );
     const lessonPath = join(publicOutDir, lessonEntry?.assetPath ?? "");
     expect(existsSync(lessonPath)).toBe(true);
     expect(JSON.parse(readFileSync(lessonPath, "utf8"))).toEqual(lessonEntry?.document);
@@ -128,20 +138,24 @@ describe("Cappyo content build pipeline", () => {
     const writing = lesson?.exercises[3];
     expect(writing?.type).toBe("code-writing");
     if (writing?.type === "code-writing") {
+      expect(writing.functionName).toBe("lugaresLivres");
+      expect(writing.tests?.length).toBeGreaterThan(0);
       const solutionCode = writing.workedSolution?.code ?? "";
-      for (const testCase of writing.tests) {
-        expect(callJsFunction(solutionCode, writing.functionName, testCase.args)).toBe(
-          testCase.expected,
-        );
+      if (writing.functionName && writing.tests) {
+        for (const testCase of writing.tests) {
+          expect(callJsFunction(solutionCode, writing.functionName, testCase.args)).toBe(
+            testCase.expected,
+          );
 
-        if (testCase.args[1] !== 0) {
-          expect(
-            callJsFunction(
-              "function lugaresLivres(total, reservas) { return total + reservas; }",
-              writing.functionName,
-              testCase.args,
-            ),
-          ).not.toBe(testCase.expected);
+          if (testCase.args[1] !== 0) {
+            expect(
+              callJsFunction(
+                "function lugaresLivres(total, reservas) { return total + reservas; }",
+                writing.functionName,
+                testCase.args,
+              ),
+            ).not.toBe(testCase.expected);
+          }
         }
       }
     }

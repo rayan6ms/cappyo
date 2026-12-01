@@ -7,7 +7,8 @@
       "numberOfRuns": 3,
       "url": [
         "http://127.0.0.1:8790/",
-        "http://127.0.0.1:8790/cursos/javascript/licoes/js-fundamentos-01"
+        "http://127.0.0.1:8790/cursos/javascript/licoes/js-fundamentos-01",
+        "http://127.0.0.1:8790/cursos/sql/licoes/sql-intro-01"
       ],
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox --disable-dev-shm-usage"
@@ -26,7 +27,7 @@
           }
         },
         {
-          "matchingUrlPattern": "^http://127\\.0\\.0\\.1:8790/cursos/javascript/licoes/js-fundamentos-01$",
+          "matchingUrlPattern": "^http://127\\.0\\.0\\.1:8790/cursos/(javascript|sql)/licoes/.+$",
           "assertions": {
             "largest-contentful-paint": ["error", { "maxNumericValue": 2400 }],
             "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],

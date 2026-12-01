@@ -5,6 +5,7 @@ import type {
   ExerciseSource,
   FixtureRefSource,
   ModuleSource,
+  SqlCheckSpecSource,
 } from "./schema";
 
 export interface LoadedCourse {
@@ -40,11 +41,11 @@ function validateFixtureRefs(
   courseDir: string,
   ownerLabel: string,
   errors: string[],
-): void {
-  if (!fixtures) {
-    return;
-  }
+): Set<string> {
   const seenIds = new Set<string>();
+  if (!fixtures) {
+    return seenIds;
+  }
   for (const fixture of fixtures) {
     if (seenIds.has(fixture.id)) {
       errors.push(`${ownerLabel}: duplicate fixture id "${fixture.id}".`);
@@ -62,16 +63,33 @@ function validateFixtureRefs(
       errors.push(`${ownerLabel}: fixture "${fixture.id}" file "${fixture.path}" does not exist.`);
     }
   }
+  return seenIds;
+}
+
+function validateSqlCheck(
+  sqlCheck: SqlCheckSpecSource,
+  availableFixtureIds: Set<string>,
+  label: string,
+  errors: string[],
+): void {
+  if (!availableFixtureIds.has(sqlCheck.fixtureId)) {
+    errors.push(`${label}: sqlCheck references unknown fixture "${sqlCheck.fixtureId}".`);
+  }
+  if (!sqlCheck.expectedResult && sqlCheck.compareDatabaseState !== true) {
+    errors.push(`${label}: sqlCheck must define expectedResult or compareDatabaseState: true.`);
+  }
 }
 
 function validateExercise(
   exercise: ExerciseSource,
   courseDir: string,
+  lessonFixtureIds: Set<string>,
   lessonLabel: string,
   errors: string[],
 ): void {
   const label = `${lessonLabel} -> exercise "${exercise.id}"`;
-  validateFixtureRefs(exercise.fixtures, courseDir, label, errors);
+  const exerciseFixtureIds = validateFixtureRefs(exercise.fixtures, courseDir, label, errors);
+  const availableFixtureIds = new Set([...lessonFixtureIds, ...exerciseFixtureIds]);
 
   switch (exercise.type) {
     case "multiple-choice": {
@@ -109,24 +127,36 @@ function validateExercise(
           `${label}: code-completion code must contain exactly one {{blank}} marker (found ${String(blanks)}).`,
         );
       }
-      if (exercise.expected === undefined) {
-        errors.push(`${label}: code-completion must define an expected evaluation result.`);
+      if (exercise.sqlCheck) {
+        validateSqlCheck(exercise.sqlCheck, availableFixtureIds, label, errors);
+      } else if (exercise.expected === undefined) {
+        errors.push(`${label}: code-completion must define expected or sqlCheck.`);
       }
       break;
     }
     case "code-writing": {
-      for (const testCase of exercise.tests) {
-        const hasExpected = testCase.expected !== undefined;
-        const hasError = testCase.expectedError !== undefined;
-        if (!hasExpected && !hasError) {
+      if (exercise.sqlCheck) {
+        validateSqlCheck(exercise.sqlCheck, availableFixtureIds, label, errors);
+      } else {
+        if (!exercise.functionName || !exercise.tests) {
           errors.push(
-            `${label}: test "${testCase.label}" must define either expected or expectedError.`,
+            `${label}: non-SQL code-writing exercise must define functionName and tests.`,
           );
+          break;
         }
-        if (hasExpected && hasError) {
-          errors.push(
-            `${label}: test "${testCase.label}" cannot define both expected and expectedError.`,
-          );
+        for (const testCase of exercise.tests) {
+          const hasExpected = testCase.expected !== undefined;
+          const hasError = testCase.expectedError !== undefined;
+          if (!hasExpected && !hasError) {
+            errors.push(
+              `${label}: test "${testCase.label}" must define either expected or expectedError.`,
+            );
+          }
+          if (hasExpected && hasError) {
+            errors.push(
+              `${label}: test "${testCase.label}" cannot define both expected and expectedError.`,
+            );
+          }
         }
       }
       break;
@@ -263,7 +293,12 @@ export function validateLoadedCourses(courses: LoadedCourse[]): string[] {
           );
         }
 
-        validateFixtureRefs(lesson.fixtures, courseDir, lessonLabel, errors);
+        const lessonFixtureIds = validateFixtureRefs(
+          lesson.fixtures,
+          courseDir,
+          lessonLabel,
+          errors,
+        );
 
         let practiceStepCount = 0;
         for (const exercise of lesson.exercises) {
@@ -275,7 +310,7 @@ export function validateLoadedCourses(courses: LoadedCourse[]): string[] {
           if (exercise.gradingScope !== "server-checkpoint") {
             practiceStepCount += 1;
           }
-          validateExercise(exercise, courseDir, lessonLabel, errors);
+          validateExercise(exercise, courseDir, lessonFixtureIds, lessonLabel, errors);
         }
 
         if (practiceStepCount === 0) {

@@ -10,6 +10,21 @@ const FixtureRefSchema = v.object({
   role: v.optional(v.picklist(["seed", "file", "reference"]), "file"),
 });
 
+const SqlExpectedResultSchema = v.object({
+  columns: v.array(NonEmptyString),
+  rows: v.array(v.array(v.unknown())),
+  orderMatters: v.optional(v.boolean()),
+  flexibleAliases: v.optional(v.array(NonEmptyString)),
+});
+
+const SqlCheckSpecSchema = v.object({
+  fixtureId: NonEmptyString,
+  expectedResult: v.optional(SqlExpectedResultSchema),
+  compareDatabaseState: v.optional(v.boolean()),
+  requireExplicitTransaction: v.optional(v.boolean()),
+  booleanColumns: v.optional(v.array(NonEmptyString)),
+});
+
 const ChoiceOptionSchema = v.object({
   id: NonEmptyString,
   label: NonEmptyString,
@@ -50,6 +65,7 @@ const TextCompletionExerciseSchema = v.object({
   type: v.literal("text-completion"),
   content: NonEmptyString,
   answer: NonEmptyString,
+  acceptedAnswers: v.optional(v.array(NonEmptyString)),
   caseSensitive: v.optional(v.boolean(), true),
 });
 
@@ -59,7 +75,8 @@ const CodeCompletionExerciseSchema = v.object({
   language: NonEmptyString,
   code: NonEmptyString,
   answer: NonEmptyString,
-  expected: v.unknown(),
+  expected: v.optional(v.unknown()),
+  sqlCheck: v.optional(SqlCheckSpecSchema),
 });
 
 const CodeWritingExerciseSchema = v.object({
@@ -67,11 +84,12 @@ const CodeWritingExerciseSchema = v.object({
   type: v.literal("code-writing"),
   language: NonEmptyString,
   instructions: v.pipe(v.array(NonEmptyString), v.minLength(1)),
-  functionName: NonEmptyString,
-  async: v.boolean(),
+  functionName: v.optional(NonEmptyString),
+  async: v.optional(v.boolean()),
   initialCode: NonEmptyString,
   solutionCode: NonEmptyString,
-  tests: v.pipe(v.array(CodeTestCaseSchema), v.minLength(1)),
+  tests: v.optional(v.pipe(v.array(CodeTestCaseSchema), v.minLength(1))),
+  sqlCheck: v.optional(SqlCheckSpecSchema),
 });
 
 const ExerciseSourceSchema = v.variant("type", [
@@ -134,3 +152,4 @@ export type CourseManifestSource = v.InferOutput<typeof CourseManifestSchema>;
 export type ModuleSource = v.InferOutput<typeof ModuleSourceSchema>;
 export type ExerciseSource = v.InferOutput<typeof ExerciseSourceSchema>;
 export type FixtureRefSource = v.InferOutput<typeof FixtureRefSchema>;
+export type SqlCheckSpecSource = v.InferOutput<typeof SqlCheckSpecSchema>;

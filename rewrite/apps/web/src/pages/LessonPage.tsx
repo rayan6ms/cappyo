@@ -13,9 +13,11 @@ import {
   Switch,
 } from "solid-js";
 import { LessonHintDisclosure } from "../components/LessonHintDisclosure";
-import { fetchLessonByIds } from "../lib/contentClient";
+import { SqlResultTable } from "../components/SqlResultTable";
+import { fetchFixtureText, fetchLessonByIds } from "../lib/contentClient";
 import { evaluatePracticeExercise, type ExerciseFeedback } from "../lib/exerciseGrader";
-import { createQuickJSRunner } from "../runners/quickjsRunner";
+import { createPracticeRunner } from "../runners/createPracticeRunner";
+import type { PracticeRunner } from "../runners/types";
 import {
   loadLessonDrafts,
   loadLessonProgress,
@@ -56,7 +58,8 @@ function feedbackClasses(status: ExerciseFeedback["status"]): string {
 
 export default function LessonPage() {
   const params = useParams();
-  const runner = createQuickJSRunner();
+  let runner: PracticeRunner | undefined;
+  const fixtureCache = new Map<string, string>();
 
   const [lesson, setLesson] = createSignal<PublicLessonDocument | undefined>();
   const [loadError, setLoadError] = createSignal<string | undefined>();
@@ -78,7 +81,8 @@ export default function LessonPage() {
     if (draftTimer) {
       clearTimeout(draftTimer);
     }
-    runner.dispose();
+    runner?.dispose();
+    runner = undefined;
   });
 
   createEffect(
@@ -91,6 +95,9 @@ export default function LessonPage() {
       }
 
       let cancelled = false;
+      runner?.dispose();
+      runner = undefined;
+      fixtureCache.clear();
       setLoading(true);
       setLoadError(undefined);
       setFeedbackByExercise({});
@@ -104,6 +111,7 @@ export default function LessonPage() {
           if (cancelled) {
             return;
           }
+          runner = createPracticeRunner(loadedLesson.runner.id);
           const initialDrafts: Record<string, string> = {};
           for (const ex of loadedLesson.exercises) {
             initialDrafts[ex.id] = savedDrafts[ex.id] ?? defaultDraftFor(ex);
@@ -184,7 +192,7 @@ export default function LessonPage() {
 
   function selectStep(nextIndex: number): void {
     if (running()) {
-      runner.stop();
+      runner?.stop();
       setRunning(false);
     }
     setActiveIndex(nextIndex);
@@ -235,11 +243,34 @@ export default function LessonPage() {
     });
   }
 
+  async function loadFixturesForExercise(
+    currentLesson: PublicLessonDocument,
+    exercise: PublicExercise,
+  ): Promise<Record<string, string>> {
+    const needed = [...currentLesson.fixtures, ...(exercise.fixtures ?? [])];
+    if (needed.length === 0) {
+      return {};
+    }
+    const entries = await Promise.all(
+      needed.map(async (fixture) => {
+        const cached = fixtureCache.get(fixture.id);
+        if (cached !== undefined) {
+          return [fixture.id, cached] as const;
+        }
+        const text = await fetchFixtureText(fixture.assetPath);
+        fixtureCache.set(fixture.id, text);
+        return [fixture.id, text] as const;
+      }),
+    );
+    return Object.fromEntries(entries);
+  }
+
   async function handleVerify(exercise: PublicExercise): Promise<void> {
     const currentLesson = lesson();
     if (!currentLesson || running()) {
       return;
     }
+    runner ??= createPracticeRunner(currentLesson.runner.id);
     const answer = drafts()[exercise.id] ?? defaultDraftFor(exercise);
     flushDraftNow(exercise, answer);
 
@@ -249,7 +280,8 @@ export default function LessonPage() {
     }
 
     try {
-      const result = await evaluatePracticeExercise(exercise, answer, runner);
+      const fixtures = isExecutable ? await loadFixturesForExercise(currentLesson, exercise) : {};
+      const result = await evaluatePracticeExercise(exercise, answer, runner, fixtures);
       setFeedbackByExercise((prev) => ({
         ...prev,
         [exercise.id]: result,
@@ -271,7 +303,7 @@ export default function LessonPage() {
   }
 
   function handleStopRun(): void {
-    runner.stop();
+    runner?.stop();
   }
 
   function handleResetStarter(exercise: PublicExercise): void {
@@ -632,6 +664,7 @@ export default function LessonPage() {
                                 >
                                   <CodeEditor
                                     value={activeDraft()}
+                                    language={ex.language}
                                     onChange={(nextCode) => {
                                       updateDraft(ex, nextCode);
                                     }}
@@ -691,6 +724,15 @@ export default function LessonPage() {
                           >
                             <p class="text-sm font-bold">{fb().headline}</p>
                             <p class="text-sm">{fb().detail}</p>
+
+                            <Show when={fb().table}>
+                              {(tableResult) => (
+                                <SqlResultTable
+                                  id={`sql-table-${exercise().id}`}
+                                  table={tableResult()}
+                                />
+                              )}
+                            </Show>
 
                             <Show when={(fb().caseResults?.length ?? 0) > 0}>
                               <ul class="space-y-2 text-xs">

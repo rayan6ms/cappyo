@@ -81,7 +81,11 @@ export function HomePage() {
 
         <Show
           when={catalog()}
-          fallback={<p class="text-sm text-(--ink-muted)">Carregando catálogo…</p>}
+          fallback={
+            <div role="status" class="min-h-dvh space-y-5">
+              <p class="text-sm text-(--ink-muted)">Carregando catálogo…</p>
+            </div>
+          }
         >
           {(loadedCatalog) => (
             <div class="space-y-5">

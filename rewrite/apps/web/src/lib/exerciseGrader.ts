@@ -1,5 +1,5 @@
 import type { PublicExercise } from "@cappyo/content-build/types";
-import type { PracticeRunner, RunnerCaseResult } from "../runners/types";
+import type { PracticeRunner, RunnerCaseResult, RunnerTableResult } from "../runners/types";
 
 export interface ExerciseFeedback {
   status: "correct" | "incorrect" | "error" | "timeout" | "aborted";
@@ -7,13 +7,20 @@ export interface ExerciseFeedback {
   detail: string;
   output?: string[];
   actualValue?: unknown;
+  table?: RunnerTableResult;
   caseResults?: RunnerCaseResult[];
+}
+
+function normalizeShortText(value: string, caseSensitive: boolean): string {
+  const collapsed = value.trim().replace(/\s+/g, " ");
+  return caseSensitive ? collapsed : collapsed.toUpperCase();
 }
 
 export async function evaluatePracticeExercise(
   exercise: PublicExercise,
   rawAnswer: string,
   runner: PracticeRunner,
+  fixtures: Record<string, string> = {},
 ): Promise<ExerciseFeedback> {
   switch (exercise.type) {
     case "multiple-choice": {
@@ -42,6 +49,7 @@ export async function evaluatePracticeExercise(
     case "text-completion": {
       const expected = exercise.practiceCheck?.answer ?? "";
       const caseSensitive = exercise.practiceCheck?.caseSensitive ?? true;
+      const accepted = exercise.practiceCheck?.acceptedAnswers ?? [];
       const trimmed = rawAnswer.trim();
       if (!trimmed) {
         return {
@@ -50,10 +58,12 @@ export async function evaluatePracticeExercise(
           detail: "Digite sua resposta antes de verificar.",
         };
       }
-      const matches = caseSensitive
-        ? trimmed === expected
-        : trimmed.toLowerCase() === expected.toLowerCase();
-      if (matches) {
+      const normalizedUser = normalizeShortText(trimmed, caseSensitive);
+      const validSet = new Set([
+        normalizeShortText(expected, caseSensitive),
+        ...accepted.map((item) => normalizeShortText(item, caseSensitive)),
+      ]);
+      if (validSet.has(normalizedUser)) {
         return {
           status: "correct",
           headline: "Lacuna correta!",
@@ -80,10 +90,18 @@ export async function evaluatePracticeExercise(
         };
       }
       const assembled = exercise.code.replace("{{blank}}", trimmed);
+      const sqlCheck = exercise.practiceCheck?.sqlCheck;
       const runResult = await runner.run({
         kind: "code-completion",
         code: assembled,
-        expected: exercise.practiceCheck?.expected,
+        ...(exercise.practiceCheck?.expected !== undefined
+          ? { expected: exercise.practiceCheck.expected }
+          : {}),
+        ...(sqlCheck !== undefined ? { sqlCheck } : {}),
+        ...(exercise.workedSolution?.code !== undefined
+          ? { solutionCode: exercise.workedSolution.code }
+          : {}),
+        fixtures,
       });
 
       if (runResult.aborted) {
@@ -121,14 +139,18 @@ export async function evaluatePracticeExercise(
             `O trecho avaliou para ${JSON.stringify(exercise.practiceCheck?.expected)}.`,
           output: runResult.output,
           actualValue: runResult.value,
+          ...(runResult.table !== undefined ? { table: runResult.table } : {}),
         };
       }
       return {
         status: "incorrect",
         headline: "Resultado diferente do esperado",
-        detail: `Esperado: ${JSON.stringify(exercise.practiceCheck?.expected)}. Obtido: ${JSON.stringify(runResult.value)}.`,
+        detail:
+          runResult.error ??
+          `Esperado: ${JSON.stringify(exercise.practiceCheck?.expected)}. Obtido: ${JSON.stringify(runResult.value)}.`,
         output: runResult.output,
         actualValue: runResult.value,
+        ...(runResult.table !== undefined ? { table: runResult.table } : {}),
       };
     }
 
@@ -137,22 +159,27 @@ export async function evaluatePracticeExercise(
         return {
           status: "incorrect",
           headline: "Escreva sua solução",
-          detail: "Implemente a função no editor antes de executar os testes.",
+          detail: "Implemente o código no editor antes de executar.",
         };
       }
       const runResult = await runner.run({
         kind: "code-writing",
         code: rawAnswer,
-        functionName: exercise.functionName,
-        async: exercise.async,
-        tests: exercise.tests,
+        ...(exercise.functionName !== undefined ? { functionName: exercise.functionName } : {}),
+        ...(exercise.async !== undefined ? { async: exercise.async } : {}),
+        ...(exercise.tests !== undefined ? { tests: exercise.tests } : {}),
+        ...(exercise.sqlCheck !== undefined ? { sqlCheck: exercise.sqlCheck } : {}),
+        ...(exercise.workedSolution?.code !== undefined
+          ? { solutionCode: exercise.workedSolution.code }
+          : {}),
+        fixtures,
       });
 
       if (runResult.aborted) {
         return {
           status: "aborted",
           headline: "Execução interrompida",
-          detail: runResult.error ?? "Você parou a execução. Ajuste a função e tente novamente.",
+          detail: runResult.error ?? "Você parou a execução. Ajuste o código e tente novamente.",
           output: runResult.output,
         };
       }
@@ -169,7 +196,9 @@ export async function evaluatePracticeExercise(
       if (!runResult.ok) {
         return {
           status: "error",
-          headline: "Erro ao executar sua função",
+          headline: exercise.sqlCheck
+            ? "Erro ao executar a consulta SQL"
+            : "Erro ao executar sua função",
           detail: runResult.error ?? "Verifique a sintaxe e tente novamente.",
           output: runResult.output,
         };
@@ -177,17 +206,34 @@ export async function evaluatePracticeExercise(
       if (runResult.passed) {
         return {
           status: "correct",
-          headline: "Todos os testes passaram!",
+          headline: exercise.sqlCheck
+            ? "Consulta validada com sucesso!"
+            : "Todos os testes passaram!",
           detail:
-            exercise.workedSolution?.explanation ?? "Sua solução atendeu todos os casos de teste.",
+            exercise.workedSolution?.explanation ?? "Sua solução atendeu todos os requisitos.",
           output: runResult.output,
+          ...(runResult.table !== undefined ? { table: runResult.table } : {}),
           ...(runResult.caseResults !== undefined ? { caseResults: runResult.caseResults } : {}),
         };
       }
+
+      if (exercise.sqlCheck) {
+        return {
+          status: "incorrect",
+          headline: "Resultado diferente do esperado",
+          detail:
+            runResult.error ??
+            "Sua consulta rodou, mas não retornou as colunas e linhas esperadas.",
+          output: runResult.output,
+          ...(runResult.table !== undefined ? { table: runResult.table } : {}),
+        };
+      }
+
+      const totalTests = exercise.tests?.length ?? 0;
       const passedCount = (runResult.caseResults ?? []).filter((item) => item.passed).length;
       return {
         status: "incorrect",
-        headline: `${String(passedCount)} de ${String(exercise.tests.length)} testes passaram`,
+        headline: `${String(passedCount)} de ${String(totalTests)} testes passaram`,
         detail: "Confira os casos abaixo para ajustar sua solução.",
         output: runResult.output,
         ...(runResult.caseResults !== undefined ? { caseResults: runResult.caseResults } : {}),

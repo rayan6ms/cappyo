@@ -61,3 +61,11 @@ export async function fetchLessonByIds(
   }
   return data;
 }
+
+export async function fetchFixtureText(assetPath: string): Promise<string> {
+  const response = await fetch(`/content/${assetPath}`);
+  if (!response.ok) {
+    throw new Error(`Não foi possível carregar o banco de prática (${String(response.status)}).`);
+  }
+  return response.text();
+}

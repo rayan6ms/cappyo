@@ -16,6 +16,7 @@ import {
   ModuleSourceSchema,
   type ExerciseSource,
   type FixtureRefSource,
+  type SqlCheckSpecSource,
 } from "./schema";
 import type {
   PrivateGradingBundle,
@@ -28,6 +29,7 @@ import type {
   PublicExercise,
   PublicFixtureAsset,
   PublicLessonDocument,
+  SqlCheckSpec,
 } from "./types";
 import { validateLoadedCourses, type LoadedCourse } from "./validate";
 
@@ -80,6 +82,33 @@ function mapFixtures(
   }));
 }
 
+function normalizeSqlCheck(spec: SqlCheckSpecSource): SqlCheckSpec {
+  return {
+    fixtureId: spec.fixtureId,
+    ...(spec.expectedResult !== undefined
+      ? {
+          expectedResult: {
+            columns: spec.expectedResult.columns,
+            rows: spec.expectedResult.rows,
+            ...(spec.expectedResult.orderMatters !== undefined
+              ? { orderMatters: spec.expectedResult.orderMatters }
+              : {}),
+            ...(spec.expectedResult.flexibleAliases !== undefined
+              ? { flexibleAliases: spec.expectedResult.flexibleAliases }
+              : {}),
+          },
+        }
+      : {}),
+    ...(spec.compareDatabaseState !== undefined
+      ? { compareDatabaseState: spec.compareDatabaseState }
+      : {}),
+    ...(spec.requireExplicitTransaction !== undefined
+      ? { requireExplicitTransaction: spec.requireExplicitTransaction }
+      : {}),
+    ...(spec.booleanColumns !== undefined ? { booleanColumns: spec.booleanColumns } : {}),
+  };
+}
+
 function splitExercise(
   courseId: string,
   exercise: ExerciseSource,
@@ -113,7 +142,12 @@ function splitExercise(
       }));
       const highlightedCodeHtml =
         exercise.code !== undefined
-          ? highlightCodeSnippet(highlighter, exercise.code, exercise.language)
+          ? highlightCodeSnippet(
+              highlighter,
+              exercise.code,
+              exercise.language,
+              `Código da atividade ${exercise.title}`,
+            )
           : undefined;
 
       const publicExercise: PublicExercise = {
@@ -160,6 +194,9 @@ function splitExercise(
           ? {
               practiceCheck: {
                 answer: exercise.answer,
+                ...(exercise.acceptedAnswers !== undefined
+                  ? { acceptedAnswers: exercise.acceptedAnswers }
+                  : {}),
                 caseSensitive: exercise.caseSensitive,
               },
               workedSolution: {
@@ -179,6 +216,9 @@ function splitExercise(
             version: exercise.version,
             type: "text-completion",
             answer: exercise.answer,
+            ...(exercise.acceptedAnswers !== undefined
+              ? { acceptedAnswers: exercise.acceptedAnswers }
+              : {}),
             caseSensitive: exercise.caseSensitive,
             explanation: exercise.explanation,
           },
@@ -192,13 +232,18 @@ function splitExercise(
         highlighter,
         exercise.code,
         exercise.language,
+        `Modelo de código para ${exercise.title}`,
       );
       const solvedCode = exercise.code.replace("{{blank}}", exercise.answer);
       const highlightedSolutionHtml = highlightCodeSnippet(
         highlighter,
         solvedCode,
         exercise.language,
+        `Solução comentada para ${exercise.title}`,
       );
+      const normalizedSqlCheck = exercise.sqlCheck
+        ? normalizeSqlCheck(exercise.sqlCheck)
+        : undefined;
 
       const publicExercise: PublicExercise = {
         ...base,
@@ -209,7 +254,8 @@ function splitExercise(
         ...(!isServerCheckpoint
           ? {
               practiceCheck: {
-                expected: exercise.expected,
+                ...(exercise.expected !== undefined ? { expected: exercise.expected } : {}),
+                ...(normalizedSqlCheck !== undefined ? { sqlCheck: normalizedSqlCheck } : {}),
               },
               workedSolution: {
                 explanation: exercise.explanation,
@@ -230,7 +276,8 @@ function splitExercise(
             version: exercise.version,
             type: "code-completion",
             answer: exercise.answer,
-            expected: exercise.expected,
+            ...(exercise.expected !== undefined ? { expected: exercise.expected } : {}),
+            ...(normalizedSqlCheck !== undefined ? { sqlCheck: normalizedSqlCheck } : {}),
             explanation: exercise.explanation,
           },
         };
@@ -243,8 +290,9 @@ function splitExercise(
         highlighter,
         exercise.solutionCode,
         exercise.language,
+        `Solução comentada para ${exercise.title}`,
       );
-      const normalizedTests = exercise.tests.map((testCase) => ({
+      const normalizedTests = exercise.tests?.map((testCase) => ({
         label: testCase.label,
         args: testCase.args,
         ...(testCase.expected !== undefined ? { expected: testCase.expected } : {}),
@@ -254,19 +302,28 @@ function splitExercise(
           ? { returnsNewReference: testCase.returnsNewReference }
           : {}),
       }));
-      const publicTests = isServerCheckpoint
-        ? normalizedTests.map(({ label, args }) => ({ label, args }))
-        : normalizedTests;
+      const normalizedSqlCheck = exercise.sqlCheck
+        ? normalizeSqlCheck(exercise.sqlCheck)
+        : undefined;
+      const publicTests =
+        normalizedTests !== undefined
+          ? isServerCheckpoint
+            ? normalizedTests.map(({ label, args }) => ({ label, args }))
+            : normalizedTests
+          : undefined;
 
       const publicExercise: PublicExercise = {
         ...base,
         type: "code-writing",
         language: exercise.language,
         instructions: exercise.instructions,
-        functionName: exercise.functionName,
-        async: exercise.async,
+        ...(exercise.functionName !== undefined ? { functionName: exercise.functionName } : {}),
+        ...(exercise.async !== undefined ? { async: exercise.async } : {}),
         initialCode: exercise.initialCode,
-        tests: publicTests,
+        ...(publicTests !== undefined ? { tests: publicTests } : {}),
+        ...(!isServerCheckpoint && normalizedSqlCheck !== undefined
+          ? { sqlCheck: normalizedSqlCheck }
+          : {}),
         ...(!isServerCheckpoint
           ? {
               workedSolution: {
@@ -287,7 +344,8 @@ function splitExercise(
             version: exercise.version,
             type: "code-writing",
             solutionCode: exercise.solutionCode,
-            tests: normalizedTests,
+            ...(normalizedTests !== undefined ? { tests: normalizedTests } : {}),
+            ...(normalizedSqlCheck !== undefined ? { sqlCheck: normalizedSqlCheck } : {}),
             explanation: exercise.explanation,
           },
         };
@@ -395,7 +453,7 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
   const catalogCourses: PublicCatalogCourse[] = [];
   const lessonFiles: BuildCoursesResult["lessonFiles"] = [];
   const privateBundles: BuildCoursesResult["privateBundles"] = [];
-  const fixtureCopies: Array<{ source: string; destRelative: string }> = [];
+  const fixtureCopies = new Map<string, string>();
 
   try {
     for (const loaded of loadedCourses) {
@@ -423,18 +481,14 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
               privateRules.push(split.privateRule);
             }
             for (const fixture of exercise.fixtures ?? []) {
-              fixtureCopies.push({
-                source: resolve(courseDir, fixture.path),
-                destRelative: `courses/${manifest.id}/fixtures/${fixture.id}-${basename(fixture.path)}`,
-              });
+              const dest = `courses/${manifest.id}/fixtures/${fixture.id}-${basename(fixture.path)}`;
+              fixtureCopies.set(dest, resolve(courseDir, fixture.path));
             }
           }
 
           for (const fixture of lesson.fixtures ?? []) {
-            fixtureCopies.push({
-              source: resolve(courseDir, fixture.path),
-              destRelative: `courses/${manifest.id}/fixtures/${fixture.id}-${basename(fixture.path)}`,
-            });
+            const dest = `courses/${manifest.id}/fixtures/${fixture.id}-${basename(fixture.path)}`;
+            fixtureCopies.set(dest, resolve(courseDir, fixture.path));
           }
 
           const assetPath = `courses/${manifest.id}/lessons/${lesson.id}.v${String(lesson.version)}.json`;
@@ -560,10 +614,10 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
       writeFileSync(targetPath, `${JSON.stringify(item.document, null, 2)}\n`);
     }
 
-    for (const fixture of fixtureCopies) {
-      const targetPath = join(publicDir, fixture.destRelative);
+    for (const [destRelative, sourcePath] of fixtureCopies.entries()) {
+      const targetPath = join(publicDir, destRelative);
       mkdirSync(resolve(targetPath, ".."), { recursive: true });
-      copyFileSync(fixture.source, targetPath);
+      copyFileSync(sourcePath, targetPath);
     }
 
     writeFileSync(

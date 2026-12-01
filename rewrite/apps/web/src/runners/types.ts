@@ -1,4 +1,4 @@
-import type { PublicCodeTestCase } from "@cappyo/content-build/types";
+import type { PublicCodeTestCase, SqlCheckSpec } from "@cappyo/content-build/types";
 
 export interface RunnerCaseResult {
   label: string;
@@ -9,6 +9,11 @@ export interface RunnerCaseResult {
   error?: string;
 }
 
+export interface RunnerTableResult {
+  columns: string[];
+  rows: unknown[][];
+}
+
 export interface RunnerRequest {
   kind: "code-completion" | "code-writing";
   code: string;
@@ -16,6 +21,8 @@ export interface RunnerRequest {
   functionName?: string;
   async?: boolean;
   tests?: PublicCodeTestCase[];
+  sqlCheck?: SqlCheckSpec;
+  solutionCode?: string;
   fixtures?: Record<string, string>;
   timeoutMs?: number;
 }
@@ -25,6 +32,7 @@ export interface RunnerResult {
   passed: boolean;
   output: string[];
   value?: unknown;
+  table?: RunnerTableResult;
   caseResults?: RunnerCaseResult[];
   error?: string;
   timedOut?: boolean;

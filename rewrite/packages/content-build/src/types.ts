@@ -10,6 +10,21 @@ export interface PublicFixtureAsset {
   role: "seed" | "file" | "reference";
 }
 
+export interface SqlExpectedResult {
+  columns: string[];
+  rows: unknown[][];
+  orderMatters?: boolean;
+  flexibleAliases?: string[];
+}
+
+export interface SqlCheckSpec {
+  fixtureId: string;
+  expectedResult?: SqlExpectedResult;
+  compareDatabaseState?: boolean;
+  requireExplicitTransaction?: boolean;
+  booleanColumns?: string[];
+}
+
 export interface PublicCatalogLesson {
   id: string;
   version: number;
@@ -103,6 +118,7 @@ export interface PublicTextCompletionExercise extends PublicExerciseBase {
   caseSensitive: boolean;
   practiceCheck?: {
     answer: string;
+    acceptedAnswers?: string[];
     caseSensitive: boolean;
   };
   workedSolution?: WorkedSolution;
@@ -114,7 +130,8 @@ export interface PublicCodeCompletionExercise extends PublicExerciseBase {
   code: string;
   highlightedTemplateHtml: string;
   practiceCheck?: {
-    expected: unknown;
+    expected?: unknown;
+    sqlCheck?: SqlCheckSpec;
   };
   workedSolution?: WorkedSolution;
 }
@@ -123,10 +140,11 @@ export interface PublicCodeWritingExercise extends PublicExerciseBase {
   type: "code-writing";
   language: string;
   instructions: string[];
-  functionName: string;
-  async: boolean;
+  functionName?: string;
+  async?: boolean;
   initialCode: string;
-  tests: PublicCodeTestCase[];
+  tests?: PublicCodeTestCase[];
+  sqlCheck?: SqlCheckSpec;
   workedSolution?: WorkedSolution;
 }
 
@@ -168,6 +186,7 @@ export type PrivateGradingRule =
       version: number;
       type: "text-completion";
       answer: string;
+      acceptedAnswers?: string[];
       caseSensitive: boolean;
       explanation: string;
     }
@@ -176,7 +195,8 @@ export type PrivateGradingRule =
       version: number;
       type: "code-completion";
       answer: string;
-      expected: unknown;
+      expected?: unknown;
+      sqlCheck?: SqlCheckSpec;
       explanation: string;
     }
   | {
@@ -184,7 +204,8 @@ export type PrivateGradingRule =
       version: number;
       type: "code-writing";
       solutionCode: string;
-      tests: PublicCodeTestCase[];
+      tests?: PublicCodeTestCase[];
+      sqlCheck?: SqlCheckSpec;
       explanation: string;
     };
 

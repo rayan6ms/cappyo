@@ -13,6 +13,7 @@
     "@cappyo/content-build": "workspace:*",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-sql": "6.10.0",
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
@@ -23,11 +24,13 @@
     "@ui-sdk/solid": "0.1.0-beta.19",
     "idb": "8.0.4",
     "quickjs-emscripten-core": "0.32.0",
-    "solid-js": "2.0.4"
+    "solid-js": "2.0.4",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.5",
+    "@types/sql.js": "1.16.1",
     "jsdom": "31.0.1",
     "tailwindcss": "4.3.5",
     "vite": "8.4.0",

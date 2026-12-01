@@ -296,3 +296,54 @@
     transition: none;
   }
 }
+
+.sql-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(26rem, 60vh);
+  container-type: inline-size;
+}
+
+.sql-result-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.sql-result-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+@container (width < 24rem) {
+  .sql-result-table,
+  .sql-result-table thead,
+  .sql-result-table tbody,
+  .sql-result-table tr,
+  .sql-result-table td {
+    display: block;
+  }
+
+  .sql-result-table thead {
+    display: none;
+  }
+
+  .sql-result-table tbody tr {
+    padding-block: 0.375rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .sql-result-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.25rem;
+  }
+
+  .sql-result-table tbody td[data-col-label]::before {
+    content: attr(data-col-label) ":";
+    font-weight: 600;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+}

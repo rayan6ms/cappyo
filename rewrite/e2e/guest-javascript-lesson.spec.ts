@@ -33,13 +33,14 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     await expect(
       page.getByRole("heading", { level: 1, name: /Aprenda programação/i }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: /Iniciar lição/i })).toBeVisible();
+    const jsLessonLink = page.locator('a[href="/cursos/javascript/licoes/js-fundamentos-01"]');
+    await expect(jsLessonLink).toBeVisible();
 
     expect(requestedUrls.some((url) => url.includes(codeEditorAsset))).toBe(false);
     expect(requestedUrls.some((url) => url.includes(workerAsset))).toBe(false);
     expect(requestedUrls.some((url) => url.includes(wasmAsset))).toBe(false);
 
-    await page.getByRole("link", { name: /Iniciar lição/i }).click();
+    await jsLessonLink.click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Variáveis e constantes" }),
     ).toBeVisible();
@@ -171,7 +172,9 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /Iniciar lição/i })).toBeVisible();
+    await expect(
+      page.locator('a[href="/cursos/javascript/licoes/js-fundamentos-01"]'),
+    ).toBeVisible();
 
     const homeAxe = await new AxeBuilder({ page }).analyze();
     expect(homeAxe.violations).toEqual([]);
