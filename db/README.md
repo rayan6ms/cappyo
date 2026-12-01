@@ -1,6 +1,6 @@
 # Cappyo D1 Migrations
 
-This directory holds reviewed Cloudflare D1 migrations authored for Cappyo, strictly separated from static course fixtures (`content/courses/**/fixtures/`) and from legacy Supabase migrations.
+This directory holds reviewed Cloudflare D1 migrations for Cappyo, strictly separated from static course fixtures (`content/courses/**/fixtures/`).
 
 ## Database ownership
 

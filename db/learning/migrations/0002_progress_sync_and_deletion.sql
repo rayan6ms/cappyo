@@ -1,4 +1,4 @@
--- Monotonic monotonic personal progress vs verified status,
+-- Monotonic personal progress vs verified status,
 -- separate revision-checked resume position, and account deletion lifecycle markers.
 
 ALTER TABLE learner_profiles ADD COLUMN deleting_at TEXT;

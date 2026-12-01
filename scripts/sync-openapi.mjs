@@ -5,12 +5,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const rewriteRoot = resolve(scriptDir, "..");
-const apiDir = resolve(rewriteRoot, "workers/api");
-const openapiPath = resolve(rewriteRoot, "openapi/cappyo-api.openapi.json");
-const schemaOutPath = resolve(rewriteRoot, "apps/web/src/api/schema.d.ts");
-const openapiTsBin = resolve(rewriteRoot, "node_modules/.bin/openapi-typescript");
-const oxfmtBin = resolve(rewriteRoot, "node_modules/.bin/oxfmt");
+const repoRoot = resolve(scriptDir, "..");
+const apiDir = resolve(repoRoot, "workers/api");
+const openapiPath = resolve(repoRoot, "openapi/cappyo-api.openapi.json");
+const schemaOutPath = resolve(repoRoot, "apps/web/src/api/schema.d.ts");
+const openapiTsBin = resolve(repoRoot, "node_modules/.bin/openapi-typescript");
+const oxfmtBin = resolve(repoRoot, "node_modules/.bin/oxfmt");
 
 const checkOnly = process.argv.includes("--check");
 
@@ -20,11 +20,11 @@ function generateInto(targetOpenapi, targetSchema) {
     stdio: "inherit",
   });
   execFileSync(openapiTsBin, [targetOpenapi, "-o", targetSchema], {
-    cwd: rewriteRoot,
+    cwd: repoRoot,
     stdio: "pipe",
   });
   execFileSync(oxfmtBin, ["--write", targetOpenapi, targetSchema], {
-    cwd: rewriteRoot,
+    cwd: repoRoot,
     stdio: "pipe",
   });
 }

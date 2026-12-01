@@ -10,7 +10,7 @@ import {
 } from "./sqlContract";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
-const rewriteRoot = resolve(currentDir, "../../../..");
+const repoRoot = resolve(currentDir, "../../../..");
 
 describe("SQL grading contract", () => {
   test("compares columns, order rules, and duplicate row multiplicity accurately", () => {
@@ -109,11 +109,11 @@ describe("SQL grading contract", () => {
     const db = new SQL.Database();
     try {
       const migration0001 = readFileSync(
-        resolve(rewriteRoot, "db/learning/migrations/0001_initial_learning.sql"),
+        resolve(repoRoot, "db/learning/migrations/0001_initial_learning.sql"),
         "utf8",
       );
       const migration0002 = readFileSync(
-        resolve(rewriteRoot, "db/learning/migrations/0002_progress_sync_and_deletion.sql"),
+        resolve(repoRoot, "db/learning/migrations/0002_progress_sync_and_deletion.sql"),
         "utf8",
       );
       db.exec(migration0001);

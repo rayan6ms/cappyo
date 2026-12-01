@@ -3,16 +3,16 @@ import { fileURLToPath } from "node:url";
 import { buildCourses } from "./build";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
-const rewriteRoot = resolve(currentDir, "../../..");
+const repoRoot = resolve(currentDir, "../../..");
 
 const args = new Set(process.argv.slice(2));
 const checkOnly = args.has("--check");
 
 const result = await buildCourses({
-  contentDir: resolve(rewriteRoot, "content"),
-  publicOutDir: resolve(rewriteRoot, "apps/web/public/content"),
-  privateOutDir: resolve(rewriteRoot, ".generated/private-grading"),
-  playgroundOutDir: resolve(rewriteRoot, "apps/playground/public"),
+  contentDir: resolve(repoRoot, "content"),
+  publicOutDir: resolve(repoRoot, "apps/web/public/content"),
+  privateOutDir: resolve(repoRoot, ".generated/private-grading"),
+  playgroundOutDir: resolve(repoRoot, "apps/playground/public"),
   checkOnly,
 });
 

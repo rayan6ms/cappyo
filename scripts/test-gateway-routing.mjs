@@ -7,8 +7,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const rewriteRoot = resolve(scriptDir, "..");
-const wranglerCli = resolve(rewriteRoot, "node_modules/wrangler/bin/wrangler.js");
+const repoRoot = resolve(scriptDir, "..");
+const wranglerCli = resolve(repoRoot, "node_modules/wrangler/bin/wrangler.js");
 
 const EXPECTED_TABLES = [
   "account_deletion_jobs",
@@ -42,7 +42,7 @@ function startWrangler(args, port) {
     process.execPath,
     [wranglerCli, "dev", ...args, "--port", String(port), "--ip", "127.0.0.1"],
     {
-      cwd: rewriteRoot,
+      cwd: repoRoot,
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
@@ -119,7 +119,7 @@ try {
       persistDir,
     ],
     {
-      cwd: rewriteRoot,
+      cwd: repoRoot,
       env: { ...process.env, CI: "true" },
       stdio: ["ignore", "inherit", "inherit"],
     },
@@ -140,7 +140,7 @@ try {
       persistDir,
     ],
     {
-      cwd: rewriteRoot,
+      cwd: repoRoot,
       env: { ...process.env, CI: "true" },
       stdio: ["ignore", "inherit", "inherit"],
     },
@@ -187,7 +187,7 @@ VALUES
       seedSqlPath,
     ],
     {
-      cwd: rewriteRoot,
+      cwd: repoRoot,
       env: { ...process.env, CI: "true" },
       stdio: ["ignore", "inherit", "inherit"],
     },
@@ -195,7 +195,7 @@ VALUES
 
   // Build the Rust API Worker once so the temporary test config can bind the exact built shim
   execFileSync("worker-build", ["--release"], {
-    cwd: resolve(rewriteRoot, "workers/api"),
+    cwd: resolve(repoRoot, "workers/api"),
     stdio: "inherit",
   });
 
@@ -218,7 +218,7 @@ VALUES
     JSON.stringify(
       {
         name: "cappyo-api",
-        main: resolve(rewriteRoot, "workers/api/build/worker/shim.mjs"),
+        main: resolve(repoRoot, "workers/api/build/worker/shim.mjs"),
         compatibility_date: "2026-12-01",
         workers_dev: false,
         preview_urls: false,
@@ -230,7 +230,7 @@ VALUES
             binding: "LEARNING_DB",
             database_name: "cappyo-learning-local",
             database_id: "00000000-0000-0000-0000-000000000001",
-            migrations_dir: resolve(rewriteRoot, "db/learning/migrations"),
+            migrations_dir: resolve(repoRoot, "db/learning/migrations"),
           },
         ],
       },

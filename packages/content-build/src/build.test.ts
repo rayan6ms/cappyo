@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { buildCourses } from "./build";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
-const rewriteRoot = resolve(currentDir, "../../..");
+const repoRoot = resolve(currentDir, "../../..");
 const tempDirs: string[] = [];
 
 function createTempDir(): string {
@@ -65,7 +65,7 @@ describe("Cappyo content build pipeline", () => {
     const privateOutDir = join(outRoot, "private");
 
     const result = await buildCourses({
-      contentDir: resolve(rewriteRoot, "content"),
+      contentDir: resolve(repoRoot, "content"),
       publicOutDir,
       privateOutDir,
     });
@@ -499,7 +499,7 @@ describe("Cappyo content build pipeline", () => {
 
     await expect(
       buildCourses({
-        contentDir: resolve(rewriteRoot, "content"),
+        contentDir: resolve(repoRoot, "content"),
         publicOutDir: join(rootDir, "public"),
         privateOutDir: join(rootDir, "public/private"),
       }),
