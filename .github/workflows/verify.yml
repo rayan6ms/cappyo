@@ -1,0 +1,35 @@
+name: Verify rewrite
+
+on:
+  pull_request:
+  push:
+    branches:
+      - rewrite
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Format, lint, typecheck, test, and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rewrite
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pinned Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install from frozen lockfile
+        run: bun install --frozen-lockfile
+
+      - name: Run verification umbrella
+        run: bun run verify
+
+      - name: Build production web assets
+        run: bun run build

@@ -1,0 +1,152 @@
+@layer ui-sdk;
+
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas-light: #f8fafc;
+  --surface-canvas-dark: #0f172a;
+  --surface-card-light: #ffffff;
+  --surface-card-dark: #1e293b;
+  --surface-subtle-light: #f1f5f9;
+  --surface-subtle-dark: #0b1220;
+
+  --ink-primary-light: #0f172a;
+  --ink-primary-dark: #f8fafc;
+  --ink-muted-light: #475569;
+  --ink-muted-dark: #cbd5e1;
+
+  --border-subtle-light: #cbd5e1;
+  --border-subtle-dark: #334155;
+
+  --brand-accent-light: #0f766e;
+  --brand-accent-dark: #2dd4bf;
+  --brand-accent-ink-light: #ffffff;
+  --brand-accent-ink-dark: #042f2e;
+
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-card: var(--surface-card-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-muted: var(--ink-muted-light);
+  --border-subtle: var(--border-subtle-light);
+  --brand-accent: var(--brand-accent-light);
+  --brand-accent-ink: var(--brand-accent-ink-light);
+
+  @media (prefers-color-scheme: dark) {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-card: var(--surface-card-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --ink-primary: var(--ink-primary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --brand-accent: var(--brand-accent-dark);
+    --brand-accent-ink: var(--brand-accent-ink-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --ink-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --brand-accent: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
+    --brand-accent-ink: light-dark(var(--brand-accent-ink-light), var(--brand-accent-ink-dark));
+  }
+
+  accent-color: var(--brand-accent);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    text-align: start;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+    max-inline-size: 65ch;
+  }
+
+  :where(a:any-link, button, [tabindex="-1"]):focus-visible {
+    outline: 3px solid var(--brand-accent);
+    outline-offset: 3px;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 50;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--brand-accent);
+  color: var(--brand-accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link {
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--ink-primary);
+  border-block-end: 2px solid transparent;
+}
+
+.nav-link[aria-current="page"] {
+  font-weight: 700;
+  border-block-end-color: var(--brand-accent);
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+[data-slot="collapsible-panel"] {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 180ms ease-out;
+}
+
+[data-slot="collapsible-panel"]:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="collapsible-panel"] {
+    transition: none;
+  }
+}

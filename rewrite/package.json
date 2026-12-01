@@ -1,0 +1,32 @@
+{
+  "name": "cappyo-rewrite",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "bun --cwd apps/web dev",
+    "build": "bun --cwd apps/web build",
+    "preview:assets": "bun --cwd apps/web preview:assets",
+    "typecheck": "bun check --no-script -b tsconfig.json --threads 2",
+    "types:fast": "tsrs --noEmit --fast -p apps/web/tsconfig.json",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "test": "bun --cwd apps/web test",
+    "audit": "bun audit",
+    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "tsrs": "7.1.0-beta.tsrs5",
+    "typescript": "7.0.2",
+    "wrangler": "4.169.0"
+  }
+}
