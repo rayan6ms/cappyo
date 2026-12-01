@@ -168,6 +168,34 @@ pub struct GuestImportResponse {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub struct CheckpointSubmitRequest {
+    /// Client-generated idempotency key unique per learner submission.
+    pub submission_id: String,
+    pub course_id: String,
+    pub lesson_id: String,
+    pub exercise_id: String,
+    pub exercise_version: i64,
+    /// Structured learner answer (e.g., option ID). Arbitrary code stays in browser runtimes.
+    pub answer: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckpointSubmitResponse {
+    pub submission_id: String,
+    pub exercise_id: String,
+    pub exercise_version: i64,
+    pub passed: bool,
+    pub feedback: String,
+    pub xp_awarded: i64,
+    pub verified_xp_total: i64,
+    pub first_award: bool,
+    pub replayed: bool,
+    pub verified_completed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ApiErrorResponse {
     /// Stable machine-readable error code.
     pub code: String,

@@ -546,6 +546,217 @@ VALUES
       "js-fundamentos-01-text",
     ]);
 
+    // Public static lesson asset must NOT leak private server-checkpoint answers
+    const jsLessonRes = await fetch(
+      `${base}/content/courses/javascript/lessons/js-fundamentos-01.v1.json`,
+    );
+    assert.equal(jsLessonRes.status, 200);
+    const jsLessonDoc = await jsLessonRes.json();
+    const publicCheckpoint = jsLessonDoc.exercises.find(
+      (ex) => ex.id === "js-fundamentos-01-checkpoint",
+    );
+    assert.equal(publicCheckpoint.gradingScope, "server-checkpoint");
+    assert.equal(publicCheckpoint.version, 2);
+    assert.equal(publicCheckpoint.practiceCheck, undefined);
+    assert.equal(publicCheckpoint.workedSolution, undefined);
+
+    // Server-verified checkpoint: unauthenticated denied, retired v1 -> 409, wrong -> 0 XP, conflict -> 409,
+    // concurrent different submissionIds -> XP awarded ONCE, identical retry -> replayed original result
+    const unauthCp = await fetch(`${base}/api/v1/checkpoints/submit`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        submissionId: "cp-unauth",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 2,
+        answer: "b",
+      }),
+    });
+    assert.equal(unauthCp.status, 401);
+
+    const retiredCp = await fetch(`${base}/api/v1/checkpoints/submit`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        submissionId: "cp-retired-v1",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 1,
+        answer: "b",
+      }),
+    });
+    assert.equal(retiredCp.status, 409);
+    assert.equal((await retiredCp.json()).code, "exercise_version_retired");
+
+    const wrongCp = await fetch(`${base}/api/v1/checkpoints/submit`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        submissionId: "cp-wrong-1",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 2,
+        answer: "a",
+      }),
+    });
+    assert.equal(wrongCp.status, 200);
+    const wrongCpBody = await wrongCp.json();
+    assert.equal(wrongCpBody.passed, false);
+    assert.equal(wrongCpBody.xpAwarded, 0);
+    assert.equal(wrongCpBody.verifiedXpTotal, 0);
+
+    const conflictCp = await fetch(`${base}/api/v1/checkpoints/submit`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        submissionId: "cp-wrong-1",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 2,
+        answer: "b",
+      }),
+    });
+    assert.equal(conflictCp.status, 409);
+    assert.equal((await conflictCp.json()).code, "submission_id_conflict");
+
+    // Concurrent passing submissions with DIFFERENT submissionIds: atomic D1 batch awards XP ONCE
+    const [raceResA, raceResB] = await Promise.all([
+      fetch(`${base}/api/v1/checkpoints/submit`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${minted.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          submissionId: "cp-race-a",
+          courseId: "javascript",
+          lessonId: "js-fundamentos-01",
+          exerciseId: "js-fundamentos-01-checkpoint",
+          exerciseVersion: 2,
+          answer: "b",
+        }),
+      }),
+      fetch(`${base}/api/v1/checkpoints/submit`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${minted.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          submissionId: "cp-race-b",
+          courseId: "javascript",
+          lessonId: "js-fundamentos-01",
+          exerciseId: "js-fundamentos-01-checkpoint",
+          exerciseVersion: 2,
+          answer: "b",
+        }),
+      }),
+    ]);
+    assert.equal(raceResA.status, 200);
+    assert.equal(raceResB.status, 200);
+    const raceBodyA = await raceResA.json();
+    const raceBodyB = await raceResB.json();
+    assert.equal(raceBodyA.passed, true);
+    assert.equal(raceBodyB.passed, true);
+    assert.equal(raceBodyA.xpAwarded + raceBodyB.xpAwarded, 25);
+    assert.equal(raceBodyA.verifiedXpTotal, 25);
+    assert.equal(raceBodyB.verifiedXpTotal, 25);
+
+    // Concurrent identical submissions with the SAME submissionId (repeat solve -> 0 new XP)
+    const [sameRes1, sameRes2] = await Promise.all([
+      fetch(`${base}/api/v1/checkpoints/submit`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${minted.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          submissionId: "cp-same-concurrent",
+          courseId: "javascript",
+          lessonId: "js-fundamentos-01",
+          exerciseId: "js-fundamentos-01-checkpoint",
+          exerciseVersion: 2,
+          answer: "b",
+        }),
+      }),
+      fetch(`${base}/api/v1/checkpoints/submit`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${minted.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          submissionId: "cp-same-concurrent",
+          courseId: "javascript",
+          lessonId: "js-fundamentos-01",
+          exerciseId: "js-fundamentos-01-checkpoint",
+          exerciseVersion: 2,
+          answer: "b",
+        }),
+      }),
+    ]);
+    assert.equal(sameRes1.status, 200);
+    assert.equal(sameRes2.status, 200);
+    const sameBody1 = await sameRes1.json();
+    const sameBody2 = await sameRes2.json();
+    assert.equal(sameBody1.xpAwarded, 0);
+    assert.equal(sameBody2.xpAwarded, 0);
+    assert.equal(sameBody1.verifiedXpTotal, 25);
+    assert.equal(sameBody2.verifiedXpTotal, 25);
+
+    // Identical retry of cp-race-a replays its recorded result without awarding new XP
+    const replayWinner = await fetch(`${base}/api/v1/checkpoints/submit`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        submissionId: "cp-race-a",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 2,
+        answer: "b",
+      }),
+    });
+    assert.equal(replayWinner.status, 200);
+    const replayWinnerBody = await replayWinner.json();
+    assert.equal(replayWinnerBody.replayed, true);
+    assert.equal(replayWinnerBody.xpAwarded, raceBodyA.xpAwarded);
+    assert.equal(replayWinnerBody.verifiedXpTotal, 25);
+
+    // GET /api/v1/progress confirms verifiedCompleted=true on js-fundamentos-01, false on imported sql-intro-01, and 25 XP total
+    const postCpProgress = await fetch(`${base}/api/v1/progress`, {
+      headers: { authorization: `Bearer ${minted.token}` },
+    });
+    assert.equal(postCpProgress.status, 200);
+    const postCpSnapshot = await postCpProgress.json();
+    assert.equal(postCpSnapshot.verifiedXpTotal, 25);
+    assert.equal(
+      postCpSnapshot.lessons.find((item) => item.lessonId === "js-fundamentos-01")
+        .verifiedCompleted,
+      true,
+    );
+    assert.equal(
+      postCpSnapshot.lessons.find((item) => item.lessonId === "sql-intro-01").verifiedCompleted,
+      false,
+    );
+
     // Account deletion lifecycle: requires live Better Auth session, cleans both DBs, rejects racing saves
     const deleteCookieHeader = `better-auth.session_token=${signBetterAuthCookie(deleteSessionToken, TEST_BETTER_AUTH_SECRET)}`;
     const deleteMintRes = await fetch(`${base}/api/auth/api-token`, {

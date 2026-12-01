@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { createCappyoApiClient, fetchApiHealth, fetchAuthenticatedUser } from "./client";
+import {
+  createCappyoApiClient,
+  fetchApiHealth,
+  fetchAuthenticatedUser,
+  submitCheckpointToServer,
+} from "./client";
 
 describe("generated OpenAPI client", () => {
   test("parses typed 200 health responses", async () => {
@@ -113,6 +118,76 @@ describe("generated OpenAPI client", () => {
       status: 401,
       code: "expired_auth_token",
       message: "Token de autenticação expirado.",
+    });
+  });
+
+  test("submits versioned checkpoints and surfaces 200 XP awards and 409 retired/conflict errors", async () => {
+    const okClient = createCappyoApiClient({
+      baseUrl: "https://cappyo.example",
+      fetch: async () =>
+        new Response(
+          JSON.stringify({
+            submissionId: "sub-1",
+            exerciseId: "js-fundamentos-01-checkpoint",
+            exerciseVersion: 2,
+            passed: true,
+            feedback: "Checkpoint verificado!",
+            xpAwarded: 25,
+            verifiedXpTotal: 25,
+            firstAward: true,
+            replayed: false,
+            verifiedCompleted: true,
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+    });
+
+    const okOutcome = await submitCheckpointToServer(
+      "signed.jwt",
+      {
+        submissionId: "sub-1",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 2,
+        answer: "b",
+      },
+      okClient,
+    );
+    expect(okOutcome.ok).toBe(true);
+    if (okOutcome.ok) {
+      expect(okOutcome.data.xpAwarded).toBe(25);
+      expect(okOutcome.data.firstAward).toBe(true);
+    }
+
+    const retiredClient = createCappyoApiClient({
+      baseUrl: "https://cappyo.example",
+      fetch: async () =>
+        new Response(
+          JSON.stringify({
+            code: "exercise_version_retired",
+            message: "Esta versão do checkpoint foi aposentada.",
+          }),
+          { status: 409, headers: { "content-type": "application/json" } },
+        ),
+    });
+    const retiredOutcome = await submitCheckpointToServer(
+      "signed.jwt",
+      {
+        submissionId: "sub-old",
+        courseId: "javascript",
+        lessonId: "js-fundamentos-01",
+        exerciseId: "js-fundamentos-01-checkpoint",
+        exerciseVersion: 1,
+        answer: "b",
+      },
+      retiredClient,
+    );
+    expect(retiredOutcome).toEqual({
+      ok: false,
+      status: 409,
+      code: "exercise_version_retired",
+      message: "Esta versão do checkpoint foi aposentada.",
     });
   });
 });

@@ -15,11 +15,14 @@ fn opt_str_to_d1(value: Option<&str>) -> JsValue {
 }
 
 use crate::domain::{
-    AccountDeletionJobRecord, LessonProgressItem, ProgressSnapshotResponse, ProgressSource,
-    ProgressSyncRequest, ProgressSyncResponse, ResumePosition, evaluate_resume_update,
-    merge_lesson_progress,
+    AccountDeletionJobRecord, CheckpointSubmitResponse, LessonProgressItem,
+    ProgressSnapshotResponse, ProgressSource, ProgressSyncRequest, ProgressSyncResponse,
+    ResumePosition, evaluate_resume_update, merge_lesson_progress,
 };
-use crate::router::{AppState, Clock, LearningStore, StoreError, StoreFuture, build_router};
+use crate::router::{
+    AppState, CheckpointCommitPlan, Clock, LearningStore, RecordedReceipt, StoreError, StoreFuture,
+    build_router,
+};
 
 #[derive(Debug, Deserialize)]
 struct TableRow {
@@ -57,6 +60,12 @@ struct LessonProgressRow {
 #[derive(Debug, Deserialize)]
 struct XpTotalRow {
     total: Option<i64>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SubmissionReceiptRow {
+    payload_hash: String,
+    response_json: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -595,6 +604,366 @@ impl LearningStore for D1LearningStore {
                 .map_err(|err| StoreError::unavailable(err.to_string()))?;
 
             self.read_deletion_job(&user_id).await
+        }))
+    }
+
+    fn find_submission_receipt(
+        &self,
+        user_id: &str,
+        submission_id: &str,
+    ) -> StoreFuture<'_, Option<RecordedReceipt>> {
+        let user_id = user_id.to_string();
+        let submission_id = submission_id.to_string();
+        Box::pin(SendFuture::new(async move {
+            let profile_stmt = self
+                .db
+                .prepare("SELECT deleting_at, resume_course_id, resume_lesson_id, resume_exercise_index, resume_revision FROM learner_profiles WHERE user_id = ?1")
+                .bind(&[user_id.clone().into()])
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+            let del_stmt = self
+                .db
+                .prepare("SELECT COUNT(*) AS total FROM account_deletion_jobs WHERE user_id = ?1")
+                .bind(&[user_id.clone().into()])
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+            let receipt_stmt = self
+                .db
+                .prepare(
+                    "SELECT payload_hash, response_json FROM submission_receipts \
+                     WHERE user_id = ?1 AND submission_id = ?2",
+                )
+                .bind(&[user_id.clone().into(), submission_id.into()])
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+            let xp_stmt = self
+                .db
+                .prepare(
+                    "SELECT COALESCE(SUM(points), 0) AS total FROM xp_awards WHERE user_id = ?1",
+                )
+                .bind(&[user_id.into()])
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+
+            let results = self
+                .db
+                .batch(vec![profile_stmt, del_stmt, receipt_stmt, xp_stmt])
+                .await
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+
+            let profile_deleting = results
+                .first()
+                .ok_or_else(|| StoreError::unavailable("missing profile result"))?
+                .results::<ProfileResumeRow>()
+                .map_err(|err| StoreError::unavailable(err.to_string()))?
+                .into_iter()
+                .next()
+                .is_some_and(|p| p.deleting_at.is_some());
+            let deletion_jobs = results
+                .get(1)
+                .ok_or_else(|| StoreError::unavailable("missing deletion result"))?
+                .results::<CountRow>()
+                .map_err(|err| StoreError::unavailable(err.to_string()))?
+                .into_iter()
+                .next()
+                .map_or(0, |row| row.total);
+
+            if profile_deleting || deletion_jobs > 0 {
+                return Err(StoreError::AccountDeleting);
+            }
+
+            let verified_xp_total = results
+                .get(3)
+                .ok_or_else(|| StoreError::unavailable("missing xp result"))?
+                .results::<XpTotalRow>()
+                .map_err(|err| StoreError::unavailable(err.to_string()))?
+                .into_iter()
+                .next()
+                .and_then(|row| row.total)
+                .unwrap_or(0);
+
+            let receipt = results
+                .get(2)
+                .ok_or_else(|| StoreError::unavailable("missing receipt result"))?
+                .results::<SubmissionReceiptRow>()
+                .map_err(|err| StoreError::unavailable(err.to_string()))?
+                .into_iter()
+                .next()
+                .map(|row| RecordedReceipt {
+                    payload_hash: row.payload_hash,
+                    response_json: row.response_json,
+                    verified_xp_total,
+                });
+
+            Ok(receipt)
+        }))
+    }
+
+    fn commit_checkpoint_submission(
+        &self,
+        user_id: &str,
+        plan: CheckpointCommitPlan,
+    ) -> StoreFuture<'_, CheckpointSubmitResponse> {
+        let user_id = user_id.to_string();
+        Box::pin(SendFuture::new(async move {
+            let mut statements = Vec::new();
+
+            // 0. Ensure learner_profiles row exists unless deleting
+            let ensure_profile = self
+                .db
+                .prepare(
+                    "INSERT OR IGNORE INTO learner_profiles (user_id, created_at, updated_at) \
+                     SELECT ?1, ?2, ?2 \
+                     WHERE NOT EXISTS (SELECT 1 FROM account_deletion_jobs WHERE user_id = ?1)",
+                )
+                .bind(&[user_id.clone().into(), plan.now_iso.clone().into()])
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+            statements.push(ensure_profile);
+
+            let xp_stmt_index: Option<usize>;
+            let receipt_stmt_index: usize;
+
+            if plan.passed {
+                // Pre-serialize both possible receipt outcomes; SQLite's `changes()` immediately after
+                // the `xp_awards` INSERT OR IGNORE atomically selects which one gets stored in `submission_receipts`.
+                let awarded_json = serde_json::to_string(&CheckpointSubmitResponse {
+                    submission_id: plan.submission_id.clone(),
+                    exercise_id: plan.exercise_id.clone(),
+                    exercise_version: plan.exercise_version,
+                    passed: true,
+                    feedback: plan.feedback.clone(),
+                    xp_awarded: plan.xp_points,
+                    verified_xp_total: 0,
+                    first_award: true,
+                    replayed: false,
+                    verified_completed: true,
+                })
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+
+                let repeat_json = serde_json::to_string(&CheckpointSubmitResponse {
+                    submission_id: plan.submission_id.clone(),
+                    exercise_id: plan.exercise_id.clone(),
+                    exercise_version: plan.exercise_version,
+                    passed: true,
+                    feedback: plan.feedback.clone(),
+                    xp_awarded: 0,
+                    verified_xp_total: 0,
+                    first_award: false,
+                    replayed: false,
+                    verified_completed: true,
+                })
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+
+                // 1. Atomic first-completion XP award keyed by (user_id, "first:<stable_exercise_id>")
+                let xp_stmt = self
+                    .db
+                    .prepare(
+                        "INSERT OR IGNORE INTO xp_awards (user_id, award_key, exercise_id, points, created_at) \
+                         SELECT ?1, ?2, ?3, ?4, ?5 \
+                         WHERE NOT EXISTS (SELECT 1 FROM learner_profiles WHERE user_id = ?1 AND deleting_at IS NOT NULL) \
+                           AND NOT EXISTS (SELECT 1 FROM account_deletion_jobs WHERE user_id = ?1)",
+                    )
+                    .bind(&[
+                        user_id.clone().into(),
+                        plan.award_key.clone().into(),
+                        plan.exercise_id.clone().into(),
+                        (plan.xp_points as f64).into(),
+                        plan.now_iso.clone().into(),
+                    ])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?;
+                xp_stmt_index = Some(statements.len());
+                statements.push(xp_stmt);
+
+                // 2. Immediately record receipt using SQLite changes() from the xp_awards INSERT OR IGNORE
+                let receipt_stmt = self
+                    .db
+                    .prepare(
+                        "INSERT OR IGNORE INTO submission_receipts \
+                         (user_id, submission_id, exercise_id, exercise_version, payload_hash, passed, response_json, created_at) \
+                         SELECT ?1, ?2, ?3, ?4, ?5, 1, CASE WHEN changes() > 0 THEN ?6 ELSE ?7 END, ?8 \
+                         WHERE NOT EXISTS (SELECT 1 FROM learner_profiles WHERE user_id = ?1 AND deleting_at IS NOT NULL) \
+                           AND NOT EXISTS (SELECT 1 FROM account_deletion_jobs WHERE user_id = ?1)",
+                    )
+                    .bind(&[
+                        user_id.clone().into(),
+                        plan.submission_id.clone().into(),
+                        plan.exercise_id.clone().into(),
+                        (plan.exercise_version as f64).into(),
+                        plan.payload_hash.clone().into(),
+                        awarded_json.into(),
+                        repeat_json.into(),
+                        plan.now_iso.clone().into(),
+                    ])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?;
+                receipt_stmt_index = statements.len();
+                statements.push(receipt_stmt);
+
+                // 3. Mark lesson verified_completed = 1 monotonically in the same atomic D1 batch
+                let progress_stmt = self
+                    .db
+                    .prepare(
+                        "INSERT INTO lesson_progress \
+                         (user_id, course_id, lesson_id, lesson_version, completed_exercise_ids, \
+                          last_exercise_index, revision, progress_source, verified_completed, completed_at, updated_at) \
+                         SELECT ?1, ?2, ?3, ?4, '[]', 0, 1, 'practice', 1, NULL, ?5 \
+                         WHERE NOT EXISTS (SELECT 1 FROM learner_profiles WHERE user_id = ?1 AND deleting_at IS NOT NULL) \
+                           AND NOT EXISTS (SELECT 1 FROM account_deletion_jobs WHERE user_id = ?1) \
+                         ON CONFLICT(user_id, course_id, lesson_id) DO UPDATE SET \
+                           verified_completed = 1, \
+                           updated_at = excluded.updated_at \
+                         WHERE NOT EXISTS (SELECT 1 FROM learner_profiles WHERE user_id = ?1 AND deleting_at IS NOT NULL) \
+                           AND NOT EXISTS (SELECT 1 FROM account_deletion_jobs WHERE user_id = ?1)",
+                    )
+                    .bind(&[
+                        user_id.clone().into(),
+                        plan.course_id.clone().into(),
+                        plan.lesson_id.clone().into(),
+                        (plan.lesson_version as f64).into(),
+                        plan.now_iso.clone().into(),
+                    ])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?;
+                statements.push(progress_stmt);
+            } else {
+                xp_stmt_index = None;
+                let failed_json = serde_json::to_string(&CheckpointSubmitResponse {
+                    submission_id: plan.submission_id.clone(),
+                    exercise_id: plan.exercise_id.clone(),
+                    exercise_version: plan.exercise_version,
+                    passed: false,
+                    feedback: plan.feedback.clone(),
+                    xp_awarded: 0,
+                    verified_xp_total: 0,
+                    first_award: false,
+                    replayed: false,
+                    verified_completed: false,
+                })
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+
+                let receipt_stmt = self
+                    .db
+                    .prepare(
+                        "INSERT OR IGNORE INTO submission_receipts \
+                         (user_id, submission_id, exercise_id, exercise_version, payload_hash, passed, response_json, created_at) \
+                         SELECT ?1, ?2, ?3, ?4, ?5, 0, ?6, ?7 \
+                         WHERE NOT EXISTS (SELECT 1 FROM learner_profiles WHERE user_id = ?1 AND deleting_at IS NOT NULL) \
+                           AND NOT EXISTS (SELECT 1 FROM account_deletion_jobs WHERE user_id = ?1)",
+                    )
+                    .bind(&[
+                        user_id.clone().into(),
+                        plan.submission_id.clone().into(),
+                        plan.exercise_id.clone().into(),
+                        (plan.exercise_version as f64).into(),
+                        plan.payload_hash.clone().into(),
+                        failed_json.into(),
+                        plan.now_iso.clone().into(),
+                    ])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?;
+                receipt_stmt_index = statements.len();
+                statements.push(receipt_stmt);
+            }
+
+            // Read back verified XP total, canonical receipt row, and deletion guard in the same batch
+            let total_xp_index = statements.len();
+            statements.push(
+                self.db
+                    .prepare(
+                        "SELECT COALESCE(SUM(points), 0) AS total FROM xp_awards WHERE user_id = ?1",
+                    )
+                    .bind(&[user_id.clone().into()])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?,
+            );
+
+            let read_receipt_index = statements.len();
+            statements.push(
+                self.db
+                    .prepare(
+                        "SELECT payload_hash, response_json FROM submission_receipts \
+                         WHERE user_id = ?1 AND submission_id = ?2",
+                    )
+                    .bind(&[user_id.clone().into(), plan.submission_id.clone().into()])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?,
+            );
+
+            let del_check_index = statements.len();
+            statements.push(
+                self.db
+                    .prepare(
+                        "SELECT COUNT(*) AS total FROM account_deletion_jobs WHERE user_id = ?1",
+                    )
+                    .bind(&[user_id.into()])
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?,
+            );
+
+            let results = self
+                .db
+                .batch(statements)
+                .await
+                .map_err(|err| StoreError::unavailable(err.to_string()))?;
+
+            let deletion_jobs = results
+                .get(del_check_index)
+                .ok_or_else(|| StoreError::unavailable("missing deletion check"))?
+                .results::<CountRow>()
+                .map_err(|err| StoreError::unavailable(err.to_string()))?
+                .into_iter()
+                .next()
+                .map_or(0, |row| row.total);
+            if deletion_jobs > 0 {
+                return Err(StoreError::AccountDeleting);
+            }
+
+            let verified_xp_total = results
+                .get(total_xp_index)
+                .ok_or_else(|| StoreError::unavailable("missing xp total"))?
+                .results::<XpTotalRow>()
+                .map_err(|err| StoreError::unavailable(err.to_string()))?
+                .into_iter()
+                .next()
+                .and_then(|row| row.total)
+                .unwrap_or(0);
+
+            let receipt_changes = results
+                .get(receipt_stmt_index)
+                .and_then(|res| res.meta().ok().flatten())
+                .and_then(|meta| meta.changes)
+                .unwrap_or(0);
+
+            if receipt_changes == 0 {
+                // Concurrent submission with the same submission_id won the race!
+                let winner = results
+                    .get(read_receipt_index)
+                    .ok_or_else(|| StoreError::unavailable("missing winning receipt"))?
+                    .results::<SubmissionReceiptRow>()
+                    .map_err(|err| StoreError::unavailable(err.to_string()))?
+                    .into_iter()
+                    .next()
+                    .ok_or(StoreError::AccountDeleting)?;
+
+                if winner.payload_hash != plan.payload_hash {
+                    return Err(StoreError::SubmissionIdConflict);
+                }
+                let mut replayed: CheckpointSubmitResponse =
+                    serde_json::from_str(&winner.response_json)
+                        .map_err(|err| StoreError::unavailable(err.to_string()))?;
+                replayed.replayed = true;
+                replayed.verified_xp_total = verified_xp_total;
+                return Ok(replayed);
+            }
+
+            let first_award = xp_stmt_index
+                .and_then(|idx| results.get(idx))
+                .and_then(|res| res.meta().ok().flatten())
+                .and_then(|meta| meta.changes)
+                .is_some_and(|changes| changes > 0);
+
+            Ok(CheckpointSubmitResponse {
+                submission_id: plan.submission_id,
+                exercise_id: plan.exercise_id,
+                exercise_version: plan.exercise_version,
+                passed: plan.passed,
+                feedback: plan.feedback,
+                xp_awarded: if first_award { plan.xp_points } else { 0 },
+                verified_xp_total,
+                first_award,
+                replayed: false,
+                verified_completed: plan.passed,
+            })
         }))
     }
 }

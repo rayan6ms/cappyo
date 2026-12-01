@@ -12,6 +12,8 @@ export type ProgressSyncRequest = components["schemas"]["ProgressSyncRequest"];
 export type ProgressSyncResponse = components["schemas"]["ProgressSyncResponse"];
 export type GuestImportRequest = components["schemas"]["GuestImportRequest"];
 export type GuestImportResponse = components["schemas"]["GuestImportResponse"];
+export type CheckpointSubmitRequest = components["schemas"]["CheckpointSubmitRequest"];
+export type CheckpointSubmitResponse = components["schemas"]["CheckpointSubmitResponse"];
 
 type ApiOutcome<T> =
   | {
@@ -182,6 +184,39 @@ export async function importGuestProgressToServer(
       status: 0,
       code: "network_unavailable",
       message: "Sem conexão com a API para importar o progresso de visitante.",
+    };
+  }
+}
+
+export async function submitCheckpointToServer(
+  bearerToken: string,
+  body: CheckpointSubmitRequest,
+  client = createCappyoApiClient(),
+): Promise<ApiOutcome<CheckpointSubmitResponse>> {
+  try {
+    const result = await client.POST("/api/v1/checkpoints/submit", {
+      headers: {
+        authorization: `Bearer ${bearerToken}`,
+      },
+      body,
+    });
+    if (result.data) {
+      return { ok: true, data: result.data };
+    }
+    return {
+      ok: false,
+      status: result.response.status,
+      code: result.error.code || `http_${String(result.response.status)}`,
+      message:
+        result.error.message || "Não foi possível validar o checkpoint no servidor neste momento.",
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      code: "network_unavailable",
+      message:
+        "Sem conexão com a API agora. Você pode continuar concluindo as atividades de prática normalmente.",
     };
   }
 }

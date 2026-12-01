@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod checkpoint;
 pub mod domain;
 pub mod openapi;
 pub mod router;

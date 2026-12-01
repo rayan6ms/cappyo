@@ -105,6 +105,44 @@
           ],
           "hint": "Comece pelo total e retire a quantidade reservada.",
           "explanation": "A diferença entre o total e as reservas é o número de lugares livres."
+        },
+        {
+          "id": "js-fundamentos-01-checkpoint",
+          "version": 2,
+          "type": "multiple-choice",
+          "gradingScope": "server-checkpoint",
+          "title": "Checkpoint verificado: previsão de saída",
+          "question": "Qual valor a última linha produz ao executar este trecho? (Opcional para visitantes; vale 25 XP verificados quando autenticado.)",
+          "language": "javascript",
+          "code": "const limite = 10\nlet inscritos = 4\ninscritos = inscritos + 3\nconst vagas = limite - inscritos\nvagas",
+          "options": [
+            {
+              "id": "a",
+              "label": "7",
+              "value": "7",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "3",
+              "value": "3",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "13",
+              "value": "13",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Erro de reatribuição em const",
+              "value": "error",
+              "correct": false
+            }
+          ],
+          "hint": "Acompanhe o valor de inscritos após a soma e subtraia de limite.",
+          "explanation": "limite permanece 10, inscritos passa de 4 para 7, e limite - inscritos resulta em 3."
         }
       ]
     }

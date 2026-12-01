@@ -84,7 +84,8 @@ describe("Cappyo content build pipeline", () => {
     expect(jsCourse?.modules[0]?.lessons[0]?.assetPath).toBe(
       "courses/javascript/lessons/js-fundamentos-01.v1.json",
     );
-    expect(jsCourse?.modules[0]?.lessons[0]?.hasServerCheckpoint).toBe(false);
+    expect(jsCourse?.modules[0]?.lessons[0]?.exerciseCount).toBe(4);
+    expect(jsCourse?.modules[0]?.lessons[0]?.hasServerCheckpoint).toBe(true);
 
     expect(sqlCourse?.id).toBe("sql");
     expect(sqlCourse?.runner.id).toBe("sqljs");
@@ -111,7 +112,18 @@ describe("Cappyo content build pipeline", () => {
       "js-fundamentos-01-text",
       "js-fundamentos-01-code",
       "js-fundamentos-01-writing",
+      "js-fundamentos-01-checkpoint",
     ]);
+
+    const checkpoint = lesson?.exercises[4];
+    expect(checkpoint?.type).toBe("multiple-choice");
+    expect(checkpoint?.gradingScope).toBe("server-checkpoint");
+    expect(checkpoint?.version).toBe(2);
+    if (checkpoint?.type === "multiple-choice") {
+      expect(checkpoint.practiceCheck).toBeUndefined();
+      expect(checkpoint.workedSolution).toBeUndefined();
+      expect(checkpoint.options.every((opt) => !("correct" in opt))).toBe(true);
+    }
 
     const choice = lesson?.exercises[0];
     expect(choice?.type).toBe("multiple-choice");
@@ -163,8 +175,14 @@ describe("Cappyo content build pipeline", () => {
     const manifestPath = join(privateOutDir, "manifest.json");
     expect(JSON.parse(readFileSync(manifestPath, "utf8"))).toEqual(result.privateManifest);
     expect(result.privateManifest.publicAssetsExcludePrivateGrading).toBe(true);
-    expect(result.privateManifest.bundles).toHaveLength(0);
-    expect(result.privateBundles).toHaveLength(0);
+    expect(result.privateManifest.bundles).toHaveLength(1);
+    expect(result.privateBundles).toHaveLength(1);
+    expect(result.privateBundles[0]?.bundle.rules[0]).toMatchObject({
+      exerciseId: "js-fundamentos-01-checkpoint",
+      version: 2,
+      type: "multiple-choice",
+      correctOptionId: "b",
+    });
   });
 
   test("separates server-checkpoint answers into private grading bundle without leaking into public JSON", async () => {

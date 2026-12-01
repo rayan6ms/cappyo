@@ -1,10 +1,10 @@
 use utoipa::OpenApi;
 
 use crate::domain::{
-    ApiErrorResponse, ApiHealthResponse, AuthenticatedUserResponse, CompletionOperation,
-    GuestImportRequest, GuestImportResponse, LessonProgressItem, ProgressSnapshotResponse,
-    ProgressSource, ProgressSyncRequest, ProgressSyncResponse, ResumePosition,
-    ResumePositionUpdate,
+    ApiErrorResponse, ApiHealthResponse, AuthenticatedUserResponse, CheckpointSubmitRequest,
+    CheckpointSubmitResponse, CompletionOperation, GuestImportRequest, GuestImportResponse,
+    LessonProgressItem, ProgressSnapshotResponse, ProgressSource, ProgressSyncRequest,
+    ProgressSyncResponse, ResumePosition, ResumePositionUpdate,
 };
 
 #[derive(OpenApi)]
@@ -19,7 +19,8 @@ use crate::domain::{
         crate::router::get_me,
         crate::router::get_progress,
         crate::router::sync_progress,
-        crate::router::import_guest_progress
+        crate::router::import_guest_progress,
+        crate::router::submit_checkpoint
     ),
     components(schemas(
         ApiHealthResponse,
@@ -34,12 +35,15 @@ use crate::domain::{
         ProgressSyncResponse,
         GuestImportRequest,
         GuestImportResponse,
+        CheckpointSubmitRequest,
+        CheckpointSubmitResponse,
         ApiErrorResponse
     )),
     tags(
         (name = "health", description = "Service and D1 readiness checks"),
         (name = "identity", description = "Signed identity verification boundary"),
-        (name = "progress", description = "Monotonic progress sync and explicit guest import")
+        (name = "progress", description = "Monotonic progress sync and explicit guest import"),
+        (name = "checkpoints", description = "Versioned server-verified checkpoints and atomic XP awards")
     )
 )]
 pub struct ApiDoc;
@@ -58,6 +62,7 @@ mod tests {
         assert!(json.contains("\"/api/v1/progress\""));
         assert!(json.contains("\"/api/v1/progress/sync\""));
         assert!(json.contains("\"/api/v1/progress/import-guest\""));
+        assert!(json.contains("\"/api/v1/checkpoints/submit\""));
         assert!(!json.contains("/internal/"));
     }
 }

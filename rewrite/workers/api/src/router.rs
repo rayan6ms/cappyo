@@ -8,19 +8,47 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 
 use crate::auth::{AuthVerificationError, VerifiedIdentity, verify_bearer_token};
+use crate::checkpoint::{
+    CheckpointLookup, compute_submission_payload_hash, first_completion_award_key,
+    grade_checkpoint_answer, lookup_checkpoint_rule, validate_checkpoint_submit,
+};
 use crate::domain::{
     API_SERVICE_NAME, AccountDeletionJobRecord, ApiErrorResponse, ApiHealthResponse,
-    AuthenticatedUserResponse, DELETION_MARKER_RETENTION_SECONDS, GuestImportRequest,
-    GuestImportResponse, InternalAccountDeletionRequest, InternalMaintenanceStatus,
-    PendingAccountDeletionsResponse, ProgressSnapshotResponse, ProgressSource, ProgressSyncRequest,
-    ProgressSyncResponse, build_health_response, validate_completion_operations,
-    validate_resume_update,
+    AuthenticatedUserResponse, CheckpointSubmitRequest, CheckpointSubmitResponse,
+    DELETION_MARKER_RETENTION_SECONDS, GuestImportRequest, GuestImportResponse,
+    InternalAccountDeletionRequest, InternalMaintenanceStatus, PendingAccountDeletionsResponse,
+    ProgressSnapshotResponse, ProgressSource, ProgressSyncRequest, ProgressSyncResponse,
+    build_health_response, validate_completion_operations, validate_resume_update,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StoreError {
     AccountDeleting,
+    SubmissionIdConflict,
     Unavailable(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordedReceipt {
+    pub payload_hash: String,
+    pub response_json: String,
+    pub verified_xp_total: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckpointCommitPlan {
+    pub submission_id: String,
+    pub course_id: String,
+    pub lesson_id: String,
+    pub lesson_version: i64,
+    pub exercise_id: String,
+    pub exercise_version: i64,
+    pub payload_hash: String,
+    pub passed: bool,
+    pub feedback: String,
+    pub award_key: String,
+    pub xp_points: i64,
+    pub now_iso: String,
 }
 
 impl StoreError {
@@ -65,6 +93,18 @@ pub trait LearningStore: Send + Sync {
         user_id: &str,
         now_iso: String,
     ) -> StoreFuture<'_, AccountDeletionJobRecord>;
+
+    fn find_submission_receipt(
+        &self,
+        user_id: &str,
+        submission_id: &str,
+    ) -> StoreFuture<'_, Option<RecordedReceipt>>;
+
+    fn commit_checkpoint_submission(
+        &self,
+        user_id: &str,
+        plan: CheckpointCommitPlan,
+    ) -> StoreFuture<'_, CheckpointSubmitResponse>;
 }
 
 pub trait Clock: Send + Sync {
@@ -108,6 +148,15 @@ fn map_store_error(err: StoreError) -> (StatusCode, Json<ApiErrorResponse>) {
                 code: "account_deleting".to_string(),
                 message: "Esta conta está em processo de exclusão e não aceita novas alterações."
                     .to_string(),
+            }),
+        ),
+        StoreError::SubmissionIdConflict => (
+            StatusCode::CONFLICT,
+            Json(ApiErrorResponse {
+                code: "submission_id_conflict".to_string(),
+                message:
+                    "Este submissionId já foi usado com uma resposta diferente. Gere um novo envio."
+                        .to_string(),
             }),
         ),
         StoreError::Unavailable(_) => (
@@ -347,6 +396,112 @@ pub async fn import_guest_progress(
     }))
 }
 
+/// Grades a versioned server-verified checkpoint and atomically records receipt, verified status, and first-completion XP.
+#[utoipa::path(
+    post,
+    path = "/api/v1/checkpoints/submit",
+    tag = "checkpoints",
+    request_body = CheckpointSubmitRequest,
+    responses(
+        (status = 200, description = "Checkpoint graded or idempotent receipt replayed", body = CheckpointSubmitResponse),
+        (status = 400, description = "Invalid request payload", body = ApiErrorResponse),
+        (status = 401, description = "Unauthorized", body = ApiErrorResponse),
+        (status = 404, description = "Unknown checkpoint exercise or version", body = ApiErrorResponse),
+        (status = 409, description = "Retired exercise version or conflicting submissionId reuse", body = ApiErrorResponse),
+        (status = 410, description = "Account is being deleted", body = ApiErrorResponse),
+        (status = 503, description = "Learning database unavailable", body = ApiErrorResponse),
+    )
+)]
+pub async fn submit_checkpoint(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(payload): Json<CheckpointSubmitRequest>,
+) -> Result<Json<CheckpointSubmitResponse>, (StatusCode, Json<ApiErrorResponse>)> {
+    let identity = require_verified_identity(&state, &headers)?;
+    if let Err(message) = validate_checkpoint_submit(&payload) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ApiErrorResponse {
+                code: "invalid_request".to_string(),
+                message,
+            }),
+        ));
+    }
+
+    let payload_hash = compute_submission_payload_hash(&payload);
+
+    // Check recorded receipt BEFORE version retirement so an identical retry of a recorded submission
+    // still returns its original result even after the exercise version has retired.
+    if let Some(existing) = state
+        .store
+        .find_submission_receipt(&identity.user_id, &payload.submission_id)
+        .await
+        .map_err(map_store_error)?
+    {
+        if existing.payload_hash != payload_hash {
+            return Err(map_store_error(StoreError::SubmissionIdConflict));
+        }
+        let mut recorded: CheckpointSubmitResponse = serde_json::from_str(&existing.response_json)
+            .map_err(|err| map_store_error(StoreError::unavailable(err.to_string())))?;
+        recorded.replayed = true;
+        recorded.verified_xp_total = recorded.verified_xp_total.max(existing.verified_xp_total);
+        return Ok(Json(recorded));
+    }
+
+    let rule = match lookup_checkpoint_rule(
+        &payload.course_id,
+        &payload.lesson_id,
+        &payload.exercise_id,
+        payload.exercise_version,
+    ) {
+        CheckpointLookup::Active(rule) => rule,
+        CheckpointLookup::Retired { current_version } => {
+            return Err((
+                StatusCode::CONFLICT,
+                Json(ApiErrorResponse {
+                    code: "exercise_version_retired".to_string(),
+                    message: format!(
+                        "Esta versão do checkpoint foi aposentada. Abra a versão atual (v{current_version}) mantendo seu rascunho local."
+                    ),
+                }),
+            ));
+        }
+        CheckpointLookup::NotFound => {
+            return Err((
+                StatusCode::NOT_FOUND,
+                Json(ApiErrorResponse {
+                    code: "checkpoint_not_found".to_string(),
+                    message: "Checkpoint verificado não encontrado.".to_string(),
+                }),
+            ));
+        }
+    };
+
+    let (passed, feedback) = grade_checkpoint_answer(&rule, &payload.answer);
+    let now_iso = format_unix_seconds_iso(state.clock.now_unix_seconds());
+    let plan = CheckpointCommitPlan {
+        submission_id: payload.submission_id,
+        course_id: rule.course_id.to_string(),
+        lesson_id: rule.lesson_id.to_string(),
+        lesson_version: rule.lesson_version,
+        exercise_id: rule.exercise_id.to_string(),
+        exercise_version: rule.exercise_version,
+        payload_hash,
+        passed,
+        feedback,
+        award_key: first_completion_award_key(rule.exercise_id),
+        xp_points: rule.xp_points,
+        now_iso,
+    };
+
+    let response = state
+        .store
+        .commit_checkpoint_submission(&identity.user_id, plan)
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(response))
+}
+
 async fn get_internal_maintenance_status(
     State(state): State<AppState>,
 ) -> Result<Json<InternalMaintenanceStatus>, (StatusCode, Json<ApiErrorResponse>)> {
@@ -441,6 +596,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/v1/progress", get(get_progress))
         .route("/api/v1/progress/sync", post(sync_progress))
         .route("/api/v1/progress/import-guest", post(import_guest_progress))
+        .route("/api/v1/checkpoints/submit", post(submit_checkpoint))
         .route(
             "/internal/maintenance/status",
             get(get_internal_maintenance_status),
@@ -467,7 +623,7 @@ pub fn build_router(state: AppState) -> Router {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::{BTreeMap, HashMap};
+    use std::collections::{BTreeMap, BTreeSet, HashMap};
     use std::sync::Mutex;
 
     use super::*;
@@ -491,6 +647,8 @@ mod tests {
         lessons: HashMap<String, BTreeMap<(String, String), LessonProgressItem>>,
         resumes: HashMap<String, ResumePosition>,
         xp_totals: HashMap<String, i64>,
+        awarded_keys: HashMap<String, BTreeSet<String>>,
+        receipts: HashMap<(String, String), RecordedReceipt>,
         deletions: HashMap<String, AccountDeletionJobRecord>,
     }
 
@@ -719,6 +877,103 @@ mod tests {
             }
             let cloned = job.clone();
             Box::pin(async move { Ok(cloned) })
+        }
+
+        fn find_submission_receipt(
+            &self,
+            user_id: &str,
+            submission_id: &str,
+        ) -> StoreFuture<'_, Option<RecordedReceipt>> {
+            let guard = self.data.lock().expect("lock");
+            let res = if guard.deletions.contains_key(user_id) {
+                Err(StoreError::AccountDeleting)
+            } else {
+                Ok(guard
+                    .receipts
+                    .get(&(user_id.to_string(), submission_id.to_string()))
+                    .cloned())
+            };
+            Box::pin(async move { res })
+        }
+
+        fn commit_checkpoint_submission(
+            &self,
+            user_id: &str,
+            plan: CheckpointCommitPlan,
+        ) -> StoreFuture<'_, CheckpointSubmitResponse> {
+            let mut guard = self.data.lock().expect("lock");
+            let res = if guard.deletions.contains_key(user_id) {
+                Err(StoreError::AccountDeleting)
+            } else {
+                let receipt_key = (user_id.to_string(), plan.submission_id.clone());
+                if let Some(existing) = guard.receipts.get(&receipt_key) {
+                    if existing.payload_hash != plan.payload_hash {
+                        Err(StoreError::SubmissionIdConflict)
+                    } else {
+                        let mut recorded: CheckpointSubmitResponse =
+                            serde_json::from_str(&existing.response_json).expect("valid receipt");
+                        recorded.replayed = true;
+                        Ok(recorded)
+                    }
+                } else {
+                    let mut xp_awarded = 0;
+                    let mut first_award = false;
+                    if plan.passed {
+                        let awarded_set =
+                            guard.awarded_keys.entry(user_id.to_string()).or_default();
+                        if awarded_set.insert(plan.award_key.clone()) {
+                            xp_awarded = plan.xp_points;
+                            first_award = true;
+                            *guard.xp_totals.entry(user_id.to_string()).or_insert(0) +=
+                                plan.xp_points;
+                        }
+                        let user_lessons = guard.lessons.entry(user_id.to_string()).or_default();
+                        let lesson_key = (plan.course_id.clone(), plan.lesson_id.clone());
+                        user_lessons
+                            .entry(lesson_key)
+                            .and_modify(|item| {
+                                item.verified_completed = true;
+                                item.updated_at = plan.now_iso.clone();
+                            })
+                            .or_insert_with(|| LessonProgressItem {
+                                course_id: plan.course_id.clone(),
+                                lesson_id: plan.lesson_id.clone(),
+                                lesson_version: plan.lesson_version,
+                                completed_exercise_ids: Vec::new(),
+                                last_exercise_index: 0,
+                                revision: 1,
+                                progress_source: ProgressSource::Practice,
+                                verified_completed: true,
+                                completed_at: None,
+                                updated_at: plan.now_iso.clone(),
+                            });
+                    }
+                    let verified_xp_total = guard.xp_totals.get(user_id).copied().unwrap_or(0);
+                    let response = CheckpointSubmitResponse {
+                        submission_id: plan.submission_id.clone(),
+                        exercise_id: plan.exercise_id.clone(),
+                        exercise_version: plan.exercise_version,
+                        passed: plan.passed,
+                        feedback: plan.feedback.clone(),
+                        xp_awarded,
+                        verified_xp_total,
+                        first_award,
+                        replayed: false,
+                        verified_completed: plan.passed,
+                    };
+                    let response_json = serde_json::to_string(&response).expect("json");
+                    guard.receipts.insert(
+                        receipt_key,
+                        RecordedReceipt {
+                            payload_hash: plan.payload_hash,
+                            response_json,
+                            verified_xp_total,
+                        },
+                    );
+                    Ok(response)
+                }
+            };
+            Box::pin(async move { res })
         }
     }
 
@@ -1085,5 +1340,287 @@ mod tests {
         )
         .expect("json");
         assert_eq!(confirm_body.status, "completed");
+    }
+
+    #[tokio::test]
+    async fn checkpoint_submission_verifies_versioning_idempotency_repeat_solves_retirement_and_concurrency()
+     {
+        let store = InMemoryStore::new(Vec::new());
+        // Pre-seed a recorded v1 receipt so we can prove an identical retry still succeeds after v1 retired
+        let retired_req = CheckpointSubmitRequest {
+            submission_id: "sub-retired-recorded".to_string(),
+            course_id: "javascript".to_string(),
+            lesson_id: "js-fundamentos-01".to_string(),
+            exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+            exercise_version: 1,
+            answer: "b".to_string(),
+        };
+        let retired_receipt = CheckpointSubmitResponse {
+            submission_id: "sub-retired-recorded".to_string(),
+            exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+            exercise_version: 1,
+            passed: true,
+            feedback: "Registro histórico v1".to_string(),
+            xp_awarded: 25,
+            verified_xp_total: 25,
+            first_award: true,
+            replayed: false,
+            verified_completed: true,
+        };
+        {
+            let mut guard = store.data.lock().expect("lock");
+            guard.receipts.insert(
+                (
+                    "learner-legacy".to_string(),
+                    "sub-retired-recorded".to_string(),
+                ),
+                RecordedReceipt {
+                    payload_hash: compute_submission_payload_hash(&retired_req),
+                    response_json: serde_json::to_string(&retired_receipt).expect("json"),
+                    verified_xp_total: 25,
+                },
+            );
+        }
+
+        let app = build_router(make_state(store));
+        let bearer = format!("Bearer {}", make_token("learner-99"));
+        let legacy_bearer = format!("Bearer {}", make_token("learner-legacy"));
+
+        // 1. New submission for retired v1 returns 409 exercise_version_retired
+        let retired_new = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/checkpoints/submit")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&CheckpointSubmitRequest {
+                            submission_id: "sub-new-v1".to_string(),
+                            course_id: "javascript".to_string(),
+                            lesson_id: "js-fundamentos-01".to_string(),
+                            exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+                            exercise_version: 1,
+                            answer: "b".to_string(),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(retired_new.status(), StatusCode::CONFLICT);
+        let retired_err: ApiErrorResponse = serde_json::from_slice(
+            &retired_new
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert_eq!(retired_err.code, "exercise_version_retired");
+
+        // 2. Identical retry of an already-recorded v1 submission still returns its original result!
+        let retired_retry = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/checkpoints/submit")
+                    .header(header::AUTHORIZATION, &legacy_bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(serde_json::to_vec(&retired_req).expect("json")))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(retired_retry.status(), StatusCode::OK);
+        let retry_body: CheckpointSubmitResponse = serde_json::from_slice(
+            &retired_retry
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert!(retry_body.replayed);
+        assert_eq!(retry_body.exercise_version, 1);
+        assert_eq!(retry_body.xp_awarded, 25);
+
+        // 3. Wrong answer on v2 returns 200 passed=false, 0 XP
+        let wrong_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/checkpoints/submit")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&CheckpointSubmitRequest {
+                            submission_id: "sub-wrong-1".to_string(),
+                            course_id: "javascript".to_string(),
+                            lesson_id: "js-fundamentos-01".to_string(),
+                            exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+                            exercise_version: 2,
+                            answer: "a".to_string(),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(wrong_res.status(), StatusCode::OK);
+        let wrong_body: CheckpointSubmitResponse = serde_json::from_slice(
+            &wrong_res
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert!(!wrong_body.passed);
+        assert_eq!(wrong_body.xp_awarded, 0);
+        assert_eq!(wrong_body.verified_xp_total, 0);
+
+        // 4. Reusing sub-wrong-1 with a DIFFERENT answer returns 409 submission_id_conflict
+        let conflict_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/checkpoints/submit")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&CheckpointSubmitRequest {
+                            submission_id: "sub-wrong-1".to_string(),
+                            course_id: "javascript".to_string(),
+                            lesson_id: "js-fundamentos-01".to_string(),
+                            exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+                            exercise_version: 2,
+                            answer: "b".to_string(),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(conflict_res.status(), StatusCode::CONFLICT);
+        let conflict_err: ApiErrorResponse = serde_json::from_slice(
+            &conflict_res
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert_eq!(conflict_err.code, "submission_id_conflict");
+
+        // 5. Concurrent passing requests with DIFFERENT submissionIds award XP exactly ONCE!
+        let req_a = Request::builder()
+            .method("POST")
+            .uri("/api/v1/checkpoints/submit")
+            .header(header::AUTHORIZATION, &bearer)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                serde_json::to_vec(&CheckpointSubmitRequest {
+                    submission_id: "sub-pass-a".to_string(),
+                    course_id: "javascript".to_string(),
+                    lesson_id: "js-fundamentos-01".to_string(),
+                    exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+                    exercise_version: 2,
+                    answer: "b".to_string(),
+                })
+                .expect("json"),
+            ))
+            .expect("req");
+        let req_b = Request::builder()
+            .method("POST")
+            .uri("/api/v1/checkpoints/submit")
+            .header(header::AUTHORIZATION, &bearer)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                serde_json::to_vec(&CheckpointSubmitRequest {
+                    submission_id: "sub-pass-b".to_string(),
+                    course_id: "javascript".to_string(),
+                    lesson_id: "js-fundamentos-01".to_string(),
+                    exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+                    exercise_version: 2,
+                    answer: "b".to_string(),
+                })
+                .expect("json"),
+            ))
+            .expect("req");
+
+        let (res_a, res_b) = tokio::join!(app.clone().oneshot(req_a), app.clone().oneshot(req_b));
+        let body_a: CheckpointSubmitResponse = serde_json::from_slice(
+            &res_a
+                .expect("a")
+                .into_body()
+                .collect()
+                .await
+                .expect("a")
+                .to_bytes(),
+        )
+        .expect("json a");
+        let body_b: CheckpointSubmitResponse = serde_json::from_slice(
+            &res_b
+                .expect("b")
+                .into_body()
+                .collect()
+                .await
+                .expect("b")
+                .to_bytes(),
+        )
+        .expect("json b");
+
+        assert!(body_a.passed && body_b.passed);
+        assert_eq!(body_a.xp_awarded + body_b.xp_awarded, 25);
+        assert_eq!(body_a.verified_xp_total, 25);
+        assert_eq!(body_b.verified_xp_total, 25);
+
+        // 6. Identical retry of sub-pass-a replays its recorded response without awarding new XP
+        let replay_a = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/checkpoints/submit")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&CheckpointSubmitRequest {
+                            submission_id: "sub-pass-a".to_string(),
+                            course_id: "javascript".to_string(),
+                            lesson_id: "js-fundamentos-01".to_string(),
+                            exercise_id: "js-fundamentos-01-checkpoint".to_string(),
+                            exercise_version: 2,
+                            answer: "b".to_string(),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        let replay_a_body: CheckpointSubmitResponse = serde_json::from_slice(
+            &replay_a
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert!(replay_a_body.replayed);
+        assert_eq!(replay_a_body.xp_awarded, body_a.xp_awarded);
+        assert_eq!(replay_a_body.verified_xp_total, 25);
     }
 }

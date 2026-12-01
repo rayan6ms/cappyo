@@ -20,6 +20,7 @@ const PUBLIC_API_ROUTE_METHODS = new Map<string, readonly string[]>([
   ["/api/v1/progress", ["GET", "HEAD"]],
   ["/api/v1/progress/sync", ["POST"]],
   ["/api/v1/progress/import-guest", ["POST"]],
+  ["/api/v1/checkpoints/submit", ["POST"]],
 ]);
 
 const MAX_PUBLIC_API_BODY_BYTES = 65_536;

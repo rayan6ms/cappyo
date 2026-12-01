@@ -34,8 +34,11 @@ import {
 
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 
-function exerciseTypeLabel(type: PublicExercise["type"]): string {
-  switch (type) {
+function exerciseTypeLabel(exercise: PublicExercise): string {
+  if (exercise.gradingScope === "server-checkpoint") {
+    return "Checkpoint verificado (opcional)";
+  }
+  switch (exercise.type) {
     case "multiple-choice":
       return "Múltipla escolha";
     case "text-completion":
@@ -95,6 +98,7 @@ export default function LessonPage() {
   >({});
   const [running, setRunning] = createSignal(false);
   const [draftStatus, setDraftStatus] = createSignal("Rascunhos salvos neste navegador");
+  const checkpointSubmissionIds = new Map<string, string>();
 
   let feedbackRef: HTMLDivElement | undefined;
   let draftTimer: ReturnType<typeof setTimeout> | undefined;
@@ -199,12 +203,25 @@ export default function LessonPage() {
     return feedbackByExercise()[ex.id];
   });
 
-  const lessonCompleted = createMemo(() => {
+  const requiredPracticeExercises = createMemo(() => {
     const currentLesson = lesson();
-    if (!currentLesson || currentLesson.exercises.length === 0) {
+    if (!currentLesson) {
+      return [];
+    }
+    return currentLesson.exercises.filter((ex) => ex.gradingScope !== "server-checkpoint");
+  });
+
+  const completedPracticeCount = createMemo(() => {
+    const done = completedIds();
+    return requiredPracticeExercises().filter((ex) => done.includes(ex.id)).length;
+  });
+
+  const lessonCompleted = createMemo(() => {
+    const required = requiredPracticeExercises();
+    if (required.length === 0) {
       return false;
     }
-    return currentLesson.exercises.every((ex) => completedIds().includes(ex.id));
+    return required.every((ex) => completedIds().includes(ex.id));
   });
 
   function persistPosition(nextIndex: number, nextCompleted: string[]): void {
@@ -212,6 +229,8 @@ export default function LessonPage() {
     if (!currentLesson) {
       return;
     }
+    const requiredIds = new Set(requiredPracticeExercises().map((ex) => ex.id));
+    const completedPracticeIds = nextCompleted.filter((id) => requiredIds.has(id));
     const auth = getAuthState();
     const accountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
     if (accountId) {
@@ -222,9 +241,9 @@ export default function LessonPage() {
           courseId: currentLesson.courseId,
           lessonId: currentLesson.id,
           lessonVersion: currentLesson.version,
-          completedExerciseIds: nextCompleted,
+          completedExerciseIds: completedPracticeIds,
           lastExerciseIndex: nextIndex,
-          totalExercises: currentLesson.exercises.length,
+          totalExercises: requiredIds.size,
         },
       });
       return;
@@ -233,9 +252,9 @@ export default function LessonPage() {
       courseId: currentLesson.courseId,
       lessonId: currentLesson.id,
       lessonVersion: currentLesson.version,
-      completedExerciseIds: nextCompleted,
+      completedExerciseIds: completedPracticeIds,
       lastExerciseIndex: nextIndex,
-      totalExercises: currentLesson.exercises.length,
+      totalExercises: requiredIds.size,
     });
   }
 
@@ -319,9 +338,117 @@ export default function LessonPage() {
     if (!currentLesson || running()) {
       return;
     }
-    runner ??= createPracticeRunner(currentLesson.runner.id);
     const answer = drafts()[exercise.id] ?? defaultDraftFor(exercise);
     flushDraftNow(exercise, answer);
+
+    if (exercise.gradingScope === "server-checkpoint") {
+      if (!answer.trim()) {
+        setFeedbackByExercise((prev) => ({
+          ...prev,
+          [exercise.id]: {
+            status: "incorrect",
+            headline: "Selecione uma resposta antes de enviar o checkpoint.",
+            detail: "Escolha uma das alternativas para enviar para verificação no servidor.",
+          },
+        }));
+        queueMicrotask(() => {
+          feedbackRef?.focus();
+        });
+        return;
+      }
+
+      const token = getInMemoryApiToken();
+      if (!token) {
+        setFeedbackByExercise((prev) => ({
+          ...prev,
+          [exercise.id]: {
+            status: "aborted",
+            headline: "Entre na sua conta para enviar o checkpoint verificado",
+            detail:
+              "Este checkpoint é opcional para visitantes. Acesse Conta para fazer login e ganhar 25 XP verificados.",
+          },
+        }));
+        queueMicrotask(() => {
+          feedbackRef?.focus();
+        });
+        return;
+      }
+
+      setRunning(true);
+      try {
+        const attemptKey = `${exercise.id}:v${String(exercise.version)}:${answer.trim().toLowerCase()}`;
+        let submissionId = checkpointSubmissionIds.get(attemptKey);
+        if (!submissionId) {
+          submissionId =
+            typeof crypto !== "undefined" && "randomUUID" in crypto
+              ? crypto.randomUUID()
+              : `cp-${String(Date.now())}-${String(Math.random()).slice(2)}`;
+          checkpointSubmissionIds.set(attemptKey, submissionId);
+        }
+
+        const { submitCheckpointToServer } = await import("../api/client");
+        const outcome = await submitCheckpointToServer(token, {
+          submissionId,
+          courseId: currentLesson.courseId,
+          lessonId: currentLesson.id,
+          exerciseId: exercise.id,
+          exerciseVersion: exercise.version,
+          answer: answer.trim(),
+        });
+
+        if (!outcome.ok) {
+          setFeedbackByExercise((prev) => ({
+            ...prev,
+            [exercise.id]: {
+              status: outcome.code === "exercise_version_retired" ? "aborted" : "error",
+              headline:
+                outcome.code === "exercise_version_retired"
+                  ? "Versão do checkpoint atualizada"
+                  : "Não foi possível verificar o checkpoint",
+              detail: outcome.message,
+            },
+          }));
+          return;
+        }
+
+        const data = outcome.data;
+        if (data.passed) {
+          const xpDetail =
+            data.xpAwarded > 0
+              ? `${data.feedback} (+${String(data.xpAwarded)} XP verificados · total: ${String(data.verifiedXpTotal)} XP)`
+              : `${data.feedback} (XP inicial já concedido · total: ${String(data.verifiedXpTotal)} XP)`;
+          setFeedbackByExercise((prev) => ({
+            ...prev,
+            [exercise.id]: {
+              status: "correct",
+              headline: "Checkpoint verificado pelo servidor!",
+              detail: xpDetail,
+            },
+          }));
+          const nextCompleted = completedIds().includes(exercise.id)
+            ? completedIds()
+            : [...completedIds(), exercise.id];
+          setCompletedIds(nextCompleted);
+        } else {
+          setFeedbackByExercise((prev) => ({
+            ...prev,
+            [exercise.id]: {
+              status: "incorrect",
+              headline: "Resposta ainda não confere",
+              detail: data.feedback,
+            },
+          }));
+        }
+      } finally {
+        setRunning(false);
+        queueMicrotask(() => {
+          feedbackRef?.focus();
+        });
+      }
+      return;
+    }
+
+    runner ??= createPracticeRunner(currentLesson.runner.id);
 
     const isExecutable = exercise.type === "code-completion" || exercise.type === "code-writing";
     if (isExecutable) {
@@ -427,12 +554,13 @@ export default function LessonPage() {
               <div class="flex flex-wrap items-center gap-3">
                 <progress
                   class="h-2.5 w-48 max-w-full overflow-hidden rounded-full"
-                  value={completedIds().length}
-                  max={loadedLesson().exercises.length}
+                  value={completedPracticeCount()}
+                  max={requiredPracticeExercises().length}
                   aria-label="Progresso da lição"
                 />
                 <span class="text-sm font-medium text-(--ink-muted)">
-                  {completedIds().length} de {loadedLesson().exercises.length} atividades concluídas
+                  {completedPracticeCount()} de {requiredPracticeExercises().length} atividades
+                  concluídas
                 </span>
               </div>
             </header>
@@ -486,11 +614,13 @@ export default function LessonPage() {
                         >
                           <span class="flex w-full items-center justify-between gap-2">
                             <span>
-                              {index() + 1}. {exerciseTypeLabel(ex.type)}
+                              {index() + 1}. {exerciseTypeLabel(ex)}
                             </span>
                             <Show when={isDone()}>
                               <span class="text-xs font-bold text-(--status-success-ink)">
-                                Concluído
+                                {ex.gradingScope === "server-checkpoint"
+                                  ? "Verificado"
+                                  : "Concluído"}
                               </span>
                             </Show>
                           </span>
@@ -515,7 +645,7 @@ export default function LessonPage() {
                       <header class="space-y-1">
                         <p class="text-xs font-semibold tracking-wide text-(--brand-accent) uppercase">
                           Atividade {activeIndex() + 1} de {loadedLesson().exercises.length} ·{" "}
-                          {exerciseTypeLabel(exercise().type)}
+                          {exerciseTypeLabel(exercise())}
                         </p>
                         <h3 class="text-lg font-bold">{exercise().title}</h3>
                         <p class="text-(--ink-muted)">{exercise().question}</p>

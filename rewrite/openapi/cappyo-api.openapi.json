@@ -10,6 +10,95 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/checkpoints/submit": {
+      "post": {
+        "tags": ["checkpoints"],
+        "summary": "Grades a versioned server-verified checkpoint and atomically records receipt, verified status, and first-completion XP.",
+        "operationId": "submit_checkpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckpointSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Checkpoint graded or idempotent receipt replayed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckpointSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown checkpoint exercise or version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Retired exercise version or conflicting submissionId reuse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Account is being deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Learning database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": ["health"],
@@ -365,6 +454,90 @@
           }
         }
       },
+      "CheckpointSubmitRequest": {
+        "type": "object",
+        "required": [
+          "submissionId",
+          "courseId",
+          "lessonId",
+          "exerciseId",
+          "exerciseVersion",
+          "answer"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string",
+            "description": "Structured learner answer (e.g., option ID). Arbitrary code stays in browser runtimes."
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "exerciseId": {
+            "type": "string"
+          },
+          "exerciseVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lessonId": {
+            "type": "string"
+          },
+          "submissionId": {
+            "type": "string",
+            "description": "Client-generated idempotency key unique per learner submission."
+          }
+        }
+      },
+      "CheckpointSubmitResponse": {
+        "type": "object",
+        "required": [
+          "submissionId",
+          "exerciseId",
+          "exerciseVersion",
+          "passed",
+          "feedback",
+          "xpAwarded",
+          "verifiedXpTotal",
+          "firstAward",
+          "replayed",
+          "verifiedCompleted"
+        ],
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "exerciseVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "firstAward": {
+            "type": "boolean"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "submissionId": {
+            "type": "string"
+          },
+          "verifiedCompleted": {
+            "type": "boolean"
+          },
+          "verifiedXpTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "xpAwarded": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "CompletionOperation": {
         "type": "object",
         "required": [
@@ -617,6 +790,10 @@
     {
       "name": "progress",
       "description": "Monotonic progress sync and explicit guest import"
+    },
+    {
+      "name": "checkpoints",
+      "description": "Versioned server-verified checkpoints and atomic XP awards"
     }
   ]
 }

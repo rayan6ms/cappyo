@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+  "/api/v1/checkpoints/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Grades a versioned server-verified checkpoint and atomically records receipt, verified status, and first-completion XP. */
+    post: operations["submit_checkpoint"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -135,6 +152,32 @@ export interface components {
       /** @description Verified learner account ID from the signed identity token (`sub`). */
       userId: string;
     };
+    CheckpointSubmitRequest: {
+      /** @description Structured learner answer (e.g., option ID). Arbitrary code stays in browser runtimes. */
+      answer: string;
+      courseId: string;
+      exerciseId: string;
+      /** Format: int64 */
+      exerciseVersion: number;
+      lessonId: string;
+      /** @description Client-generated idempotency key unique per learner submission. */
+      submissionId: string;
+    };
+    CheckpointSubmitResponse: {
+      exerciseId: string;
+      /** Format: int64 */
+      exerciseVersion: number;
+      feedback: string;
+      firstAward: boolean;
+      passed: boolean;
+      replayed: boolean;
+      submissionId: string;
+      verifiedCompleted: boolean;
+      /** Format: int64 */
+      verifiedXpTotal: number;
+      /** Format: int64 */
+      xpAwarded: number;
+    };
     CompletionOperation: {
       completedExerciseIds: string[];
       courseId: string;
@@ -224,6 +267,84 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  submit_checkpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CheckpointSubmitRequest"];
+      };
+    };
+    responses: {
+      /** @description Checkpoint graded or idempotent receipt replayed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckpointSubmitResponse"];
+        };
+      };
+      /** @description Invalid request payload */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      /** @description Unknown checkpoint exercise or version */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      /** @description Retired exercise version or conflicting submissionId reuse */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      /** @description Account is being deleted */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      /** @description Learning database unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
   get_health: {
     parameters: {
       query?: never;

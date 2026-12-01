@@ -536,7 +536,8 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
             skills: lesson.skills,
             kind: lesson.kind,
             requires: lesson.requires,
-            exerciseCount: lesson.exercises.length,
+            exerciseCount: lesson.exercises.filter((ex) => ex.gradingScope !== "server-checkpoint")
+              .length,
             hasServerCheckpoint: privateRules.length > 0,
             assetPath,
           });
