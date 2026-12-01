@@ -27,7 +27,7 @@ export function createPracticeRunner(
       activeRunner = mod.createQuickJSRunner();
       return activeRunner;
     }
-    if (runnerId === "dom") {
+    if (runnerId === "dom" || runnerId === "css-dom") {
       if (!context.domHost) {
         throw new Error("Prévia isolada indisponível para este exercício.");
       }

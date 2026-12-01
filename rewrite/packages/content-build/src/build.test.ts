@@ -77,7 +77,36 @@ describe("Cappyo content build pipeline", () => {
     const jsCourse = result.catalog.courses.find((course) => course.id === "javascript");
     const sqlCourse = result.catalog.courses.find((course) => course.id === "sql");
     const htmlCourse = result.catalog.courses.find((course) => course.id === "html");
-    expect(result.catalog.courses).toHaveLength(3);
+    const cssCourse = result.catalog.courses.find((course) => course.id === "css");
+    expect(result.catalog.courses).toHaveLength(4);
+    expect(cssCourse?.id).toBe("css");
+    expect(cssCourse?.runner.id).toBe("css-dom");
+    expect(cssCourse?.modules).toHaveLength(5);
+    expect(cssCourse?.modules.reduce((sum, mod) => sum + mod.lessonCount, 0)).toBe(29);
+    expect(cssCourse?.modules.reduce((sum, mod) => sum + mod.exerciseCount, 0)).toBe(116);
+    const cssLessons = result.lessonFiles.filter((entry) => entry.document.courseId === "css");
+    expect(cssLessons).toHaveLength(29);
+    let cssScenarioCount = 0;
+    let cssCheckCount = 0;
+    for (const entry of cssLessons) {
+      for (const ex of entry.document.exercises) {
+        if (ex.type === "code-completion" && ex.practiceCheck?.cssScenarios) {
+          cssScenarioCount += ex.practiceCheck.cssScenarios.length;
+          cssCheckCount += ex.practiceCheck.cssScenarios.reduce(
+            (sum, scenario) => sum + scenario.checks.length,
+            0,
+          );
+        } else if (ex.type === "code-writing" && ex.cssScenarios) {
+          cssScenarioCount += ex.cssScenarios.length;
+          cssCheckCount += ex.cssScenarios.reduce(
+            (sum, scenario) => sum + scenario.checks.length,
+            0,
+          );
+        }
+      }
+    }
+    expect(cssScenarioCount).toBe(89);
+    expect(cssCheckCount).toBe(172);
     expect(htmlCourse?.id).toBe("html");
     expect(htmlCourse?.runner.id).toBe("dom");
     expect(htmlCourse?.modules).toHaveLength(5);

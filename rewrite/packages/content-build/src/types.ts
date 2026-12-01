@@ -18,6 +18,50 @@ export interface DomCheckSpec {
   after?: string;
 }
 
+export interface CssFixtureSpec {
+  html: string;
+  css?: string;
+}
+
+export interface CssViewportSpec {
+  width: number;
+  height: number;
+}
+
+export interface CssMediaSpec {
+  colorScheme?: "light" | "dark";
+  reducedMotion?: "no-preference" | "reduce";
+}
+
+export interface CssInteractionSpec {
+  action: "tab" | "hover" | "click";
+  selector?: string;
+}
+
+export interface CssRectSpec {
+  width?: number;
+  height?: number;
+  x?: number;
+  y?: number;
+}
+
+export interface CssAssertionSpec {
+  label: string;
+  selector: string;
+  style?: Record<string, string>;
+  rect?: CssRectSpec;
+  relativeTo?: string;
+  fitsInline?: boolean;
+}
+
+export interface CssScenarioSpec {
+  label: string;
+  viewport?: CssViewportSpec;
+  media?: CssMediaSpec;
+  interactions?: CssInteractionSpec[];
+  checks: CssAssertionSpec[];
+}
+
 export interface PublicFixtureAsset {
   id: string;
   assetPath: string;
@@ -150,11 +194,13 @@ export interface PublicCodeCompletionExercise extends PublicExerciseBase {
   code: string;
   async?: boolean;
   parseMode?: "fragment" | "document";
+  cssFixture?: CssFixtureSpec;
   highlightedTemplateHtml: string;
   practiceCheck?: {
     expected?: unknown;
     sqlCheck?: SqlCheckSpec;
     domChecks?: DomCheckSpec[];
+    cssScenarios?: CssScenarioSpec[];
   };
   workedSolution?: WorkedSolution;
 }
@@ -166,10 +212,12 @@ export interface PublicCodeWritingExercise extends PublicExerciseBase {
   functionName?: string;
   async?: boolean;
   parseMode?: "fragment" | "document";
+  cssFixture?: CssFixtureSpec;
   initialCode: string;
   tests?: PublicCodeTestCase[];
   sqlCheck?: SqlCheckSpec;
   domChecks?: DomCheckSpec[];
+  cssScenarios?: CssScenarioSpec[];
   workedSolution?: WorkedSolution;
 }
 

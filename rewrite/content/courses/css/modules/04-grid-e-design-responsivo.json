@@ -1,0 +1,1372 @@
+{
+  "id": "css-grid",
+  "title": "Grid e design responsivo",
+  "level": "iniciante-avancando",
+  "description": "Dimensione grades e adapte a apresentação à janela ou ao contêiner.",
+  "position": 4,
+  "lessons": [
+    {
+      "id": "css-grid-01",
+      "title": "Colunas e frações",
+      "objective": "Crie uma grade e distribua a largura disponível com unidades fr.",
+      "skills": ["grid", "colunas", "trilhas-fracionarias"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-grid-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Linhas e colunas juntas",
+          "question": "Qual modo de layout permite definir explicitamente trilhas verticais e horizontais em um mesmo contêiner?",
+          "options": [
+            {
+              "id": "a",
+              "value": "display: grid",
+              "label": "display: grid",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "display: flex",
+              "label": "display: flex",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "display: inline",
+              "label": "display: inline",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "display: block",
+              "label": "display: block",
+              "correct": false
+            }
+          ],
+          "explanation": "Grid permite controlar colunas e linhas de uma grade."
+        },
+        {
+          "id": "css-grid-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "A parte que cabe a cada coluna",
+          "question": "Complete a unidade que distribui frações do espaço livre de uma grade.",
+          "content": "grid-template-columns: 1{{blank}} 2fr;",
+          "answer": "fr",
+          "explanation": "As duas trilhas dividem o espaço livre de forma proporcional aos seus fatores de flexibilidade."
+        },
+        {
+          "id": "css-grid-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Coluna dupla para materiais",
+          "question": "Complete a propriedade que define a primeira coluna com uma fração e a segunda com duas.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"grade\"><div class=\"material\">Barro</div><div class=\"material\">Papel</div><div class=\"material\">Tecido</div><div class=\"material\">Madeira</div></div>",
+            "css": ".grade { inline-size: 360px; } .material { block-size: 32px; }"
+          },
+          "code": ".grade { display: grid; {{blank}}: 1fr 2fr; }",
+          "answer": "grid-template-columns",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Primeira coluna usa um terço do espaço",
+                  "selector": ".material:first-child",
+                  "rect": {
+                    "width": 120,
+                    "x": 0
+                  },
+                  "relativeTo": ".grade"
+                },
+                {
+                  "label": "Segunda coluna usa dois terços",
+                  "selector": ".material:nth-child(2)",
+                  "rect": {
+                    "width": 240,
+                    "x": 120
+                  },
+                  "relativeTo": ".grade"
+                }
+              ]
+            }
+          ],
+          "explanation": "O espaço de 360px é dividido em três frações iguais, com duas delas reservadas para a segunda coluna."
+        },
+        {
+          "id": "css-grid-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Três colunas de materiais",
+          "question": "Organize o catálogo em três colunas iguais e mantenha os itens na ordem do HTML.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"grade\"><div class=\"material\">Barro</div><div class=\"material\">Papel</div><div class=\"material\">Tecido</div><div class=\"material\">Madeira</div></div>",
+            "css": ".grade { inline-size: 100%; } .material { block-size: 32px; }"
+          },
+          "instructions": [
+            "Use CSS Grid com três colunas de 1fr, sem vão entre elas.",
+            "Deixe o quarto material começar a linha seguinte."
+          ],
+          "initialCode": ".grade { display: grid; }",
+          "solutionCode": ".grade { display: grid; grid-template-columns: repeat(3, 1fr); }",
+          "tests": [
+            {
+              "label": "Três colunas em 360px",
+              "viewport": {
+                "width": 360,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Catálogo em grid",
+                  "selector": ".grade",
+                  "style": {
+                    "display": "grid"
+                  }
+                },
+                {
+                  "label": "Primeira coluna de 120px",
+                  "selector": ".material:first-child",
+                  "rect": {
+                    "width": 120,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".grade"
+                },
+                {
+                  "label": "Segunda coluna de 120px",
+                  "selector": ".material:nth-child(2)",
+                  "rect": {
+                    "width": 120,
+                    "x": 120,
+                    "y": 0
+                  },
+                  "relativeTo": ".grade"
+                },
+                {
+                  "label": "Terceira coluna de 120px",
+                  "selector": ".material:nth-child(3)",
+                  "rect": {
+                    "width": 120,
+                    "x": 240,
+                    "y": 0
+                  },
+                  "relativeTo": ".grade"
+                },
+                {
+                  "label": "Quarto item começa a próxima linha",
+                  "selector": ".material:last-child",
+                  "rect": {
+                    "width": 120,
+                    "x": 0,
+                    "y": 32
+                  },
+                  "relativeTo": ".grade"
+                }
+              ]
+            },
+            {
+              "label": "Colunas se expandem em 480px",
+              "viewport": {
+                "width": 480,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Primeira coluna acompanha 1fr (160px)",
+                  "selector": ".material:first-child",
+                  "rect": {
+                    "width": 160,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".grade"
+                },
+                {
+                  "label": "Terceira coluna termina a linha",
+                  "selector": ".material:nth-child(3)",
+                  "rect": {
+                    "width": 160,
+                    "x": 320,
+                    "y": 0
+                  },
+                  "relativeTo": ".grade"
+                },
+                {
+                  "label": "Quarto item segue proporcional na segunda linha",
+                  "selector": ".material:last-child",
+                  "rect": {
+                    "width": 160,
+                    "x": 0,
+                    "y": 32
+                  },
+                  "relativeTo": ".grade"
+                }
+              ]
+            }
+          ],
+          "hint": "Use repeat para repetir a mesma fração nas três colunas.",
+          "explanation": "O posicionamento automático preenche as três colunas antes de criar a segunda linha."
+        }
+      ],
+      "position": 1,
+      "requires": ["css-flexbox-05"]
+    },
+    {
+      "id": "css-grid-02",
+      "title": "Vãos e células que atravessam colunas",
+      "objective": "Separe trilhas com gap e faça um título ocupar várias colunas.",
+      "skills": ["grid", "gap", "posicionamento-na-grade"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-grid-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um título acima de toda a grade",
+          "question": "Qual valor de grid-column vai da primeira à última linha de coluna da grade explícita?",
+          "options": [
+            {
+              "id": "a",
+              "value": "1 / 2",
+              "label": "1 / 2",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "span 1",
+              "label": "span 1",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "auto / auto",
+              "label": "auto / auto",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "1 / -1",
+              "label": "1 / -1",
+              "correct": true
+            }
+          ],
+          "explanation": "O índice -1 identifica a última linha da grade explícita."
+        },
+        {
+          "id": "css-grid-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Só o vão vertical entre linhas",
+          "question": "Complete a propriedade que define distância apenas entre as linhas da grade.",
+          "content": ".agenda { {{blank}}: 8px; }",
+          "answer": "row-gap",
+          "explanation": "row-gap separa as trilhas de linha. column-gap separa as colunas."
+        },
+        {
+          "id": "css-grid-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Título na largura da agenda",
+          "question": "Complete a propriedade que posiciona o título da primeira à última linha de coluna.",
+          "language": "css",
+          "fixture": {
+            "html": "<section class=\"agenda\">\n  <h1 class=\"titulo\">Atividades de sábado</h1>\n  <div class=\"turno\">Pintura</div>\n  <div class=\"turno\">Colagem</div>\n</section>",
+            "css": ".agenda { display: grid; inline-size: 400px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .titulo, .turno { margin: 0; min-block-size: 32px; } .titulo { font-size: 20px; line-height: 32px; }"
+          },
+          "code": ".titulo { {{blank}}: 1 / -1; }",
+          "answer": "grid-column",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Título com a largura inteira da agenda",
+                  "selector": ".titulo",
+                  "rect": {
+                    "width": 400,
+                    "x": 0
+                  },
+                  "relativeTo": ".agenda"
+                }
+              ]
+            }
+          ],
+          "explanation": "Com grid-column, o título começa na primeira linha vertical e termina na última."
+        },
+        {
+          "id": "css-grid-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Agenda em dois blocos",
+          "question": "Coloque o título acima de dois turnos e separe as caixas com os vãos do projeto.",
+          "language": "css",
+          "fixture": {
+            "html": "<section class=\"agenda\">\n  <h1 class=\"titulo\">Atividades de sábado</h1>\n  <div class=\"turno\">Pintura</div>\n  <div class=\"turno\">Colagem</div>\n</section>",
+            "css": ".agenda { display: grid; inline-size: 400px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .titulo, .turno { margin: 0; min-block-size: 32px; } .titulo { font-size: 20px; line-height: 32px; }"
+          },
+          "instructions": [
+            "Faça o título ocupar as duas colunas.",
+            "Deixe um vão de 16px entre as colunas e de 8px entre as linhas."
+          ],
+          "initialCode": ".agenda { gap: 8px; }",
+          "solutionCode": ".agenda { gap: 8px 16px; }\n.titulo { grid-column: 1 / -1; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Vãos direcionados",
+                  "selector": ".agenda",
+                  "style": {
+                    "row-gap": "8px",
+                    "column-gap": "16px"
+                  }
+                },
+                {
+                  "label": "Título atravessa as duas colunas",
+                  "selector": ".titulo",
+                  "rect": {
+                    "width": 400,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".agenda"
+                },
+                {
+                  "label": "Primeiro turno fica na segunda linha",
+                  "selector": ".turno:nth-child(2)",
+                  "rect": {
+                    "width": 192,
+                    "x": 0,
+                    "y": 40
+                  },
+                  "relativeTo": ".agenda"
+                },
+                {
+                  "label": "Segundo turno fica ao lado do primeiro",
+                  "selector": ".turno:last-child",
+                  "rect": {
+                    "width": 192,
+                    "x": 208,
+                    "y": 40
+                  },
+                  "relativeTo": ".agenda"
+                }
+              ]
+            }
+          ],
+          "hint": "Com dois valores em gap, o primeiro é a distância entre linhas.",
+          "explanation": "O título cobre a largura total, incluindo o espaço entre as colunas que ele atravessa."
+        }
+      ],
+      "position": 2,
+      "requires": ["css-grid-01"]
+    },
+    {
+      "id": "css-grid-03",
+      "title": "Colunas que se ajustam ao espaço",
+      "objective": "Use auto-fit e minmax para aproveitar larguras diferentes sem contar colunas à mão.",
+      "skills": ["grid", "auto-fit", "minmax", "dimensionamento-intrinseco"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-grid-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Grades com vagas vazias",
+          "question": "Qual palavra-chave de repeat() recolhe trilhas vazias quando há espaço para mais colunas do que itens?",
+          "options": [
+            {
+              "id": "a",
+              "value": "auto-fill",
+              "label": "auto-fill",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "auto-fit",
+              "label": "auto-fit",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "auto",
+              "label": "auto",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "fit-content",
+              "label": "fit-content",
+              "correct": false
+            }
+          ],
+          "explanation": "auto-fit recolhe as trilhas vazias e permite que as ocupadas se expandam."
+        },
+        {
+          "id": "css-grid-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Limites de uma trilha",
+          "question": "Complete a função que recebe tamanho mínimo e máximo para a trilha.",
+          "content": "repeat(auto-fit, {{blank}}(160px, 1fr))",
+          "answer": "minmax",
+          "explanation": "minmax define os dois limites usados pelo algoritmo de dimensionamento."
+        },
+        {
+          "id": "css-grid-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Duas coleções numa estante ampla",
+          "question": "Complete repeat para que colunas vazias não reservem espaço.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"estante\"><div class=\"volume\">Contos</div><div class=\"volume\">Cordel</div></div>",
+            "css": ".volume { block-size: 32px; }"
+          },
+          "code": ".estante { display: grid; gap: 12px; grid-template-columns: repeat({{blank}}, minmax(160px, 1fr)); }",
+          "answer": "auto-fit",
+          "expected": [
+            {
+              "label": "Janela de 540px",
+              "viewport": {
+                "width": 540,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Primeira coleção ocupa parte igual do espaço",
+                  "selector": ".volume:first-child",
+                  "rect": {
+                    "width": 264
+                  },
+                  "relativeTo": ".estante"
+                },
+                {
+                  "label": "Segunda coleção ocupa a parte restante",
+                  "selector": ".volume:last-child",
+                  "rect": {
+                    "width": 264,
+                    "x": 276
+                  },
+                  "relativeTo": ".estante"
+                }
+              ]
+            }
+          ],
+          "explanation": "Há espaço para três trilhas de 160px, mas só duas estão ocupadas. auto-fit recolhe a vazia."
+        },
+        {
+          "id": "css-grid-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Estante fluida até em uma janela pequena",
+          "question": "Distribua duas coleções em colunas flexíveis com 12px de vão.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"estante\"><div class=\"volume\">Contos</div><div class=\"volume\">Cordel</div></div>",
+            "css": ".volume { block-size: 32px; }"
+          },
+          "instructions": [
+            "Use Grid com auto-fit e limite máximo de 1fr por trilha.",
+            "Use 160px como mínimo quando houver espaço e 100% da largura disponível quando o contêiner for menor que 160px.",
+            "Mantenha um vão de 12px nas duas direções."
+          ],
+          "initialCode": ".estante { display: grid; gap: 12px; }",
+          "solutionCode": ".estante { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }",
+          "tests": [
+            {
+              "label": "Menos espaço que o mínimo nominal",
+              "viewport": {
+                "width": 140,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Primeira coleção cabe na largura disponível",
+                  "selector": ".volume:first-child",
+                  "rect": {
+                    "width": 140,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".estante"
+                },
+                {
+                  "label": "Segunda coleção desce com 12px de intervalo",
+                  "selector": ".volume:last-child",
+                  "rect": {
+                    "width": 140,
+                    "x": 0,
+                    "y": 44
+                  },
+                  "relativeTo": ".estante"
+                },
+                {
+                  "label": "Estante sem estouro",
+                  "selector": ".estante",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Há espaço para duas colunas",
+              "viewport": {
+                "width": 400,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Duas coleções dividem o espaço",
+                  "selector": ".volume:last-child",
+                  "rect": {
+                    "width": 194,
+                    "x": 206,
+                    "y": 0
+                  },
+                  "relativeTo": ".estante"
+                }
+              ]
+            },
+            {
+              "label": "Trilhas vazias não ocupam posição",
+              "viewport": {
+                "width": 540,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Só as duas colunas ocupadas recebem largura",
+                  "selector": ".volume:last-child",
+                  "rect": {
+                    "width": 264,
+                    "x": 276,
+                    "y": 0
+                  },
+                  "relativeTo": ".estante"
+                }
+              ]
+            }
+          ],
+          "hint": "Use min(100%, 160px) dentro de minmax para diminuir a trilha quando o próprio contêiner for menor.",
+          "explanation": "A grade encolhe abaixo do mínimo nominal em telas muito estreitas e preenche o espaço livre nas largas."
+        }
+      ],
+      "position": 3,
+      "requires": ["css-grid-02"]
+    },
+    {
+      "id": "css-grid-04",
+      "title": "Pontos de quebra da janela",
+      "objective": "Estenda um layout de coluna única quando a janela alcançar uma largura mínima.",
+      "skills": ["media-queries", "breakpoints", "mobile-first"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-grid-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Mudança na largura certa",
+          "question": "Qual condição vale quando a janela tem 600px ou mais?",
+          "options": [
+            {
+              "id": "a",
+              "value": "(max-width: 600px)",
+              "label": "(max-width: 600px)",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "(height: 600px)",
+              "label": "(height: 600px)",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "(min-width: 600px)",
+              "label": "(min-width: 600px)",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "value": "(width < 600px)",
+              "label": "(width < 600px)",
+              "correct": false
+            }
+          ],
+          "explanation": "min-width inclui o valor informado e todos os valores acima dele."
+        },
+        {
+          "id": "css-grid-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Regra da condição da janela",
+          "question": "Complete o nome da regra que consulta uma característica da janela.",
+          "content": "@{{blank}} (min-width: 600px) { .painel { display: grid; } }",
+          "answer": "media",
+          "explanation": "@media condiciona a aplicação de regras ao ambiente da página."
+        },
+        {
+          "id": "css-grid-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Ative a segunda coluna",
+          "question": "Complete o limite de 600px para a mudança de uma para duas colunas.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"painel\"><section class=\"resumo\">Resumo</section><aside class=\"detalhes\">Detalhes</aside></main>",
+            "css": ".painel { display: grid; gap: 20px; } .painel > * { block-size: 28px; }"
+          },
+          "code": "@media ({{blank}}: 600px) { .painel { grid-template-columns: repeat(2, 1fr); } }",
+          "answer": "min-width",
+          "expected": [
+            {
+              "label": "Abaixo do limite",
+              "viewport": {
+                "width": 599,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Detalhes logo abaixo do resumo",
+                  "selector": ".detalhes",
+                  "rect": {
+                    "x": 0,
+                    "y": 48
+                  },
+                  "relativeTo": ".painel"
+                }
+              ]
+            },
+            {
+              "label": "No limite",
+              "viewport": {
+                "width": 600,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Detalhes ao lado do resumo",
+                  "selector": ".detalhes",
+                  "rect": {
+                    "x": 310,
+                    "y": 0
+                  },
+                  "relativeTo": ".painel"
+                }
+              ]
+            }
+          ],
+          "explanation": "A regra de duas colunas passa a valer no próprio limite de 600px."
+        },
+        {
+          "id": "css-grid-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Resumo e detalhes conforme a largura",
+          "question": "Adapte o painel sem perder a sequência do conteúdo.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"painel\"><section class=\"resumo\">Resumo</section><aside class=\"detalhes\">Detalhes</aside></main>",
+            "css": ".painel { display: grid; gap: 20px; } .painel > * { block-size: 28px; }"
+          },
+          "instructions": [
+            "Mantenha uma coluna em janelas menores que 600px.",
+            "A partir de 600px, use duas colunas de igual largura e mantenha o vão de 20px fornecido."
+          ],
+          "initialCode": "/* Acrescente a regra para janelas mais largas. */",
+          "solutionCode": "@media (min-width: 600px) {\n  .painel { grid-template-columns: repeat(2, 1fr); }\n}",
+          "tests": [
+            {
+              "label": "Janela abaixo do limite",
+              "viewport": {
+                "width": 599,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Resumo ocupa a primeira linha inteira",
+                  "selector": ".resumo",
+                  "rect": {
+                    "width": 599,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".painel"
+                },
+                {
+                  "label": "Detalhes ocupam a segunda linha inteira",
+                  "selector": ".detalhes",
+                  "rect": {
+                    "width": 599,
+                    "x": 0,
+                    "y": 48
+                  },
+                  "relativeTo": ".painel"
+                }
+              ]
+            },
+            {
+              "label": "Janela exatamente no limite",
+              "viewport": {
+                "width": 600,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Resumo na primeira coluna",
+                  "selector": ".resumo",
+                  "rect": {
+                    "width": 290,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".painel"
+                },
+                {
+                  "label": "Detalhes na segunda coluna",
+                  "selector": ".detalhes",
+                  "rect": {
+                    "width": 290,
+                    "x": 310,
+                    "y": 0
+                  },
+                  "relativeTo": ".painel"
+                }
+              ]
+            },
+            {
+              "label": "Janela larga",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Colunas continuam iguais com o vão preservado",
+                  "selector": ".detalhes",
+                  "rect": {
+                    "width": 390,
+                    "x": 410,
+                    "y": 0
+                  },
+                  "relativeTo": ".painel"
+                }
+              ]
+            }
+          ],
+          "hint": "Use o layout de uma coluna da prévia como ponto de partida e acrescente apenas a mudança.",
+          "explanation": "A consulta de mídia muda o layout global sem mudar a ordem do HTML."
+        }
+      ],
+      "position": 4,
+      "requires": ["css-grid-03"]
+    },
+    {
+      "id": "css-grid-05",
+      "title": "Pontos de quebra do contêiner",
+      "objective": "Adapte duas instâncias de um componente ao espaço que cada uma recebe.",
+      "skills": ["container-queries", "responsividade-de-componentes", "grid"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-grid-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Duas instâncias na mesma janela",
+          "question": "Qual regra permite que só o componente dentro da coluna mais larga mude de layout?",
+          "options": [
+            {
+              "id": "a",
+              "value": "@supports",
+              "label": "@supports",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "@keyframes",
+              "label": "@keyframes",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "@media",
+              "label": "@media",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "@container",
+              "label": "@container",
+              "correct": true
+            }
+          ],
+          "explanation": "@container consulta uma característica de um ancestral elegível. Cada instância pode ter um resultado diferente."
+        },
+        {
+          "id": "css-grid-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Contenção no eixo de escrita",
+          "question": "Complete o valor de container-type que permite consultar só o tamanho no eixo de escrita.",
+          "content": ".modulo { container-type: {{blank}}; }",
+          "answer": "inline-size",
+          "explanation": "inline-size cria o contexto para consultar a largura em um modo de escrita horizontal."
+        },
+        {
+          "id": "css-grid-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Habilite a consulta de tamanho",
+          "question": "Ative a contenção no eixo de escrita, mantendo o nome acervo da consulta.",
+          "language": "css",
+          "fixture": {
+            "html": "<section class=\"modulo estreito\">\n  <div class=\"eventos\"><p>Leitura</p><p>Desenho</p></div>\n</section>\n<section class=\"modulo amplo\">\n  <div class=\"eventos\"><p>Leitura</p><p>Desenho</p></div>\n</section>",
+            "css": ".estreito { inline-size: 280px; } .amplo { inline-size: 420px; } .eventos { display: grid; gap: 12px; } .eventos p { margin: 0; block-size: 32px; }"
+          },
+          "code": ".modulo { container-name: acervo; container-type: {{blank}}; }\n@container acervo (min-width: 360px) {\n  .eventos { grid-template-columns: repeat(2, 1fr); }\n}",
+          "answer": "inline-size",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Eventos empilhados no contêiner estreito",
+                  "selector": ".estreito p:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 44
+                  },
+                  "relativeTo": ".estreito"
+                },
+                {
+                  "label": "Eventos lado a lado no contêiner amplo",
+                  "selector": ".amplo p:last-child",
+                  "rect": {
+                    "x": 216,
+                    "y": 0
+                  },
+                  "relativeTo": ".amplo"
+                }
+              ]
+            }
+          ],
+          "explanation": "O tipo inline-size permite que @container avalie o tamanho no eixo declarado."
+        },
+        {
+          "id": "css-grid-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Agenda na barra lateral e na área principal",
+          "question": "Adapte a mesma classe eventos aos espaços de 359px e 360px que a prévia fornece.",
+          "language": "css",
+          "fixture": {
+            "html": "<section class=\"modulo estreito\">\n  <div class=\"eventos\"><p>Leitura</p><p>Desenho</p></div>\n</section>\n<section class=\"modulo amplo\">\n  <div class=\"eventos\"><p>Leitura</p><p>Desenho</p></div>\n</section>",
+            "css": ".estreito { inline-size: 359px; } .amplo { inline-size: 360px; } .eventos { display: grid; gap: 12px; } .eventos p { margin: 0; block-size: 32px; }"
+          },
+          "instructions": [
+            "Declare .modulo como um contêiner de tamanho no eixo de escrita com o nome acervo.",
+            "Deixe .eventos em duas colunas iguais a partir de 360px de largura do contêiner.",
+            "Use a mesma regra para as duas instâncias e preserve os vãos fornecidos."
+          ],
+          "initialCode": "/* Defina o contêiner e escreva a consulta para .eventos. */",
+          "solutionCode": ".modulo { container: acervo / inline-size; }\n@container acervo (min-width: 360px) {\n  .eventos { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Nome, tipo e visibilidade do contêiner estreito",
+                  "selector": ".estreito",
+                  "style": {
+                    "container-name": "acervo",
+                    "container-type": "inline-size",
+                    "visibility": "visible"
+                  }
+                },
+                {
+                  "label": "A mesma configuração no contêiner amplo",
+                  "selector": ".amplo",
+                  "style": {
+                    "container-name": "acervo",
+                    "container-type": "inline-size",
+                    "visibility": "visible"
+                  }
+                },
+                {
+                  "label": "Abaixo de 360px, os eventos ficam empilhados",
+                  "selector": ".estreito p:last-child",
+                  "rect": {
+                    "width": 359,
+                    "x": 0,
+                    "y": 44
+                  },
+                  "relativeTo": ".estreito"
+                },
+                {
+                  "label": "A partir de 360px, os eventos ficam lado a lado",
+                  "selector": ".amplo p:last-child",
+                  "rect": {
+                    "width": 174,
+                    "x": 186,
+                    "y": 0
+                  },
+                  "relativeTo": ".amplo"
+                }
+              ]
+            }
+          ],
+          "hint": "Ative a consulta no pai .modulo e aplique a mudança no filho .eventos.",
+          "explanation": "A largura da janela é a mesma para as duas instâncias. Cada contêiner fornece sua própria medida."
+        }
+      ],
+      "position": 5,
+      "requires": ["css-grid-04"]
+    },
+    {
+      "id": "css-grid-06",
+      "title": "Tipografia fluida com limites",
+      "objective": "Deixe o tamanho do título crescer com a janela dentro de uma faixa legível.",
+      "skills": ["tipografia-fluida", "clamp", "unidades-relativas"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-grid-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Três partes de um tamanho fluido",
+          "question": "Em clamp(1.25rem, 1rem + 1vw, 1.75rem), qual argumento representa o limite superior?",
+          "options": [
+            {
+              "id": "a",
+              "value": "1.75rem",
+              "label": "1.75rem",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "1.25rem",
+              "label": "1.25rem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "1rem",
+              "label": "1rem",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "1vw",
+              "label": "1vw",
+              "correct": false
+            }
+          ],
+          "explanation": "A ordem dos argumentos é mínimo, valor preferido e máximo."
+        },
+        {
+          "id": "css-grid-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Um tamanho limitado dos dois lados",
+          "question": "Complete a função que reúne mínimo, tamanho preferido e máximo.",
+          "content": ".titulo { font-size: {{blank}}(1rem, 1rem + 1vw, 2rem); }",
+          "answer": "clamp",
+          "explanation": "clamp limita o valor preferido entre os dois extremos."
+        },
+        {
+          "id": "css-grid-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Teto do título da feira",
+          "question": "Complete o limite superior de 1.75rem.",
+          "language": "css",
+          "fixture": {
+            "html": "<header><h1 class=\"titulo\">Feira de zines</h1></header>"
+          },
+          "code": ".titulo { font-size: clamp(1.25rem, 1rem + 1vw, {{blank}}); }",
+          "answer": "1.75rem",
+          "expected": [
+            {
+              "label": "Janela intermediária",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Tamanho no trecho fluido",
+                  "selector": ".titulo",
+                  "style": {
+                    "font-size": "24px"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Janela ampla",
+              "viewport": {
+                "width": 1440,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Tamanho limitado pelo máximo",
+                  "selector": ".titulo",
+                  "style": {
+                    "font-size": "28px"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "Na prévia, 1.75rem vale 28px. O crescimento para ao alcançar esse valor."
+        },
+        {
+          "id": "css-grid-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Título da feira em três tamanhos de janela",
+          "question": "Ajuste o título para crescer sem ficar pequeno ou grande demais.",
+          "language": "css",
+          "fixture": {
+            "html": "<header><h1 class=\"titulo\">Feira de zines</h1></header>"
+          },
+          "instructions": [
+            "Use clamp em font-size com mínimo de 1.25rem, preferência de 1rem + 1vw e máximo de 1.75rem."
+          ],
+          "initialCode": ".titulo { font-size: 1.5rem; }",
+          "solutionCode": ".titulo { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }",
+          "tests": [
+            {
+              "label": "Janela de 320px",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Título no limite mínimo",
+                  "selector": ".titulo",
+                  "style": {
+                    "font-size": "20px"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Janela de 800px",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Título no trecho fluido",
+                  "selector": ".titulo",
+                  "style": {
+                    "font-size": "24px"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Janela de 1440px",
+              "viewport": {
+                "width": 1440,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Título no limite máximo",
+                  "selector": ".titulo",
+                  "style": {
+                    "font-size": "28px"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Some uma parcela em rem à parcela que depende da largura da janela.",
+          "explanation": "O título usa um mínimo e um máximo relativos à raiz, com crescimento gradual entre eles."
+        }
+      ],
+      "position": 6,
+      "requires": ["css-grid-05"]
+    },
+    {
+      "id": "css-grid-07",
+      "title": "Desafio do catálogo responsivo",
+      "objective": "Combine trilhas adaptáveis, um título que atravessa colunas e tipografia fluida.",
+      "skills": ["grid", "grade-fluida", "posicionamento-na-grade", "tipografia-fluida"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "css-grid-07-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Catálogo com uma quantidade variável de itens",
+          "question": "Qual combinação permite que a grade calcule quantas colunas cabem e distribua o espaço livre?",
+          "options": [
+            {
+              "id": "a",
+              "value": "repeat(4, 180px)",
+              "label": "repeat(4, 180px)",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "repeat(auto-fit, minmax(180px, 1fr))",
+              "label": "repeat(auto-fit, minmax(180px, 1fr))",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "grid-auto-flow: column",
+              "label": "grid-auto-flow: column",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "repeat(2, max-content)",
+              "label": "repeat(2, max-content)",
+              "correct": false
+            }
+          ],
+          "explanation": "O tamanho mínimo determina quantas colunas cabem e o máximo de 1fr deixa que as colunas cresçam."
+        },
+        {
+          "id": "css-grid-07-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Título na primeira linha da grade",
+          "question": "Complete a linha de coluna final para o título atravessar toda a grade explícita.",
+          "content": ".cabecalho { grid-column: 1 / {{blank}}; }",
+          "answer": "-1",
+          "explanation": "A contagem negativa começa do fim da grade explícita."
+        },
+        {
+          "id": "css-grid-07-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Vão entre materiais",
+          "question": "Complete a propriedade que aplica 16px entre linhas e entre colunas.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"catalogo\">\n  <header class=\"cabecalho\"><h1>Materiais disponíveis</h1></header>\n  <article class=\"material\">Papel</article>\n  <article class=\"material\">Cola</article>\n  <article class=\"material\">Tesoura</article>\n  <article class=\"material\">Tinta</article>\n</main>",
+            "css": ".catalogo > * { min-block-size: 48px; } .cabecalho h1 { margin: 0; }"
+          },
+          "code": ".catalogo { display: grid; grid-template-columns: repeat(2, 1fr); {{blank}}: 16px; }",
+          "answer": "gap",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Distância uniforme nas duas direções",
+                  "selector": ".catalogo",
+                  "style": {
+                    "column-gap": "16px",
+                    "row-gap": "16px"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "gap com um valor aplica a mesma distância nos dois eixos."
+        },
+        {
+          "id": "css-grid-07-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Catálogo da oficina comunitária",
+          "question": "Organize quatro materiais sem alterar sua ordem ao mudar a largura da janela.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"catalogo\">\n  <header class=\"cabecalho\"><h1>Materiais disponíveis</h1></header>\n  <article class=\"material\">Papel</article>\n  <article class=\"material\">Cola</article>\n  <article class=\"material\">Tesoura</article>\n  <article class=\"material\">Tinta</article>\n</main>",
+            "css": ".catalogo > * { min-block-size: 48px; } .cabecalho h1 { margin: 0; }"
+          },
+          "instructions": [
+            "Aplique Grid ao catálogo com vão de 16px e colunas automáticas de no mínimo 180px e no máximo 1fr. Se houver menos de 180px disponíveis, permita que uma coluna use a largura inteira.",
+            "Faça .cabecalho atravessar todas as colunas.",
+            "Defina o tamanho do h1 com clamp entre 1.25rem e 1.75rem, usando 1rem + 1vw como preferência."
+          ],
+          "initialCode": ".catalogo { display: grid; }",
+          "solutionCode": ".catalogo {\n  display: grid;\n  gap: 16px;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));\n}\n.cabecalho { grid-column: 1 / -1; }\n.cabecalho h1 { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }",
+          "tests": [
+            {
+              "label": "Catálogo estreito",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Cabeçalho ocupa a largura disponível",
+                  "selector": ".cabecalho",
+                  "rect": {
+                    "width": 320
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Primeiro material abaixo do cabeçalho",
+                  "selector": ".material:nth-child(2)",
+                  "rect": {
+                    "width": 320,
+                    "x": 0,
+                    "y": 64
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Segundo material na linha seguinte",
+                  "selector": ".material:nth-child(3)",
+                  "rect": {
+                    "width": 320,
+                    "x": 0,
+                    "y": 128
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Tamanho mínimo do título",
+                  "selector": ".cabecalho h1",
+                  "style": {
+                    "font-size": "20px"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Catálogo com espaço para três colunas",
+              "viewport": {
+                "width": 632,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Grid com vãos de 16px",
+                  "selector": ".catalogo",
+                  "style": {
+                    "display": "grid",
+                    "column-gap": "16px",
+                    "row-gap": "16px"
+                  }
+                },
+                {
+                  "label": "Cabeçalho atravessa as três colunas",
+                  "selector": ".cabecalho",
+                  "rect": {
+                    "width": 632
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Terceiro material ocupa a terceira coluna",
+                  "selector": ".material:nth-child(4)",
+                  "rect": {
+                    "x": 432,
+                    "y": 64,
+                    "width": 200
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Quarto material inicia a próxima linha",
+                  "selector": ".material:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 128,
+                    "width": 200
+                  },
+                  "relativeTo": ".catalogo"
+                }
+              ]
+            },
+            {
+              "label": "Catálogo com quatro colunas",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Quarto material fica na primeira linha de materiais",
+                  "selector": ".material:last-child",
+                  "rect": {
+                    "x": 612,
+                    "y": 64,
+                    "width": 188
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Título cresce dentro da faixa",
+                  "selector": ".cabecalho h1",
+                  "style": {
+                    "font-size": "24px"
+                  }
+                },
+                {
+                  "label": "Catálogo cabe na página",
+                  "selector": ".catalogo",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Catálogo menor que o mínimo nominal",
+              "viewport": {
+                "width": 160,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Material ocupa a largura disponível",
+                  "selector": ".material:first-of-type",
+                  "rect": {
+                    "width": 160,
+                    "x": 0
+                  },
+                  "relativeTo": ".catalogo"
+                },
+                {
+                  "label": "Catálogo estreito cabe na página",
+                  "selector": ".catalogo",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Título respeita o limite máximo em janela ampla",
+              "viewport": {
+                "width": 1440,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Tamanho máximo do título (1.75rem)",
+                  "selector": ".cabecalho h1",
+                  "style": {
+                    "font-size": "28px"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Configure a grade antes de estender o cabeçalho. A mesma fórmula responsiva do título se aplica em todas as larguras.",
+          "explanation": "A grade evita breakpoints fixos para contar colunas e o título cresce dentro dos limites escolhidos."
+        }
+      ],
+      "position": 7,
+      "requires": ["css-grid-06"]
+    }
+  ]
+}

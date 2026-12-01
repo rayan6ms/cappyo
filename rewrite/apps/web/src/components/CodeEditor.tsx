@@ -83,6 +83,10 @@ async function loadLanguageExtension(language: string): Promise<Extension> {
     const mod = await import("@codemirror/lang-html");
     return mod.html();
   }
+  if (normalized === "css") {
+    const mod = await import("@codemirror/lang-css");
+    return mod.css();
+  }
   return [];
 }
 

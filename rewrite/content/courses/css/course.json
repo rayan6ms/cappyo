@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "css",
+  "title": "CSS do zero à prática",
+  "description": "Aprenda a estilizar páginas, construir layouts responsivos e respeitar as preferências de quem usa a web.",
+  "locale": "pt-BR",
+  "language": "css",
+  "version": 1,
+  "mode": "practice",
+  "prerequisites": [],
+  "runner": {
+    "id": "css-dom"
+  },
+  "modules": [
+    {
+      "id": "css-fundamentos",
+      "title": "Primeiros estilos",
+      "level": "iniciante",
+      "file": "modules/01-primeiros-estilos.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "css-caixas",
+      "title": "Caixas e espaçamento",
+      "level": "iniciante",
+      "file": "modules/02-caixas-e-espacamento.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    },
+    {
+      "id": "css-flexbox",
+      "title": "Layout com Flexbox",
+      "level": "iniciante",
+      "file": "modules/03-layout-com-flexbox.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "css-grid",
+      "title": "Grid e design responsivo",
+      "level": "iniciante-avancando",
+      "file": "modules/04-grid-e-design-responsivo.json",
+      "lessonCount": 7,
+      "exerciseCount": 28
+    },
+    {
+      "id": "css-aplicado",
+      "title": "CSS aplicado a interfaces",
+      "level": "intermediario-inicial",
+      "file": "modules/05-css-aplicado.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    }
+  ]
+}

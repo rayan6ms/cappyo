@@ -13,14 +13,18 @@ import * as v from "valibot";
 import { createContentHighlighter, highlightCodeSnippet, renderLessonMarkdown } from "./markdown";
 import {
   CourseManifestSchema,
+  CssScenarioSchema,
   DomCheckSpecSchema,
   ModuleSourceSchema,
+  type CssScenarioSpecSource,
   type DomCheckSpecSource,
   type ExerciseSource,
   type FixtureRefSource,
   type SqlCheckSpecSource,
 } from "./schema";
 import type {
+  CssFixtureSpec,
+  CssScenarioSpec,
   DomCheckSpec,
   PrivateGradingBundle,
   PrivateGradingManifest,
@@ -116,6 +120,57 @@ function normalizeSqlCheck(spec: SqlCheckSpecSource): SqlCheckSpec {
       : {}),
     ...(spec.booleanColumns !== undefined ? { booleanColumns: spec.booleanColumns } : {}),
   };
+}
+
+function normalizeCssFixture(fixture: { html: string; css?: string | undefined }): CssFixtureSpec {
+  return {
+    html: fixture.html,
+    ...(fixture.css !== undefined ? { css: fixture.css } : {}),
+  };
+}
+
+function normalizeCssScenarios(scenarios: CssScenarioSpecSource[]): CssScenarioSpec[] {
+  return scenarios.map((scenario) => ({
+    label: scenario.label,
+    ...(scenario.viewport !== undefined ? { viewport: scenario.viewport } : {}),
+    ...(scenario.media !== undefined
+      ? {
+          media: {
+            ...(scenario.media.colorScheme !== undefined
+              ? { colorScheme: scenario.media.colorScheme }
+              : {}),
+            ...(scenario.media.reducedMotion !== undefined
+              ? { reducedMotion: scenario.media.reducedMotion }
+              : {}),
+          },
+        }
+      : {}),
+    ...(scenario.interactions !== undefined
+      ? {
+          interactions: scenario.interactions.map((interaction) => ({
+            action: interaction.action,
+            ...(interaction.selector !== undefined ? { selector: interaction.selector } : {}),
+          })),
+        }
+      : {}),
+    checks: scenario.checks.map((check) => ({
+      label: check.label,
+      selector: check.selector,
+      ...(check.style !== undefined ? { style: check.style } : {}),
+      ...(check.rect !== undefined
+        ? {
+            rect: {
+              ...(check.rect.width !== undefined ? { width: check.rect.width } : {}),
+              ...(check.rect.height !== undefined ? { height: check.rect.height } : {}),
+              ...(check.rect.x !== undefined ? { x: check.rect.x } : {}),
+              ...(check.rect.y !== undefined ? { y: check.rect.y } : {}),
+            },
+          }
+        : {}),
+      ...(check.relativeTo !== undefined ? { relativeTo: check.relativeTo } : {}),
+      ...(check.fitsInline !== undefined ? { fitsInline: check.fitsInline } : {}),
+    })),
+  }));
 }
 
 function normalizeDomChecks(checks: DomCheckSpecSource[]): DomCheckSpec[] {
@@ -274,6 +329,16 @@ function splitExercise(
           ? v.parse(v.array(DomCheckSpecSchema), exercise.expected)
           : undefined;
       const normalizedDomChecks = parsedDomChecks ? normalizeDomChecks(parsedDomChecks) : undefined;
+      const parsedCssScenarios =
+        exercise.fixture !== undefined
+          ? v.parse(v.array(CssScenarioSchema), exercise.expected)
+          : undefined;
+      const normalizedCssScenarios = parsedCssScenarios
+        ? normalizeCssScenarios(parsedCssScenarios)
+        : undefined;
+      const normalizedCssFixture = exercise.fixture
+        ? normalizeCssFixture(exercise.fixture)
+        : undefined;
 
       const publicExercise: PublicExercise = {
         ...base,
@@ -282,15 +347,21 @@ function splitExercise(
         code: exercise.code,
         ...(exercise.async !== undefined ? { async: exercise.async } : {}),
         ...(exercise.parseMode !== undefined ? { parseMode: exercise.parseMode } : {}),
+        ...(normalizedCssFixture !== undefined ? { cssFixture: normalizedCssFixture } : {}),
         highlightedTemplateHtml,
         ...(!isServerCheckpoint
           ? {
               practiceCheck: {
-                ...(normalizedDomChecks === undefined && exercise.expected !== undefined
+                ...(normalizedDomChecks === undefined &&
+                normalizedCssScenarios === undefined &&
+                exercise.expected !== undefined
                   ? { expected: exercise.expected }
                   : {}),
                 ...(normalizedSqlCheck !== undefined ? { sqlCheck: normalizedSqlCheck } : {}),
                 ...(normalizedDomChecks !== undefined ? { domChecks: normalizedDomChecks } : {}),
+                ...(normalizedCssScenarios !== undefined
+                  ? { cssScenarios: normalizedCssScenarios }
+                  : {}),
               },
               workedSolution: {
                 explanation: exercise.explanation,
@@ -328,12 +399,20 @@ function splitExercise(
         `Solução comentada para ${exercise.title}`,
       );
       const isDomExercise = exercise.parseMode !== undefined;
+      const isCssExercise = exercise.fixture !== undefined;
       const normalizedDomChecks =
         isDomExercise && exercise.tests !== undefined
           ? normalizeDomChecks(v.parse(v.array(DomCheckSpecSchema), exercise.tests))
           : undefined;
+      const normalizedCssScenarios =
+        isCssExercise && exercise.tests !== undefined
+          ? normalizeCssScenarios(v.parse(v.array(CssScenarioSchema), exercise.tests))
+          : undefined;
+      const normalizedCssFixture = exercise.fixture
+        ? normalizeCssFixture(exercise.fixture)
+        : undefined;
       const normalizedTests: PublicCodeTestCase[] | undefined =
-        !isDomExercise && exercise.tests !== undefined
+        !isDomExercise && !isCssExercise && exercise.tests !== undefined
           ? exercise.tests.map((testCase) => {
               if (!("args" in testCase)) {
                 throw new Error(`Expected function test case with args on "${exercise.id}".`);
@@ -375,6 +454,7 @@ function splitExercise(
         ...(exercise.functionName !== undefined ? { functionName: exercise.functionName } : {}),
         ...(exercise.async !== undefined ? { async: exercise.async } : {}),
         ...(exercise.parseMode !== undefined ? { parseMode: exercise.parseMode } : {}),
+        ...(normalizedCssFixture !== undefined ? { cssFixture: normalizedCssFixture } : {}),
         initialCode: exercise.initialCode,
         ...(publicTests !== undefined ? { tests: publicTests } : {}),
         ...(!isServerCheckpoint && normalizedSqlCheck !== undefined
@@ -382,6 +462,9 @@ function splitExercise(
           : {}),
         ...(!isServerCheckpoint && normalizedDomChecks !== undefined
           ? { domChecks: normalizedDomChecks }
+          : {}),
+        ...(!isServerCheckpoint && normalizedCssScenarios !== undefined
+          ? { cssScenarios: normalizedCssScenarios }
           : {}),
         ...(!isServerCheckpoint
           ? {

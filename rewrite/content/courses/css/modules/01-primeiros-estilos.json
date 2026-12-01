@@ -1,0 +1,659 @@
+{
+  "id": "css-fundamentos",
+  "title": "Primeiros estilos",
+  "level": "iniciante",
+  "description": "Selecione elementos e combine cores, tipografia e regras de cascata.",
+  "position": 1,
+  "lessons": [
+    {
+      "id": "css-fundamentos-01",
+      "title": "Regras e seletores",
+      "objective": "Use seletores de tipo e classe para estilizar os elementos desejados.",
+      "skills": ["regras", "seletor-de-tipo", "seletor-de-classe"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-fundamentos-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma regra para todos os parágrafos",
+          "question": "Qual seletor corresponde a todos os elementos <p> da prévia?",
+          "options": [
+            {
+              "id": "a",
+              "value": ".p",
+              "label": ".p",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "p",
+              "label": "p",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "#p",
+              "label": "#p",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "paragrafo",
+              "label": "paragrafo",
+              "correct": false
+            }
+          ],
+          "explanation": "Um seletor de tipo usa o nome do elemento sem prefixo."
+        },
+        {
+          "id": "css-fundamentos-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Propriedade e valor",
+          "question": "Preencha o sinal que separa a propriedade do seu valor.",
+          "content": ".nota { color{{blank}} #274060; }",
+          "answer": ":",
+          "explanation": "Em uma declaração, os dois-pontos separam a propriedade e o valor."
+        },
+        {
+          "id": "css-fundamentos-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Destaque da agenda",
+          "question": "Complete o seletor da classe aviso.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"aviso\">A biblioteca fecha às 18h.</p>"
+          },
+          "code": "{{blank}} { color: #134b42; }",
+          "answer": ".aviso",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Cor no aviso",
+                  "selector": ".aviso",
+                  "style": {
+                    "color": "rgb(19, 75, 66)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "O ponto no CSS seleciona o valor escrito no atributo class do elemento."
+        },
+        {
+          "id": "css-fundamentos-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Vaga disponível",
+          "question": "Destaque apenas o parágrafo sobre a vaga que abriu.",
+          "language": "css",
+          "fixture": {
+            "html": "<p>As inscrições abrem hoje.</p>\n<p class=\"vaga\">Abriu uma vaga de colagem.</p>"
+          },
+          "instructions": [
+            "Use a classe vaga para aplicar a cor #164e63 ao segundo parágrafo.",
+            "Preserve a cor inicial do primeiro parágrafo."
+          ],
+          "initialCode": "/* Escreva a regra da vaga. */",
+          "solutionCode": ".vaga { color: #164e63; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Segundo parágrafo com a cor de destaque",
+                  "selector": ".vaga",
+                  "style": {
+                    "color": "rgb(22, 78, 99)"
+                  }
+                },
+                {
+                  "label": "Primeiro parágrafo preservado",
+                  "selector": "p:first-child",
+                  "style": {
+                    "color": "rgb(17, 24, 39)"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Escreva um ponto antes do nome da classe no seletor.",
+          "explanation": "O seletor aplica a regra ao parágrafo que tem a classe vaga."
+        }
+      ],
+      "position": 1,
+      "requires": []
+    },
+    {
+      "id": "css-fundamentos-02",
+      "title": "Cor do texto e do fundo",
+      "objective": "Escolha cores de texto e fundo que mantenham a leitura confortável.",
+      "skills": ["cores", "fundo", "contraste"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-fundamentos-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Texto escuro sobre papel claro",
+          "question": "Qual par oferece o maior contraste para um parágrafo curto?",
+          "options": [
+            {
+              "id": "a",
+              "value": "Texto #eeeeee e fundo #ffffff",
+              "label": "Texto #eeeeee e fundo #ffffff",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "Texto #777777 e fundo #888888",
+              "label": "Texto #777777 e fundo #888888",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "Texto #172554 e fundo #eff6ff",
+              "label": "Texto #172554 e fundo #eff6ff",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "value": "Texto #164e63 e fundo #155e75",
+              "label": "Texto #164e63 e fundo #155e75",
+              "correct": false
+            }
+          ],
+          "explanation": "O azul muito escuro se destaca do fundo quase branco. Compare a dupla inteira ao escolher uma paleta."
+        },
+        {
+          "id": "css-fundamentos-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Fundo uniforme",
+          "question": "Complete o nome da propriedade que define só a cor de fundo.",
+          "content": ".bilhete { {{blank}}: #fef3c7; }",
+          "answer": "background-color",
+          "explanation": "background-color define a cor pintada atrás do conteúdo do elemento."
+        },
+        {
+          "id": "css-fundamentos-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Cartão do curso",
+          "question": "Defina o valor da cor do texto como branco em hexadecimal de seis dígitos.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"curso\">Curso de cerâmica</p>"
+          },
+          "code": ".curso { background-color: #1e3a8a; color: {{blank}}; }",
+          "answer": "#ffffff",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Texto branco sobre fundo azul",
+                  "selector": ".curso",
+                  "style": {
+                    "color": "rgb(255, 255, 255)",
+                    "background-color": "rgb(30, 58, 138)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "Na notação hexadecimal, ff em cada canal produz branco."
+        },
+        {
+          "id": "css-fundamentos-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Aviso de fechamento",
+          "question": "Aplique ao aviso a dupla de cores da identidade da biblioteca.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"fechamento\">Hoje, a biblioteca fecha às 16h.</p>"
+          },
+          "instructions": [
+            "Defina a cor do texto como #3b2408 e o fundo como #fef3c7 na classe fechamento."
+          ],
+          "initialCode": ".fechamento {\n  /* Aplique as duas cores. */\n}",
+          "solutionCode": ".fechamento {\n  color: #3b2408;\n  background-color: #fef3c7;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Texto escuro sobre amarelo claro",
+                  "selector": ".fechamento",
+                  "style": {
+                    "color": "rgb(59, 36, 8)",
+                    "background-color": "rgb(254, 243, 199)"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "A primeira cor muda as letras. A segunda muda a área atrás do parágrafo.",
+          "explanation": "Separar a cor do texto da cor do fundo permite definir a dupla de contraste."
+        }
+      ],
+      "position": 2,
+      "requires": ["css-fundamentos-01"]
+    },
+    {
+      "id": "css-fundamentos-03",
+      "title": "Tamanho, peso e altura de linha",
+      "objective": "Ajuste a legibilidade com unidades relativas e altura de linha proporcional.",
+      "skills": ["tipografia", "unidades-relativas", "altura-de-linha"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-fundamentos-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Tamanho ligado à raiz",
+          "question": "Qual unidade de tamanho acompanha o tamanho de fonte do elemento raiz?",
+          "options": [
+            {
+              "id": "a",
+              "value": "px",
+              "label": "px",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "%",
+              "label": "%",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "em",
+              "label": "em",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "rem",
+              "label": "rem",
+              "correct": true
+            }
+          ],
+          "explanation": "Um rem equivale ao tamanho de fonte computado no elemento raiz."
+        },
+        {
+          "id": "css-fundamentos-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Distância entre linhas",
+          "question": "Complete o nome da propriedade usada para controlar a altura das linhas de texto.",
+          "content": ".relato { {{blank}}: 1.5; }",
+          "answer": "line-height",
+          "explanation": "O número sem unidade multiplica o tamanho de fonte de cada elemento."
+        },
+        {
+          "id": "css-fundamentos-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Título mais forte",
+          "question": "Defina o peso numérico 700 para o título do passeio.",
+          "language": "css",
+          "fixture": {
+            "html": "<h1 class=\"roteiro\">Roteiro de sábado</h1>",
+            "css": ".roteiro { font-weight: 400; }"
+          },
+          "code": ".roteiro { {{blank}}: 700; }",
+          "answer": "font-weight",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Título com peso 700",
+                  "selector": ".roteiro",
+                  "style": {
+                    "font-weight": "700"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "font-weight altera o peso do texto sem mudar seu tamanho."
+        },
+        {
+          "id": "css-fundamentos-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Instruções mais fáceis de ler",
+          "question": "Aumente o tamanho do texto e mantenha espaço entre suas linhas.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"instrucoes\">Apresente seu cartão no balcão. <span>Guarde o número da reserva.</span></p>",
+            "css": ".instrucoes span { font-size: 0.875rem; }"
+          },
+          "instructions": [
+            "Na classe instrucoes, use font-size de 1.25rem e line-height de 1.6 sem unidade."
+          ],
+          "initialCode": "/* Ajuste o tamanho e a altura de linha. */",
+          "solutionCode": ".instrucoes {\n  font-size: 1.25rem;\n  line-height: 1.6;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Texto com 20px e linha de 32px na prévia",
+                  "selector": ".instrucoes",
+                  "style": {
+                    "font-size": "20px",
+                    "line-height": "32px"
+                  }
+                },
+                {
+                  "label": "O trecho menor mantém a proporção de 1.6",
+                  "selector": ".instrucoes span",
+                  "style": {
+                    "font-size": "14px",
+                    "line-height": "22.4px"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Escreva rem no tamanho da fonte e deixe a altura da linha como número puro.",
+          "explanation": "Na prévia, a raiz tem 16px e 1.25rem vale 20px. A altura de linha sem unidade é recalculada para o trecho com a fonte menor."
+        }
+      ],
+      "position": 3,
+      "requires": ["css-fundamentos-02"]
+    },
+    {
+      "id": "css-fundamentos-04",
+      "title": "Cascata e especificidade",
+      "objective": "Preveja qual declaração vence quando várias regras atingem o mesmo elemento.",
+      "skills": ["cascata", "especificidade", "ordem-das-regras"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-fundamentos-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Duas regras valem para o mesmo parágrafo",
+          "question": "Duas regras normais na mesma folha aplicam color a <p class=\"prazo\">. Qual vence entre uma regra .prazo anterior e uma regra p posterior?",
+          "options": [
+            {
+              "id": "a",
+              "value": "A regra .prazo",
+              "label": "A regra .prazo",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "A regra p",
+              "label": "A regra p",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "O navegador alterna entre as regras",
+              "label": "O navegador alterna entre as regras",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "Nenhuma das duas regras",
+              "label": "Nenhuma das duas regras",
+              "correct": false
+            }
+          ],
+          "explanation": "Com a mesma origem, prioridade e camada, maior especificidade vence antes que a ordem seja considerada."
+        },
+        {
+          "id": "css-fundamentos-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Critério de desempate",
+          "question": "Complete com uma palavra para o critério entre duas regras da mesma origem, prioridade, camada e especificidade.",
+          "content": "Nesse empate, vence a última declaração na {{blank}} da folha de estilos.",
+          "answer": "ordem",
+          "explanation": "Quando os critérios anteriores empatam, a declaração que aparece por último tem prioridade."
+        },
+        {
+          "id": "css-fundamentos-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Regras com o mesmo peso",
+          "question": "Complete o segundo seletor para sobrescrever a cor da primeira regra .prazo com a mesma especificidade.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"prazo\">Até sexta-feira</p><p>Resultado na segunda</p>",
+            "css": "p { color: #172554; }"
+          },
+          "code": ".prazo { color: #4b5563; }\n{{blank}} { color: #7f1d1d; }",
+          "answer": ".prazo",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "A última regra de classe vence",
+                  "selector": ".prazo",
+                  "style": {
+                    "color": "rgb(127, 29, 29)"
+                  }
+                },
+                {
+                  "label": "Outro parágrafo mantém sua cor",
+                  "selector": "p:last-child",
+                  "style": {
+                    "color": "rgb(23, 37, 84)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "Como as duas regras têm a mesma especificidade, a segunda prevalece para color."
+        },
+        {
+          "id": "css-fundamentos-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Prazo no mural da oficina",
+          "question": "Aplique a cor especial ao prazo mesmo com uma regra genérica mais abaixo.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"prazo\">Até sexta-feira</p><p>Resultado na segunda</p>",
+            "css": "p { color: #172554; }"
+          },
+          "instructions": [
+            "Adicione uma regra .prazo com color #7f1d1d antes da regra p fornecida.",
+            "Mantenha a cor #172554 nos parágrafos comuns."
+          ],
+          "initialCode": "/* Adicione a regra da classe acima da regra de tipo. */\np { color: #172554; }",
+          "solutionCode": ".prazo { color: #7f1d1d; }\np { color: #172554; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Prazo com cor especial",
+                  "selector": ".prazo",
+                  "style": {
+                    "color": "rgb(127, 29, 29)"
+                  }
+                },
+                {
+                  "label": "Parágrafo comum com cor geral",
+                  "selector": "p:last-child",
+                  "style": {
+                    "color": "rgb(23, 37, 84)"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "O seletor de classe tem mais especificidade que o seletor de tipo.",
+          "explanation": "A regra p aparece depois, mas a classe continua determinando a cor do prazo."
+        }
+      ],
+      "position": 4,
+      "requires": ["css-fundamentos-03"]
+    },
+    {
+      "id": "css-fundamentos-05",
+      "title": "Desafio do mural da biblioteca",
+      "objective": "Use seletores, contraste, tipografia e cascata para organizar o mural.",
+      "skills": ["seletores", "cores", "tipografia", "cascata"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "css-fundamentos-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma alteração isolada",
+          "question": "O mural tem vários parágrafos e só um deles tem class=\"horario\". Qual seletor aplica uma cor especial somente a ele?",
+          "options": [
+            {
+              "id": "a",
+              "value": "p",
+              "label": "p",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "horario",
+              "label": "horario",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": ".horario",
+              "label": ".horario",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "value": "#horario",
+              "label": "#horario",
+              "correct": false
+            }
+          ],
+          "explanation": "O seletor .horario corresponde ao parágrafo que carrega essa classe."
+        },
+        {
+          "id": "css-fundamentos-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Altura que acompanha a fonte",
+          "question": "Complete com o valor sem unidade que faz cada linha ter uma vez e meia o tamanho da fonte.",
+          "content": ".mural p { line-height: {{blank}}; }",
+          "answer": "1.5",
+          "explanation": "O número 1.5 mantém a proporção quando o tamanho da fonte muda."
+        },
+        {
+          "id": "css-fundamentos-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Duas cores no mural",
+          "question": "Complete o seletor para destacar só o horário.",
+          "language": "css",
+          "fixture": {
+            "html": "<article class=\"mural\"><p>Plantão de leitura</p><p class=\"horario\">Às 15h</p></article>"
+          },
+          "code": ".mural p { color: #334155; }\n.mural {{blank}} { color: #7c2d12; }",
+          "answer": ".horario",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Horário destacado",
+                  "selector": ".horario",
+                  "style": {
+                    "color": "rgb(124, 45, 18)"
+                  }
+                },
+                {
+                  "label": "Outro parágrafo com a cor geral",
+                  "selector": ".mural p:first-child",
+                  "style": {
+                    "color": "rgb(51, 65, 85)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "O seletor descendente restringe a regra à classe horario dentro do mural."
+        },
+        {
+          "id": "css-fundamentos-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Mural do plantão de leitura",
+          "question": "Organize o mural em um título e dois níveis de destaque no texto.",
+          "language": "css",
+          "fixture": {
+            "html": "<article class=\"mural\">\n  <h1>Plantão de leitura</h1>\n  <p>Atendimento no balcão.</p>\n  <p class=\"horario\">Sábado, às 15h.</p>\n</article>"
+          },
+          "instructions": [
+            "Use fundo #f0fdfa no contêiner .mural.",
+            "Dê ao título tamanho de 1.5rem e cor #134e4a.",
+            "Defina nos dois parágrafos tamanho de 1rem, altura de linha 1.5 e cor #334155.",
+            "No horário, troque a cor do parágrafo por #7c2d12 e aplique peso 700."
+          ],
+          "initialCode": "/* Estilize o mural, o título, os parágrafos e o horário. */",
+          "solutionCode": ".mural { background-color: #f0fdfa; }\n.mural h1 { font-size: 1.5rem; color: #134e4a; }\n.mural p { font-size: 1rem; line-height: 1.5; color: #334155; }\n.mural .horario { color: #7c2d12; font-weight: 700; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Fundo do mural",
+                  "selector": ".mural",
+                  "style": {
+                    "background-color": "rgb(240, 253, 250)"
+                  }
+                },
+                {
+                  "label": "Título em destaque",
+                  "selector": ".mural h1",
+                  "style": {
+                    "font-size": "24px",
+                    "color": "rgb(19, 78, 74)"
+                  }
+                },
+                {
+                  "label": "Parágrafo com tipografia e cor gerais",
+                  "selector": ".mural p:not(.horario)",
+                  "style": {
+                    "font-size": "16px",
+                    "line-height": "24px",
+                    "color": "rgb(51, 65, 85)"
+                  }
+                },
+                {
+                  "label": "Horário com mesma tipografia e cor própria",
+                  "selector": ".mural .horario",
+                  "style": {
+                    "font-size": "16px",
+                    "line-height": "24px",
+                    "color": "rgb(124, 45, 18)",
+                    "font-weight": "700"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Escreva a regra compartilhada dos parágrafos antes de escrever o destaque do horário.",
+          "explanation": "Os parágrafos compartilham tamanho e altura de linha. A regra do horário altera só o peso e a cor."
+        }
+      ],
+      "position": 5,
+      "requires": ["css-fundamentos-04"]
+    }
+  ]
+}

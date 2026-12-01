@@ -3,11 +3,19 @@ import { resolveIsolatedPlaygroundOrigin } from "./playgroundOrigin";
 import type { PracticeRunner, RunnerCaseResult, RunnerRequest, RunnerResult } from "./types";
 
 const RUN_TIMEOUT_MS = 5000;
+const CSS_RUN_TIMEOUT_MS = 10000;
+
+export interface CssPreviewPreferences {
+  colorScheme: "light" | "dark";
+  reducedMotion: "no-preference" | "reduce";
+  previewWidth?: number;
+}
 
 export interface DomPlaygroundHost {
   getIframe(): HTMLIFrameElement | undefined;
   isReady(): boolean;
   waitUntilReady(timeoutMs: number): Promise<boolean>;
+  getCssPreviewPreferences?: () => CssPreviewPreferences;
 }
 
 interface PendingDomRun {
@@ -51,7 +59,10 @@ export function createDomRunner(courseId: string, host: DomPlaygroundHost): Prac
       return;
     }
     const data = event.data;
-    if (!isRecord(data) || data["type"] !== "cappyo:html-result") {
+    if (
+      !isRecord(data) ||
+      (data["type"] !== "cappyo:html-result" && data["type"] !== "cappyo:css-result")
+    ) {
       return;
     }
     if (!pending || data["requestId"] !== pending.id) {
@@ -66,12 +77,14 @@ export function createDomRunner(courseId: string, host: DomPlaygroundHost): Prac
       typeof data["durationMs"] === "number"
         ? data["durationMs"]
         : Math.round(performance.now() - current.startedAt);
+    const errorMessage = typeof data["error"] === "string" ? data["error"] : undefined;
 
     current.resolve({
       ok: data["ok"] !== false,
       passed,
       output: [],
       caseResults,
+      ...(errorMessage !== undefined ? { error: errorMessage } : {}),
       durationMs,
     });
   }
@@ -122,10 +135,13 @@ export function createDomRunner(courseId: string, host: DomPlaygroundHost): Prac
         });
       }
 
-      const checks: DomCheckSpec[] = request.domChecks ?? [];
-      const parseMode = request.parseMode ?? "fragment";
+      const isCssRun =
+        request.cssScenarios !== undefined &&
+        request.cssScenarios.length > 0 &&
+        request.cssFixture !== undefined;
       seq += 1;
-      const requestId = `dom-${String(seq)}`;
+      const requestId = `${isCssRun ? "css" : "dom"}-${String(seq)}`;
+      const timeoutMs = request.timeoutMs ?? (isCssRun ? CSS_RUN_TIMEOUT_MS : RUN_TIMEOUT_MS);
 
       return new Promise<RunnerResult>((resolve) => {
         const timer = setTimeout(() => {
@@ -136,13 +152,40 @@ export function createDomRunner(courseId: string, host: DomPlaygroundHost): Prac
               passed: false,
               output: [],
               timedOut: true,
-              error: "Tempo limite excedido ao verificar o HTML na prévia isolada.",
+              error: isCssRun
+                ? "Tempo limite excedido ao verificar o CSS na prévia isolada."
+                : "Tempo limite excedido ao verificar o HTML na prévia isolada.",
               durationMs: Math.round(performance.now() - startedAt),
             });
           }
-        }, request.timeoutMs ?? RUN_TIMEOUT_MS);
+        }, timeoutMs);
 
         pending = { id: requestId, handle: { resolve, timer, startedAt } };
+
+        if (isCssRun && request.cssFixture && request.cssScenarios) {
+          const prefs = host.getCssPreviewPreferences?.() ?? {
+            colorScheme: "light",
+            reducedMotion: "no-preference",
+          };
+          iframe.contentWindow?.postMessage(
+            {
+              type: "cappyo:css-run",
+              requestId,
+              courseId,
+              fixture: request.cssFixture,
+              css: request.code,
+              scenarios: request.cssScenarios,
+              colorScheme: prefs.colorScheme,
+              reducedMotion: prefs.reducedMotion,
+              ...(prefs.previewWidth !== undefined ? { previewWidth: prefs.previewWidth } : {}),
+            },
+            playgroundOrigin,
+          );
+          return;
+        }
+
+        const checks: DomCheckSpec[] = request.domChecks ?? [];
+        const parseMode = request.parseMode ?? "fragment";
 
         iframe.contentWindow?.postMessage(
           {

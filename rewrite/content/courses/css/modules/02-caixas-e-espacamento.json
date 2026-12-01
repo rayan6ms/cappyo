@@ -1,0 +1,840 @@
+{
+  "id": "css-caixas",
+  "title": "Caixas e espaçamento",
+  "level": "iniciante",
+  "description": "Controle como as caixas fluem, o espaço que ocupam e a distância entre elas.",
+  "position": 2,
+  "lessons": [
+    {
+      "id": "css-caixas-01",
+      "title": "Fluxo e display",
+      "objective": "Escolha entre caixas de bloco, de linha e caixas de linha com tamanho próprio.",
+      "skills": ["fluxo-normal", "display", "caixas"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-caixas-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma caixa na mesma linha",
+          "question": "Qual valor de display deixa um selo no fluxo de texto e ainda aceita uma largura explícita?",
+          "options": [
+            {
+              "id": "a",
+              "value": "inline-block",
+              "label": "inline-block",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "inline",
+              "label": "inline",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "none",
+              "label": "none",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "block",
+              "label": "block",
+              "correct": false
+            }
+          ],
+          "explanation": "inline-block ocupa uma caixa dimensionável no fluxo de linha."
+        },
+        {
+          "id": "css-caixas-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Uma nova linha para o recado",
+          "question": "Complete o valor de display para fazer o span ocupar uma linha própria como caixa de bloco.",
+          "content": ".recado { display: {{blank}}; }",
+          "answer": "block",
+          "explanation": "Uma caixa de bloco começa em uma nova linha no fluxo normal."
+        },
+        {
+          "id": "css-caixas-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Dois lembretes empilhados",
+          "question": "Faça cada span da classe lembrete começar em sua própria linha.",
+          "language": "css",
+          "fixture": {
+            "html": "<p><span class=\"lembrete\">Traga papel</span><span class=\"lembrete\">Traga cola</span></p>"
+          },
+          "code": ".lembrete { display: {{blank}}; }",
+          "answer": "block",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Primeiro lembrete em bloco",
+                  "selector": ".lembrete:first-child",
+                  "style": {
+                    "display": "block"
+                  }
+                },
+                {
+                  "label": "Segundo lembrete em bloco",
+                  "selector": ".lembrete:last-child",
+                  "style": {
+                    "display": "block"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "O display original de span é inline. A regra de classe muda como as duas caixas entram no fluxo."
+        },
+        {
+          "id": "css-caixas-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Selo na linha do catálogo",
+          "question": "Reserve uma largura para o selo sem tirá-lo da linha do nome do material.",
+          "language": "css",
+          "fixture": {
+            "html": "<p><span class=\"selo\">Novo</span> Papel reciclado</p>"
+          },
+          "instructions": [
+            "A classe selo deve usar display inline-block e ocupar 72px de largura."
+          ],
+          "initialCode": ".selo {\n  /* Defina display e largura. */\n}",
+          "solutionCode": ".selo {\n  display: inline-block;\n  inline-size: 72px;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Selo permanece no fluxo de linha",
+                  "selector": ".selo",
+                  "style": {
+                    "display": "inline-block"
+                  }
+                },
+                {
+                  "label": "Selo ocupa a largura requerida",
+                  "selector": ".selo",
+                  "rect": {
+                    "width": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "inline-block continua na linha e aceita uma dimensão.",
+          "explanation": "O selo reserva largura sem iniciar uma linha separada."
+        }
+      ],
+      "position": 1,
+      "requires": ["css-fundamentos-05"]
+    },
+    {
+      "id": "css-caixas-02",
+      "title": "Espaço interno e externo",
+      "objective": "Aplique padding dentro da caixa e margin por fora, respeitando a direção da escrita.",
+      "skills": ["padding", "margin", "propriedades-logicas"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-caixas-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Respiro dentro do cartão",
+          "question": "Qual propriedade cria espaço entre o conteúdo e a borda nos dois lados do eixo de escrita?",
+          "options": [
+            {
+              "id": "a",
+              "value": "margin-block",
+              "label": "margin-block",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "gap",
+              "label": "gap",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "border-inline",
+              "label": "border-inline",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "padding-inline",
+              "label": "padding-inline",
+              "correct": true
+            }
+          ],
+          "explanation": "padding-inline cria espaço interno nas extremidades inicial e final do eixo de escrita."
+        },
+        {
+          "id": "css-caixas-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Distância que vem depois",
+          "question": "Complete a propriedade que cria margem depois da caixa no eixo de blocos.",
+          "content": ".recibo { {{blank}}: 20px; }",
+          "answer": "margin-block-end",
+          "explanation": "Em um documento horizontal, margin-block-end cria margem abaixo da caixa."
+        },
+        {
+          "id": "css-caixas-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Respiro nas laterais",
+          "question": "Aplique 12px de espaço interno no começo e no fim do eixo de escrita.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"ficha\">Ficha de empréstimo</p>"
+          },
+          "code": ".ficha { {{blank}}: 12px; }",
+          "answer": "padding-inline",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Espaço nos dois lados da ficha",
+                  "selector": ".ficha",
+                  "style": {
+                    "padding-inline-start": "12px",
+                    "padding-inline-end": "12px"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "padding-inline aplica um valor aos dois lados lógicos quando recebe um único argumento."
+        },
+        {
+          "id": "css-caixas-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Margem de leitura nos dois sentidos",
+          "question": "Crie o mesmo recuo lógico em dois bilhetes com direções diferentes.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"bilhete\" dir=\"ltr\">Porta aberta</p>\n<p class=\"bilhete\" dir=\"rtl\" lang=\"ar\">الباب مفتوح</p>"
+          },
+          "instructions": [
+            "Na classe bilhete, use 16px de padding no início do eixo de escrita e 20px de margem no fim do eixo de blocos.",
+            "O recuo deve aparecer à esquerda no primeiro bilhete e à direita no segundo."
+          ],
+          "initialCode": "/* Escreva uma única regra para os bilhetes. */",
+          "solutionCode": ".bilhete {\n  padding-inline-start: 16px;\n  margin-block-end: 20px;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Bilhete da esquerda para a direita",
+                  "selector": ".bilhete[dir=ltr]",
+                  "style": {
+                    "padding-left": "16px",
+                    "padding-right": "0px",
+                    "margin-block-end": "20px"
+                  }
+                },
+                {
+                  "label": "Bilhete da direita para a esquerda",
+                  "selector": ".bilhete[dir=rtl]",
+                  "style": {
+                    "padding-right": "16px",
+                    "padding-left": "0px",
+                    "margin-block-end": "20px"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Use a propriedade que acompanha o início da escrita.",
+          "explanation": "O início do eixo de escrita muda de lado com dir, enquanto o fim do eixo de blocos fica abaixo nos dois bilhetes."
+        }
+      ],
+      "position": 2,
+      "requires": ["css-caixas-01"]
+    },
+    {
+      "id": "css-caixas-03",
+      "title": "Bordas e cantos",
+      "objective": "Combine espessura, traço, cor e raio para delimitar um componente.",
+      "skills": ["bordas", "cantos", "abreviacoes"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-caixas-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma borda visível",
+          "question": "Qual declaração desenha uma borda sólida azul de 2px?",
+          "options": [
+            {
+              "id": "a",
+              "value": "border-radius: 2px",
+              "label": "border-radius: 2px",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "border: 2px solid #1e40af",
+              "label": "border: 2px solid #1e40af",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "padding: 2px solid #1e40af",
+              "label": "padding: 2px solid #1e40af",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "border: 2px none #1e40af",
+              "label": "border: 2px none #1e40af",
+              "correct": false
+            }
+          ],
+          "explanation": "A abreviação border reúne espessura, estilo do traço e cor."
+        },
+        {
+          "id": "css-caixas-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Cantos arredondados",
+          "question": "Complete a propriedade que define a curvatura dos quatro cantos.",
+          "content": ".caixa { {{blank}}: 8px; }",
+          "answer": "border-radius",
+          "explanation": "Um valor em border-radius vale para os quatro cantos."
+        },
+        {
+          "id": "css-caixas-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Traço em volta da nota",
+          "question": "Complete com o estilo de traço contínuo em todos os lados da nota.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"nota\">Devoluções no balcão térreo.</p>"
+          },
+          "code": ".nota { border: 1px {{blank}} #0f766e; }",
+          "answer": "solid",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Traço sólido, fino e verde-azulado",
+                  "selector": ".nota",
+                  "style": {
+                    "border-top-style": "solid",
+                    "border-top-width": "1px",
+                    "border-top-color": "rgb(15, 118, 110)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "solid desenha uma linha contínua. A espessura e a cor completam a declaração."
+        },
+        {
+          "id": "css-caixas-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Etiqueta de material reservado",
+          "question": "Coloque uma moldura de cantos suaves em volta da etiqueta.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"reservado\">Material reservado</p>"
+          },
+          "instructions": [
+            "Use uma borda sólida de 2px na cor #7c2d12 e um raio de 8px em todos os cantos da classe reservado."
+          ],
+          "initialCode": ".reservado {\n  border: 1px solid #7c2d12;\n}",
+          "solutionCode": ".reservado {\n  border: 2px solid #7c2d12;\n  border-radius: 8px;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Os quatro lados têm a mesma borda",
+                  "selector": ".reservado",
+                  "style": {
+                    "border-top": "2px solid rgb(124, 45, 18)",
+                    "border-right": "2px solid rgb(124, 45, 18)",
+                    "border-bottom": "2px solid rgb(124, 45, 18)",
+                    "border-left": "2px solid rgb(124, 45, 18)",
+                    "border-top-left-radius": "8px",
+                    "border-top-right-radius": "8px",
+                    "border-bottom-left-radius": "8px",
+                    "border-bottom-right-radius": "8px"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Escreva a borda e a curvatura em declarações separadas.",
+          "explanation": "A borda delimita a etiqueta e a mesma curvatura é aplicada aos quatro cantos."
+        }
+      ],
+      "position": 3,
+      "requires": ["css-caixas-02"]
+    },
+    {
+      "id": "css-caixas-04",
+      "title": "Dimensões e box-sizing",
+      "objective": "Preveja a largura externa quando a caixa tem borda e preenchimento.",
+      "skills": ["modelo-de-caixa", "box-sizing", "dimensoes"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-caixas-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Quanto espaço a ficha ocupa",
+          "question": "Uma ficha com box-sizing: content-box tem largura de 160px, padding horizontal de 10px por lado e borda de 2px por lado. Qual é a largura externa?",
+          "options": [
+            {
+              "id": "a",
+              "value": "160px",
+              "label": "160px",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "170px",
+              "label": "170px",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "180px",
+              "label": "180px",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "184px",
+              "label": "184px",
+              "correct": true
+            }
+          ],
+          "explanation": "Some a largura do conteúdo, 20px de padding e 4px de borda."
+        },
+        {
+          "id": "css-caixas-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Conteúdo como referência",
+          "question": "Preencha o valor de box-sizing em que a dimensão declarada corresponde à área de conteúdo.",
+          "content": ".amostra { box-sizing: {{blank}}; }",
+          "answer": "content-box",
+          "explanation": "No modelo content-box, as bordas e o padding aumentam a dimensão externa."
+        },
+        {
+          "id": "css-caixas-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Caixa de largura previsível",
+          "question": "Faça os 180px já incluírem a borda e o preenchimento.",
+          "language": "css",
+          "fixture": {
+            "html": "<p class=\"amostra\">Papel cartão</p>"
+          },
+          "code": ".amostra { box-sizing: {{blank}}; inline-size: 180px; padding: 12px; border: 1px solid #334155; }",
+          "answer": "border-box",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "A caixa externa tem 180px",
+                  "selector": ".amostra",
+                  "rect": {
+                    "width": 180
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "border-box interpreta a dimensão declarada como a distância entre as bordas externas."
+        },
+        {
+          "id": "css-caixas-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Cartão para o escaninho",
+          "question": "Mantenha largura e altura externas fixas com espaço para proteger o texto.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"ficha\">Escaninho 14</div>"
+          },
+          "instructions": [
+            "Faça a ficha medir 240px por 80px, contando borda e padding.",
+            "Use 12px de padding em todos os lados e borda sólida de 2px na cor #334155."
+          ],
+          "initialCode": ".ficha {\n  inline-size: 240px;\n  block-size: 80px;\n}",
+          "solutionCode": ".ficha {\n  box-sizing: border-box;\n  inline-size: 240px;\n  block-size: 80px;\n  padding: 12px;\n  border: 2px solid #334155;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Medidas externas da ficha",
+                  "selector": ".ficha",
+                  "rect": {
+                    "width": 240,
+                    "height": 80
+                  }
+                },
+                {
+                  "label": "Preenchimento e bordas internos à medida",
+                  "selector": ".ficha",
+                  "style": {
+                    "box-sizing": "border-box",
+                    "padding": "12px",
+                    "border-width": "2px",
+                    "border-style": "solid",
+                    "border-color": "rgb(51, 65, 85)"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Escolha o modelo que já conta o preenchimento e as bordas quando se declara a dimensão.",
+          "explanation": "A caixa final continua com a medida pedida para o escaninho."
+        }
+      ],
+      "position": 4,
+      "requires": ["css-caixas-03"]
+    },
+    {
+      "id": "css-caixas-05",
+      "title": "Largura fluida e limite máximo",
+      "objective": "Aproveite a largura disponível com um limite que mantém a leitura confortável.",
+      "skills": ["dimensionamento-fluido", "limite-maximo", "centralizacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-caixas-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Painel estreito em telas largas",
+          "question": "Qual dupla deixa um painel ocupar o espaço disponível até o limite de 480px?",
+          "options": [
+            {
+              "id": "a",
+              "value": "inline-size: 480px e min-inline-size: 100%",
+              "label": "inline-size: 480px e min-inline-size: 100%",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "inline-size: 100% e min-inline-size: 480px",
+              "label": "inline-size: 100% e min-inline-size: 480px",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "inline-size: 100% e max-inline-size: 480px",
+              "label": "inline-size: 100% e max-inline-size: 480px",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "value": "inline-size: 100vw e block-size: 480px",
+              "label": "inline-size: 100vw e block-size: 480px",
+              "correct": false
+            }
+          ],
+          "explanation": "O valor percentual usa o espaço do contêiner. O máximo impede que a caixa passe de 480px."
+        },
+        {
+          "id": "css-caixas-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Margens que centralizam",
+          "question": "Complete o valor que distribui o espaço disponível entre as duas margens no eixo de escrita.",
+          "content": ".painel { margin-inline: {{blank}}; }",
+          "answer": "auto",
+          "explanation": "Com uma largura menor que o contêiner, as duas margens automáticas dividem o espaço que sobra."
+        },
+        {
+          "id": "css-caixas-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Limite da ficha",
+          "question": "Complete a propriedade que impede o painel de passar de 480px de largura.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"pagina\"><article class=\"painel\">Acervo, horários e reservas.</article></main>"
+          },
+          "code": ".painel { inline-size: 100%; {{blank}}: 480px; }",
+          "answer": "max-inline-size",
+          "expected": [
+            {
+              "label": "Prévia estreita",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Usa a largura disponível",
+                  "selector": ".painel",
+                  "rect": {
+                    "width": 320
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Prévia ampla",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Fica dentro do limite",
+                  "selector": ".painel",
+                  "rect": {
+                    "width": 480
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "Em uma janela estreita, 100% fica abaixo do teto. Em uma janela ampla, o teto limita a caixa."
+        },
+        {
+          "id": "css-caixas-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Painel de informações centralizado",
+          "question": "Faça o painel caber em telas estreitas e centralize-o quando sobrar espaço.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"pagina\"><article class=\"painel\">Acervo, horários e reservas.</article></main>"
+          },
+          "instructions": [
+            "Deixe o painel ocupar 100% da largura disponível, até o máximo de 480px.",
+            "Use margens automáticas no eixo de escrita para centralizar o painel."
+          ],
+          "initialCode": ".painel { inline-size: 100%; }",
+          "solutionCode": ".painel {\n  inline-size: 100%;\n  max-inline-size: 480px;\n  margin-inline: auto;\n}",
+          "tests": [
+            {
+              "label": "Prévia estreita",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Largura total em uma janela de 320px",
+                  "selector": ".painel",
+                  "rect": {
+                    "width": 320
+                  }
+                },
+                {
+                  "label": "O painel cabe na página",
+                  "selector": ".pagina",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Prévia ampla",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Painel de 480px com 160px livres de cada lado",
+                  "selector": ".painel",
+                  "rect": {
+                    "width": 480,
+                    "x": 160
+                  },
+                  "relativeTo": ".pagina"
+                }
+              ]
+            }
+          ],
+          "hint": "Declare um limite e deixe as margens dividirem o espaço restante.",
+          "explanation": "O painel não depende de um breakpoint para ficar centralizado e caber em uma tela menor."
+        }
+      ],
+      "position": 5,
+      "requires": ["css-caixas-04"]
+    },
+    {
+      "id": "css-caixas-06",
+      "title": "Desafio do cartão de evento",
+      "objective": "Combine espaçamento, borda e tamanho fluido em um cartão que cabe na página.",
+      "skills": ["modelo-de-caixa", "padding", "bordas", "dimensionamento-fluido", "centralizacao"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "css-caixas-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Largura sem sobra lateral",
+          "question": "Um cartão de largura 100% recebe borda e padding. Qual valor mantém tudo dentro da largura declarada?",
+          "options": [
+            {
+              "id": "a",
+              "value": "display: inline",
+              "label": "display: inline",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "box-sizing: border-box",
+              "label": "box-sizing: border-box",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "margin-inline: auto",
+              "label": "margin-inline: auto",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "box-sizing: content-box",
+              "label": "box-sizing: content-box",
+              "correct": false
+            }
+          ],
+          "explanation": "border-box inclui a borda e o espaço interno na largura declarada."
+        },
+        {
+          "id": "css-caixas-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Margem do cartão",
+          "question": "Complete a propriedade que centraliza um cartão de largura limitada no eixo de escrita.",
+          "content": ".cartao { {{blank}}: auto; }",
+          "answer": "margin-inline",
+          "explanation": "margin-inline com auto usa o espaço livre dos dois lados lógicos."
+        },
+        {
+          "id": "css-caixas-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Cantos do cartão do mutirão",
+          "question": "Complete o raio de 12px dos quatro cantos.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"pagina\">\n  <article class=\"cartao\">\n    <h1>Mutirão no jardim</h1>\n    <p>Encontro no portão principal às 9h.</p>\n  </article>\n</main>"
+          },
+          "code": ".cartao { border: 2px solid #166534; {{blank}}: 12px; }",
+          "answer": "border-radius",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Os cantos têm 12px de raio",
+                  "selector": ".cartao",
+                  "style": {
+                    "border-radius": "12px"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "Um único valor de border-radius é aplicado a todos os cantos."
+        },
+        {
+          "id": "css-caixas-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Cartão de convite do jardim",
+          "question": "Monte um cartão com borda, respiro interno e largura que se ajusta à janela.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"pagina\">\n  <article class=\"cartao\">\n    <h1>Mutirão no jardim</h1>\n    <p>Encontro no portão principal às 9h.</p>\n  </article>\n</main>",
+            "css": ".pagina { padding: 16px; }"
+          },
+          "instructions": [
+            "Estilize o cartão com fundo #f0fdf4, padding de 16px, borda sólida de 2px na cor #166534 e raio de 12px.",
+            "O cartão deve ocupar o espaço disponível até o máximo de 480px, contando borda e padding.",
+            "Centralize o cartão no espaço disponível."
+          ],
+          "initialCode": "/* A página já tem 16px de padding. Estilize apenas o cartão. */",
+          "solutionCode": ".cartao {\n  box-sizing: border-box;\n  inline-size: 100%;\n  max-inline-size: 480px;\n  margin-inline: auto;\n  padding: 16px;\n  border: 2px solid #166534;\n  border-radius: 12px;\n  background-color: #f0fdf4;\n}",
+          "tests": [
+            {
+              "label": "Janela estreita",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Cartão cabe entre as margens da página",
+                  "selector": ".cartao",
+                  "rect": {
+                    "width": 288,
+                    "x": 16
+                  },
+                  "relativeTo": ".pagina"
+                },
+                {
+                  "label": "Acabamento e preenchimento do cartão",
+                  "selector": ".cartao",
+                  "style": {
+                    "padding": "16px",
+                    "border-width": "2px",
+                    "border-style": "solid",
+                    "border-color": "rgb(22, 101, 52)",
+                    "border-radius": "12px",
+                    "background-color": "rgb(240, 253, 244)"
+                  }
+                },
+                {
+                  "label": "Sem estouro dentro da página",
+                  "selector": ".pagina",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Janela ampla",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Cartão centralizado com largura máxima",
+                  "selector": ".cartao",
+                  "rect": {
+                    "width": 480,
+                    "x": 160
+                  },
+                  "relativeTo": ".pagina"
+                }
+              ]
+            }
+          ],
+          "hint": "A página fornece respiro externo. No cartão, inclua a borda e o padding na dimensão medida.",
+          "explanation": "A mesma regra produz uma caixa menor em telas estreitas e limita sua largura no espaço amplo."
+        }
+      ],
+      "position": 6,
+      "requires": ["css-caixas-05"]
+    }
+  ]
+}

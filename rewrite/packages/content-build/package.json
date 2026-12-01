@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./types": "./src/types.ts",
-    "./dom": "./src/domContract.ts"
+    "./dom": "./src/domContract.ts",
+    "./css": "./src/cssContract.ts"
   },
   "scripts": {
     "content:build": "bun src/cli.ts",

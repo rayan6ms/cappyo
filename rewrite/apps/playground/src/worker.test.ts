@@ -29,6 +29,7 @@ describe("Isolated playground Worker headers and boundaries", () => {
     expect(response.headers.get("Content-Security-Policy")).toBe(PLAYGROUND_CSP);
     expect(response.headers.get("Content-Security-Policy")).toContain("connect-src 'none'");
     expect(response.headers.get("Content-Security-Policy")).toContain("form-action 'none'");
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-src 'self'");
     expect(response.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
     expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");

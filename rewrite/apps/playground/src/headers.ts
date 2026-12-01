@@ -13,7 +13,7 @@ export const PLAYGROUND_CSP = [
   "img-src 'self' data:",
   "font-src 'none'",
   "connect-src 'none'",
-  "frame-src 'none'",
+  "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

@@ -1,0 +1,1197 @@
+{
+  "id": "css-aplicado",
+  "title": "CSS aplicado a interfaces",
+  "level": "intermediario-inicial",
+  "description": "Compartilhe valores, preserve a leitura e respeite preferências de interação e aparência.",
+  "position": 5,
+  "lessons": [
+    {
+      "id": "css-aplicado-01",
+      "title": "Propriedades personalizadas",
+      "objective": "Compartilhe valores de estilo e substitua um valor só onde ele precisa mudar.",
+      "skills": ["propriedades-personalizadas", "heranca", "var"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-aplicado-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um valor que tem nome",
+          "question": "Qual declaração define uma propriedade personalizada válida?",
+          "options": [
+            {
+              "id": "a",
+              "value": "fundo: #fef3c7",
+              "label": "fundo: #fef3c7",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "$fundo: #fef3c7",
+              "label": "$fundo: #fef3c7",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "--fundo: #fef3c7",
+              "label": "--fundo: #fef3c7",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "value": "var(fundo): #fef3c7",
+              "label": "var(fundo): #fef3c7",
+              "correct": false
+            }
+          ],
+          "explanation": "Uma propriedade personalizada começa com dois hífens. Use var com o nome para ler o valor."
+        },
+        {
+          "id": "css-aplicado-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Um valor alternativo",
+          "question": "Complete o segundo argumento para usar #1e293b quando --texto estiver ausente.",
+          "content": ".nota { color: var(--texto, {{blank}}); }",
+          "answer": "#1e293b",
+          "explanation": "O segundo argumento de var é o valor de substituição quando a propriedade personalizada não fornece um valor válido para a substituição."
+        },
+        {
+          "id": "css-aplicado-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Cor herdada da publicação",
+          "question": "Complete o nome que lê o valor primário fornecido pelo contêiner.",
+          "language": "css",
+          "fixture": {
+            "html": "<section class=\"publicacao\">\n  <p class=\"nota\">Reserva confirmada</p>\n  <p class=\"nota destaque\">Último dia para retirada</p>\n</section>",
+            "css": ".publicacao { --texto: #14532d; }"
+          },
+          "code": ".nota { color: var({{blank}}, #1e293b); }",
+          "answer": "--texto",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Nota usa a cor herdada",
+                  "selector": ".nota:first-child",
+                  "style": {
+                    "color": "rgb(20, 83, 45)"
+                  }
+                },
+                {
+                  "label": "O valor também chega à segunda nota",
+                  "selector": ".nota:last-child",
+                  "style": {
+                    "color": "rgb(20, 83, 45)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "As propriedades personalizadas comuns são herdadas. var encontra o valor em .publicacao."
+        },
+        {
+          "id": "css-aplicado-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Um destaque local",
+          "question": "Faça as duas notas compartilharem a mesma regra de cor, com uma exceção para o prazo.",
+          "language": "css",
+          "fixture": {
+            "html": "<section class=\"publicacao\">\n  <p class=\"nota\">Reserva confirmada</p>\n  <p class=\"nota destaque\">Último dia para retirada</p>\n</section>",
+            "css": ".nota { color: var(--texto, #1e293b); }"
+          },
+          "instructions": [
+            "No contêiner .publicacao, defina --texto como #14532d.",
+            "Na nota .destaque, redefina --texto como #7c2d12.",
+            "A regra .nota fornecida já lê a propriedade personalizada."
+          ],
+          "initialCode": "/* Declare o valor comum e a exceção. */",
+          "solutionCode": ".publicacao { --texto: #14532d; }\n.destaque { --texto: #7c2d12; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "A nota comum herda o verde",
+                  "selector": ".nota:first-child",
+                  "style": {
+                    "--texto": "#14532d",
+                    "color": "rgb(20, 83, 45)"
+                  }
+                },
+                {
+                  "label": "A nota de prazo tem seu valor local",
+                  "selector": ".nota.destaque",
+                  "style": {
+                    "--texto": "#7c2d12",
+                    "color": "rgb(124, 45, 18)"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Defina a propriedade no elemento que precisa do valor diferente.",
+          "explanation": "A declaração de color permanece compartilhada. Cada nota resolve --texto no próprio contexto."
+        }
+      ],
+      "position": 1,
+      "requires": ["css-grid-07"]
+    },
+    {
+      "id": "css-aplicado-02",
+      "title": "Foco visível e resposta ao ponteiro",
+      "objective": "Forneça um indicador de foco por teclado e uma resposta visual ao passar o ponteiro.",
+      "skills": ["pseudo-classes", "focus-visible", "hover", "teclado"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-aplicado-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Anel ao navegar com Tab",
+          "question": "Qual pseudoclasse estiliza o foco quando o navegador considera necessário mostrá-lo, como na navegação por Tab?",
+          "options": [
+            {
+              "id": "a",
+              "value": ":hover",
+              "label": ":hover",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": ":focus-visible",
+              "label": ":focus-visible",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": ":disabled",
+              "label": ":disabled",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": ":checked",
+              "label": ":checked",
+              "correct": false
+            }
+          ],
+          "explanation": "O navegador determina quando a indicação de foco é necessária. Navegar pelo teclado é um caso comum."
+        },
+        {
+          "id": "css-aplicado-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Um anel separado do botão",
+          "question": "Complete o nome da propriedade que afasta o contorno da borda.",
+          "content": ".acao:focus-visible { outline: 3px solid #1d4ed8; {{blank}}: 3px; }",
+          "answer": "outline-offset",
+          "explanation": "outline-offset cria espaço visual entre a borda e o contorno sem alterar o layout."
+        },
+        {
+          "id": "css-aplicado-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Contorno com foco visível",
+          "question": "Complete a pseudoclasse que aciona o contorno na navegação por teclado.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"controles\"><button class=\"acao\" type=\"button\">Ver oficinas</button></div>",
+            "css": ".controles { padding: 16px; } .acao { min-block-size: 40px; padding: 8px 14px; color: #ffffff; background-color: #1e3a8a; border: 0; border-radius: 6px; font: inherit; }"
+          },
+          "code": ".acao:{{blank}} { outline: 3px solid #1d4ed8; outline-offset: 3px; }",
+          "answer": "focus-visible",
+          "expected": [
+            {
+              "label": "Após pressionar Tab",
+              "interactions": [
+                {
+                  "action": "tab"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Contorno definido na folha",
+                  "selector": ".acao",
+                  "style": {
+                    "outline-width": "3px",
+                    "outline-style": "solid",
+                    "outline-color": "rgb(29, 78, 216)",
+                    "outline-offset": "3px"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Depois de clicar com o ponteiro",
+              "interactions": [
+                {
+                  "action": "click",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Contorno de Tab não aparece nesse clique",
+                  "selector": ".acao",
+                  "style": {
+                    "outline-style": "none"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "focus-visible usa a indicação de foco do navegador para decidir quando a regra se aplica."
+        },
+        {
+          "id": "css-aplicado-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Botão de oficinas com dois estados",
+          "question": "Dê ao botão uma indicação de foco claro e uma mudança de cor ao passar o ponteiro.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"controles\"><button class=\"acao\" type=\"button\">Ver oficinas</button></div>",
+            "css": ".controles { padding: 16px; } .acao { min-block-size: 40px; padding: 8px 14px; color: #ffffff; background-color: #1e3a8a; border: 0; border-radius: 6px; font: inherit; }"
+          },
+          "instructions": [
+            "Em :focus-visible, use contorno sólido #1d4ed8 de 3px com afastamento de 3px.",
+            "Em :hover, troque o fundo por #1d4ed8 e preserve o texto branco.",
+            "Mantenha o fundo inicial #1e3a8a em repouso."
+          ],
+          "initialCode": "/* Estilize os dois estados do botão. */",
+          "solutionCode": ".acao:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }\n.acao:hover { background-color: #1d4ed8; }",
+          "tests": [
+            {
+              "label": "Sem interação",
+              "checks": [
+                {
+                  "label": "Aparência de repouso",
+                  "selector": ".acao",
+                  "style": {
+                    "background-color": "rgb(30, 58, 138)",
+                    "outline-style": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Navegação por teclado",
+              "interactions": [
+                {
+                  "action": "tab"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Foco com anel sólido e espaço externo",
+                  "selector": ".acao",
+                  "style": {
+                    "outline-width": "3px",
+                    "outline-style": "solid",
+                    "outline-color": "rgb(29, 78, 216)",
+                    "outline-offset": "3px"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Ponteiro sobre o botão",
+              "interactions": [
+                {
+                  "action": "hover",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Mudança de fundo sem perder contraste",
+                  "selector": ".acao",
+                  "style": {
+                    "background-color": "rgb(29, 78, 216)",
+                    "color": "rgb(255, 255, 255)"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Clique com o ponteiro",
+              "interactions": [
+                {
+                  "action": "click",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Clique conserva a aparência de hover",
+                  "selector": ".acao",
+                  "style": {
+                    "outline-style": "none",
+                    "background-color": "rgb(29, 78, 216)"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Escreva um seletor para cada estado. O contorno e a cor podem coexistir.",
+          "explanation": "O anel indica o foco pelo teclado e a cor responde à posição do ponteiro."
+        }
+      ],
+      "position": 2,
+      "requires": ["css-aplicado-01"]
+    },
+    {
+      "id": "css-aplicado-03",
+      "title": "Palavras longas e estouro",
+      "objective": "Permita que nomes longos quebrem dentro da coluna sem ocultar caracteres.",
+      "skills": ["overflow-wrap", "estouro", "dimensionamento-intrinseco"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-aplicado-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Armazenar o nome inteiro no cartão",
+          "question": "Qual declaração permite quebrar uma sequência sem espaços e considera a quebra ao calcular a largura mínima intrínseca?",
+          "options": [
+            {
+              "id": "a",
+              "value": "white-space: nowrap",
+              "label": "white-space: nowrap",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "overflow: hidden",
+              "label": "overflow: hidden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "text-overflow: ellipsis",
+              "label": "text-overflow: ellipsis",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "overflow-wrap: anywhere",
+              "label": "overflow-wrap: anywhere",
+              "correct": true
+            }
+          ],
+          "explanation": "anywhere permite quebrar a sequência quando necessário e conta essas oportunidades no cálculo do tamanho mínimo."
+        },
+        {
+          "id": "css-aplicado-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Propriedade de quebra",
+          "question": "Complete o nome da propriedade que pode quebrar uma sequência longa sem espaços.",
+          "content": ".nome { {{blank}}: anywhere; }",
+          "answer": "overflow-wrap",
+          "explanation": "overflow-wrap atua quando o texto não cabe nas oportunidades de quebra que já existem."
+        },
+        {
+          "id": "css-aplicado-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Nome de arquivo dentro da página",
+          "question": "Complete com o valor que deixa o nome quebrar onde for necessário.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"arquivo\"><span class=\"tipo\">TXT</span><p class=\"nome\">relatorio_anual_do_acervo_e_das_atividades_comunitarias_2027.txt</p></div>",
+            "css": ".arquivo { display: grid; grid-template-columns: 64px 1fr; gap: 8px; } .nome { margin: 0; line-height: 24px; }"
+          },
+          "code": ".nome { overflow-wrap: {{blank}}; }",
+          "answer": "anywhere",
+          "expected": [
+            {
+              "label": "Janela de 240px",
+              "viewport": {
+                "width": 240,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Quebra de palavras configurada",
+                  "selector": ".nome",
+                  "style": {
+                    "overflow-wrap": "anywhere"
+                  }
+                },
+                {
+                  "label": "Nenhum texto excede a largura do cartão",
+                  "selector": ".arquivo",
+                  "fitsInline": true
+                }
+              ]
+            }
+          ],
+          "explanation": "A quebra reduz a largura mínima necessária para o texto dentro da grade."
+        },
+        {
+          "id": "css-aplicado-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Nome longo com o tipo ao lado",
+          "question": "Mantenha o tipo do arquivo à esquerda e quebre o nome inteiro na coluna restante.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"arquivo\"><span class=\"tipo\">TXT</span><p class=\"nome\">relatorio_anual_do_acervo_e_das_atividades_comunitarias_2027.txt</p></div>",
+            "css": ".arquivo { display: grid; grid-template-columns: 64px 1fr; gap: 8px; } .nome { margin: 0; line-height: 24px; }"
+          },
+          "instructions": [
+            "Na classe nome, permita quebrar uma sequência longa quando for preciso, usando overflow-wrap: anywhere.",
+            "Preserve as duas colunas e deixe todo o nome visível, sem rolagem horizontal."
+          ],
+          "initialCode": ".nome { white-space: nowrap; }",
+          "solutionCode": ".nome { overflow-wrap: anywhere; }",
+          "tests": [
+            {
+              "label": "Na janela estreita",
+              "viewport": {
+                "width": 240,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Texto pode quebrar e fica visível",
+                  "selector": ".nome",
+                  "style": {
+                    "overflow-wrap": "anywhere",
+                    "white-space": "normal",
+                    "overflow-x": "visible"
+                  }
+                },
+                {
+                  "label": "O nome recebe a coluna restante",
+                  "selector": ".nome",
+                  "rect": {
+                    "x": 72,
+                    "y": 0,
+                    "width": 168
+                  },
+                  "relativeTo": ".arquivo"
+                },
+                {
+                  "label": "O nome cabe em sua coluna",
+                  "selector": ".nome",
+                  "fitsInline": true
+                },
+                {
+                  "label": "O arquivo cabe na largura da página",
+                  "selector": ".arquivo",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Na janela ampla",
+              "viewport": {
+                "width": 800,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Tipo e nome continuam na mesma linha",
+                  "selector": ".nome",
+                  "rect": {
+                    "x": 72,
+                    "y": 0,
+                    "width": 728,
+                    "height": 24
+                  },
+                  "relativeTo": ".arquivo"
+                }
+              ]
+            }
+          ],
+          "hint": "Mude a propriedade que controla a quebra de texto dentro de uma sequência longa.",
+          "explanation": "O nome se divide em linhas na coluna estreita e permanece inteiro em uma linha quando há espaço."
+        }
+      ],
+      "position": 3,
+      "requires": ["css-aplicado-02"]
+    },
+    {
+      "id": "css-aplicado-04",
+      "title": "Movimento opcional",
+      "objective": "Acrescente uma transição curta quando a preferência de movimento permitir.",
+      "skills": ["transicoes", "translate", "movimento-reduzido"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-aplicado-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um efeito de movimento opcional",
+          "question": "Qual consulta disponibiliza movimento só quando não foi pedida sua redução?",
+          "options": [
+            {
+              "id": "a",
+              "value": "(prefers-reduced-motion: no-preference)",
+              "label": "(prefers-reduced-motion: no-preference)",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "(prefers-reduced-motion: reduce)",
+              "label": "(prefers-reduced-motion: reduce)",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "(prefers-color-scheme: dark)",
+              "label": "(prefers-color-scheme: dark)",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "(hover: none)",
+              "label": "(hover: none)",
+              "correct": false
+            }
+          ],
+          "explanation": "no-preference permite acrescentar movimento como melhoria sobre um estado padrão estático."
+        },
+        {
+          "id": "css-aplicado-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "O que muda durante a transição",
+          "question": "Complete a propriedade individual de transformação que desloca o botão.",
+          "content": ".acao:hover { {{blank}}: 0 -4px; }",
+          "answer": "translate",
+          "explanation": "O primeiro valor controla o deslocamento horizontal e o segundo, o vertical."
+        },
+        {
+          "id": "css-aplicado-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Transição com preferência respeitada",
+          "question": "Complete o nome da característica de mídia que lê a preferência de movimento.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"controles\"><button class=\"acao\" type=\"button\">Ver oficinas</button></div>",
+            "css": ".controles { padding: 16px; } .acao { min-block-size: 40px; padding: 8px 14px; color: #ffffff; background-color: #1e3a8a; border: 0; border-radius: 6px; font: inherit; }"
+          },
+          "code": "@media ({{blank}}: no-preference) {\n  .acao { transition: translate 160ms ease-out; }\n}",
+          "answer": "prefers-reduced-motion",
+          "expected": [
+            {
+              "label": "Movimento permitido",
+              "checks": [
+                {
+                  "label": "Transição de deslocamento",
+                  "selector": ".acao",
+                  "style": {
+                    "transition-property": "translate",
+                    "transition-duration": "0.16s"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Movimento reduzido",
+              "media": {
+                "reducedMotion": "reduce"
+              },
+              "checks": [
+                {
+                  "label": "Duração volta ao padrão estático",
+                  "selector": ".acao",
+                  "style": {
+                    "transition-duration": "0s"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "A transição existe só dentro da consulta para quem não pediu movimento reduzido."
+        },
+        {
+          "id": "css-aplicado-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Botão que se move só com movimento permitido",
+          "question": "Acrescente um deslocamento curto ao botão e preserve a resposta de cor nas duas preferências.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"controles\"><button class=\"acao\" type=\"button\">Ver oficinas</button></div>",
+            "css": ".controles { padding: 16px; } .acao { min-block-size: 40px; padding: 8px 14px; color: #ffffff; background-color: #1e3a8a; border: 0; border-radius: 6px; font: inherit; }"
+          },
+          "instructions": [
+            "Sempre que o ponteiro passar sobre o botão, troque o fundo para #1d4ed8.",
+            "Só com prefers-reduced-motion: no-preference, desloque o botão em 4px para cima no hover, usando translate.",
+            "Nesse mesmo cenário, use uma transição de 160ms com ease-out apenas para translate."
+          ],
+          "initialCode": ".acao:hover { background-color: #1d4ed8; }",
+          "solutionCode": ".acao:hover { background-color: #1d4ed8; }\n@media (prefers-reduced-motion: no-preference) {\n  .acao { transition: translate 160ms ease-out; }\n  .acao:hover { translate: 0 -4px; }\n}",
+          "tests": [
+            {
+              "label": "Ponteiro sobre o botão com movimento permitido",
+              "interactions": [
+                {
+                  "action": "hover",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Cor e transição do deslocamento",
+                  "selector": ".acao",
+                  "style": {
+                    "background-color": "rgb(29, 78, 216)",
+                    "transition-property": "translate",
+                    "transition-duration": "0.16s",
+                    "transition-timing-function": "ease-out"
+                  }
+                },
+                {
+                  "label": "Botão termina 4px acima da posição inicial",
+                  "selector": ".acao",
+                  "rect": {
+                    "y": 12
+                  },
+                  "relativeTo": ".controles"
+                }
+              ]
+            },
+            {
+              "label": "Ponteiro sobre o botão com movimento reduzido",
+              "media": {
+                "reducedMotion": "reduce"
+              },
+              "interactions": [
+                {
+                  "action": "hover",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "A resposta de cor continua imediata",
+                  "selector": ".acao",
+                  "style": {
+                    "background-color": "rgb(29, 78, 216)",
+                    "transition-duration": "0s"
+                  }
+                },
+                {
+                  "label": "Botão conserva a posição inicial",
+                  "selector": ".acao",
+                  "rect": {
+                    "y": 16
+                  },
+                  "relativeTo": ".controles"
+                }
+              ]
+            }
+          ],
+          "hint": "Coloque a mudança de cor fora da consulta e o deslocamento dentro dela.",
+          "explanation": "A interação continua visível em ambas as preferências. O deslocamento fica reservado a quem permite movimento."
+        }
+      ],
+      "position": 4,
+      "requires": ["css-aplicado-03"]
+    },
+    {
+      "id": "css-aplicado-05",
+      "title": "Tema claro e tema escuro",
+      "objective": "Adapte a dupla de cores usada pela interface à preferência da pessoa.",
+      "skills": ["preferencias-de-tema", "cores", "contraste", "color-scheme"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-aplicado-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Cores próprias para o tema escuro",
+          "question": "Qual condição permite aplicar uma paleta personalizada quando a pessoa prefere tema escuro?",
+          "options": [
+            {
+              "id": "a",
+              "value": "(color: dark)",
+              "label": "(color: dark)",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "(prefers-color-scheme: dark)",
+              "label": "(prefers-color-scheme: dark)",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "(forced-colors: none)",
+              "label": "(forced-colors: none)",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "(prefers-reduced-motion: dark)",
+              "label": "(prefers-reduced-motion: dark)",
+              "correct": false
+            }
+          ],
+          "explanation": "prefers-color-scheme consulta a preferência de aparência informada ao navegador."
+        },
+        {
+          "id": "css-aplicado-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Aparência dos controles nativos",
+          "question": "Complete a propriedade que anuncia que a página aceita o esquema claro e o escuro.",
+          "content": ":root { {{blank}}: light dark; }",
+          "answer": "color-scheme",
+          "explanation": "color-scheme permite que o navegador adapte controles nativos ao esquema de cor usado."
+        },
+        {
+          "id": "css-aplicado-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Texto claro no painel escuro",
+          "question": "Complete a condição para ativar a paleta escura pela preferência da pessoa.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"painel\">\n  <h1>Leituras de hoje</h1>\n  <label for=\"lembrar\"><input id=\"lembrar\" type=\"checkbox\"> Lembrar desta lista</label>\n</main>",
+            "css": ".painel { color: #172554; background-color: #f8fafc; }"
+          },
+          "code": "@media (prefers-color-scheme: {{blank}}) {\n  .painel { color: #f8fafc; background-color: #111827; }\n}",
+          "answer": "dark",
+          "expected": [
+            {
+              "label": "Com preferência clara",
+              "checks": [
+                {
+                  "label": "Paleta inicial mantida",
+                  "selector": ".painel",
+                  "style": {
+                    "color": "rgb(23, 37, 84)",
+                    "background-color": "rgb(248, 250, 252)"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Com preferência escura",
+              "media": {
+                "colorScheme": "dark"
+              },
+              "checks": [
+                {
+                  "label": "Texto claro e fundo escuro",
+                  "selector": ".painel",
+                  "style": {
+                    "color": "rgb(248, 250, 252)",
+                    "background-color": "rgb(17, 24, 39)"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "A consulta deixa a folha definir cores do conteúdo para o esquema escolhido."
+        },
+        {
+          "id": "css-aplicado-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Lista de leitura nos dois temas",
+          "question": "Dê à lista uma dupla de cores clara e outra escura e permita que o navegador adapte a caixa de marcação.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"painel\">\n  <h1>Leituras de hoje</h1>\n  <label for=\"lembrar\"><input id=\"lembrar\" type=\"checkbox\"> Lembrar desta lista</label>\n</main>"
+          },
+          "instructions": [
+            "Na raiz, declare suporte a light dark com color-scheme.",
+            "Use no painel texto #172554 e fundo #f8fafc por padrão.",
+            "Quando houver preferência escura, use texto #f8fafc e fundo #111827."
+          ],
+          "initialCode": ".painel { color: #172554; background-color: #f8fafc; }",
+          "solutionCode": ":root { color-scheme: light dark; }\n.painel { color: #172554; background-color: #f8fafc; }\n@media (prefers-color-scheme: dark) {\n  .painel { color: #f8fafc; background-color: #111827; }\n}",
+          "tests": [
+            {
+              "label": "Tema claro",
+              "checks": [
+                {
+                  "label": "Par claro de cores",
+                  "selector": ".painel",
+                  "style": {
+                    "color": "rgb(23, 37, 84)",
+                    "background-color": "rgb(248, 250, 252)"
+                  }
+                },
+                {
+                  "label": "Controle herda suporte aos dois esquemas",
+                  "selector": "#lembrar",
+                  "style": {
+                    "color-scheme": "light dark"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Tema escuro",
+              "media": {
+                "colorScheme": "dark"
+              },
+              "checks": [
+                {
+                  "label": "Par escuro de cores",
+                  "selector": ".painel",
+                  "style": {
+                    "color": "rgb(248, 250, 252)",
+                    "background-color": "rgb(17, 24, 39)"
+                  }
+                },
+                {
+                  "label": "Raiz declara suporte aos dois esquemas",
+                  "selector": "html",
+                  "style": {
+                    "color-scheme": "light dark"
+                  }
+                }
+              ]
+            }
+          ],
+          "hint": "Defina a paleta inicial fora da consulta. Depois, trate a aparência dos controles e a paleta escura.",
+          "explanation": "A paleta do painel é definida pela folha e o navegador usa o esquema declarado para os controles nativos."
+        }
+      ],
+      "position": 5,
+      "requires": ["css-aplicado-04"]
+    },
+    {
+      "id": "css-aplicado-06",
+      "title": "Desafio da página do clube de leitura",
+      "objective": "Integre grade responsiva, paletas, navegação por teclado e movimento opcional.",
+      "skills": [
+        "grid",
+        "propriedades-personalizadas",
+        "focus-visible",
+        "preferencias-de-tema",
+        "movimento-reduzido"
+      ],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "css-aplicado-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma cor de interface reutilizável",
+          "question": "Qual recurso permite que dois componentes usem a mesma cor nomeada, com uma redefinição no tema escuro?",
+          "options": [
+            {
+              "id": "a",
+              "value": "Uma propriedade personalizada consultada com var()",
+              "label": "Uma propriedade personalizada consultada com var()",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "Uma borda sem cor definida",
+              "label": "Uma borda sem cor definida",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "Uma regra aplicada apenas no hover",
+              "label": "Uma regra aplicada apenas no hover",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "Um valor fixo em px",
+              "label": "Um valor fixo em px",
+              "correct": false
+            }
+          ],
+          "explanation": "A propriedade personalizada mantém um valor compartilhado que pode mudar em um único lugar."
+        },
+        {
+          "id": "css-aplicado-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Indicador ao navegar por teclado",
+          "question": "Complete a pseudoclasse que permite aplicar o contorno conforme a indicação de foco do navegador.",
+          "content": ".acao:{{blank}} { outline: 3px solid var(--anel); }",
+          "answer": "focus-visible",
+          "explanation": "O contorno de foco fica disponível quando a pessoa navega até o botão com o teclado."
+        },
+        {
+          "id": "css-aplicado-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Cartões com vão e colunas flexíveis",
+          "question": "Complete o valor de repeat que recolhe colunas vazias no catálogo.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"clube\">\n  <h1>Clube de leitura</h1>\n  <section class=\"trilha\" aria-label=\"Encontros disponíveis\">\n    <article>Contos do mar</article>\n    <article>Ilustração e leitura</article>\n    <article>Poesia no pátio</article>\n  </section>\n  <div class=\"controles\"><button class=\"acao\" type=\"button\">Ver agenda</button></div>\n</main>",
+            "css": ".clube { padding: 16px; }\n.clube h1 { margin-block-start: 0; }\n.trilha article { box-sizing: border-box; min-block-size: 72px; padding: 12px; border: 1px solid currentColor; border-radius: 8px; }\n.controles { padding-block-start: 16px; }\n.acao { min-block-size: 40px; padding: 8px 14px; border: 0; border-radius: 6px; font: inherit; }"
+          },
+          "code": ".trilha { display: grid; gap: 16px; grid-template-columns: repeat({{blank}}, minmax(200px, 1fr)); }",
+          "answer": "auto-fit",
+          "expected": [
+            {
+              "label": "Janela com espaço para uma quarta coluna",
+              "viewport": {
+                "width": 1000,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Três cartões dividem a largura disponível",
+                  "selector": ".trilha article:last-child",
+                  "rect": {
+                    "width": 312,
+                    "x": 656,
+                    "y": 0
+                  },
+                  "relativeTo": ".trilha"
+                }
+              ]
+            }
+          ],
+          "explanation": "Os três encontros usam todo o espaço. Uma quarta trilha vazia não precisa reservar largura."
+        },
+        {
+          "id": "css-aplicado-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Interface do clube de leitura",
+          "question": "Entregue a versão inicial do catálogo para diferentes tamanhos e preferências.",
+          "language": "css",
+          "fixture": {
+            "html": "<main class=\"clube\">\n  <h1>Clube de leitura</h1>\n  <section class=\"trilha\" aria-label=\"Encontros disponíveis\">\n    <article>Contos do mar</article>\n    <article>Ilustração e leitura</article>\n    <article>Poesia no pátio</article>\n  </section>\n  <div class=\"controles\"><button class=\"acao\" type=\"button\">Ver agenda</button></div>\n</main>",
+            "css": ".clube { padding: 16px; }\n.clube h1 { margin-block-start: 0; }\n.trilha article { box-sizing: border-box; min-block-size: 72px; padding: 12px; border: 1px solid currentColor; border-radius: 8px; }\n.controles { padding-block-start: 16px; }\n.acao { min-block-size: 40px; padding: 8px 14px; border: 0; border-radius: 6px; font: inherit; }"
+          },
+          "instructions": [
+            "Faça .trilha usar Grid com vão de 16px e colunas automáticas de 200px a 1fr. Quando houver menos de 200px disponíveis, deixe a coluna usar só o espaço disponível.",
+            "Use propriedades personalizadas para fundo, texto e contorno de foco. Na raiz, declare color-scheme: light dark.",
+            "No tema claro, use fundo #f8fafc, texto #172554 e contorno #1d4ed8. No escuro, use fundo #111827, texto #f8fafc e contorno #fbbf24.",
+            "No botão, use fundo #115e59 e texto #ffffff nos dois temas. Adicione contorno sólido de 3px e afastamento de 3px em :focus-visible.",
+            "Só com movimento permitido, desloque o botão 4px para cima no hover e use uma transição de 160ms com ease-out para translate."
+          ],
+          "initialCode": "/* Estilize a grade, os temas e os estados do botão. */",
+          "solutionCode": ":root {\n  color-scheme: light dark;\n  --fundo: #f8fafc;\n  --texto: #172554;\n  --anel: #1d4ed8;\n}\n@media (prefers-color-scheme: dark) {\n  :root { --fundo: #111827; --texto: #f8fafc; --anel: #fbbf24; }\n}\n.clube { background-color: var(--fundo); color: var(--texto); }\n.trilha {\n  display: grid;\n  gap: 16px;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));\n}\n.acao { background-color: #115e59; color: #ffffff; }\n.acao:focus-visible { outline: 3px solid var(--anel); outline-offset: 3px; }\n@media (prefers-reduced-motion: no-preference) {\n  .acao { transition: translate 160ms ease-out; }\n  .acao:hover { translate: 0 -4px; }\n}",
+          "tests": [
+            {
+              "label": "Janela estreita, tema claro e foco por Tab",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "interactions": [
+                {
+                  "action": "tab"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Cores do tema claro e suporte a esquemas",
+                  "selector": ".clube",
+                  "style": {
+                    "color": "rgb(23, 37, 84)",
+                    "background-color": "rgb(248, 250, 252)",
+                    "color-scheme": "light dark"
+                  }
+                },
+                {
+                  "label": "Vão uniforme e grade ativa",
+                  "selector": ".trilha",
+                  "style": {
+                    "display": "grid",
+                    "row-gap": "16px",
+                    "column-gap": "16px"
+                  }
+                },
+                {
+                  "label": "O primeiro cartão ocupa uma coluna inteira",
+                  "selector": ".trilha article:first-child",
+                  "rect": {
+                    "width": 288,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".trilha"
+                },
+                {
+                  "label": "O segundo cartão desce",
+                  "selector": ".trilha article:nth-child(2)",
+                  "rect": {
+                    "width": 288,
+                    "x": 0,
+                    "y": 88
+                  },
+                  "relativeTo": ".trilha"
+                },
+                {
+                  "label": "Foco claro em volta do botão",
+                  "selector": ".acao",
+                  "style": {
+                    "outline-color": "rgb(29, 78, 216)",
+                    "outline-offset": "3px",
+                    "outline-style": "solid",
+                    "outline-width": "3px",
+                    "color": "rgb(255, 255, 255)",
+                    "background-color": "rgb(17, 94, 89)"
+                  }
+                },
+                {
+                  "label": "O catálogo cabe na janela",
+                  "selector": ".clube",
+                  "fitsInline": true
+                }
+              ]
+            },
+            {
+              "label": "Janela ampla, tema escuro e foco por Tab",
+              "viewport": {
+                "width": 832,
+                "height": 600
+              },
+              "media": {
+                "colorScheme": "dark"
+              },
+              "interactions": [
+                {
+                  "action": "tab"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Cores do tema escuro",
+                  "selector": ".clube",
+                  "style": {
+                    "color": "rgb(248, 250, 252)",
+                    "background-color": "rgb(17, 24, 39)"
+                  }
+                },
+                {
+                  "label": "O segundo cartão está na segunda coluna",
+                  "selector": ".trilha article:nth-child(2)",
+                  "rect": {
+                    "width": 256,
+                    "x": 272,
+                    "y": 0
+                  },
+                  "relativeTo": ".trilha"
+                },
+                {
+                  "label": "O terceiro cartão está na terceira coluna",
+                  "selector": ".trilha article:last-child",
+                  "rect": {
+                    "width": 256,
+                    "x": 544,
+                    "y": 0
+                  },
+                  "relativeTo": ".trilha"
+                },
+                {
+                  "label": "Anel de foco adaptado ao escuro",
+                  "selector": ".acao",
+                  "style": {
+                    "outline-color": "rgb(251, 191, 36)",
+                    "outline-offset": "3px",
+                    "outline-style": "solid",
+                    "outline-width": "3px",
+                    "color": "rgb(255, 255, 255)",
+                    "background-color": "rgb(17, 94, 89)"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Ponteiro sobre o botão com movimento permitido",
+              "interactions": [
+                {
+                  "action": "hover",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Deslocamento com transição curta",
+                  "selector": ".acao",
+                  "style": {
+                    "transition-property": "translate",
+                    "transition-duration": "0.16s",
+                    "transition-timing-function": "ease-out"
+                  }
+                },
+                {
+                  "label": "Botão sobe 4px",
+                  "selector": ".acao",
+                  "rect": {
+                    "y": 12
+                  },
+                  "relativeTo": ".controles"
+                }
+              ]
+            },
+            {
+              "label": "Ponteiro sobre o botão com movimento reduzido",
+              "media": {
+                "reducedMotion": "reduce"
+              },
+              "interactions": [
+                {
+                  "action": "hover",
+                  "selector": ".acao"
+                }
+              ],
+              "checks": [
+                {
+                  "label": "Botão sem transição de movimento",
+                  "selector": ".acao",
+                  "style": {
+                    "transition-duration": "0s"
+                  }
+                },
+                {
+                  "label": "Botão permanece no mesmo lugar",
+                  "selector": ".acao",
+                  "rect": {
+                    "y": 16
+                  },
+                  "relativeTo": ".controles"
+                }
+              ]
+            },
+            {
+              "label": "Janela menor que uma coluna de 200px",
+              "viewport": {
+                "width": 192,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Cartão encolhe junto com o contêiner",
+                  "selector": ".trilha article:first-child",
+                  "rect": {
+                    "width": 160,
+                    "x": 0
+                  },
+                  "relativeTo": ".trilha"
+                },
+                {
+                  "label": "A grade cabe em uma coluna estreita",
+                  "selector": ".trilha",
+                  "fitsInline": true
+                }
+              ]
+            }
+          ],
+          "hint": "Valide a grade em duas larguras primeiro. Depois, defina as cores compartilhadas e trate os estados do botão.",
+          "explanation": "A folha conserva a sequência dos encontros e mantém o foco legível nas duas paletas. A consulta de movimento limita o efeito sem alterar a estrutura."
+        }
+      ],
+      "position": 6,
+      "requires": ["css-aplicado-05"]
+    }
+  ]
+}

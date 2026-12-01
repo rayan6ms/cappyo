@@ -1,0 +1,822 @@
+{
+  "id": "css-flexbox",
+  "title": "Layout com Flexbox",
+  "level": "iniciante",
+  "description": "Organize elementos em um eixo e controle direção, alinhamento e quebra de linha.",
+  "position": 3,
+  "lessons": [
+    {
+      "id": "css-flexbox-01",
+      "title": "Direção do eixo principal",
+      "objective": "Crie um contêiner flex e escolha como seus itens se distribuem.",
+      "skills": ["flexbox", "eixo-principal", "direcao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-flexbox-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um grupo em uma direção",
+          "question": "Qual declaração cria um contêiner Flexbox?",
+          "options": [
+            {
+              "id": "a",
+              "value": "display: grid",
+              "label": "display: grid",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "position: relative",
+              "label": "position: relative",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "display: inline-block",
+              "label": "display: inline-block",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "display: flex",
+              "label": "display: flex",
+              "correct": true
+            }
+          ],
+          "explanation": "display: flex faz os filhos diretos participarem do layout flexível."
+        },
+        {
+          "id": "css-flexbox-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Direção do eixo principal",
+          "question": "Complete a propriedade que define se o eixo principal do Flexbox segue em linha ou em coluna.",
+          "content": ".menu { display: flex; {{blank}}: column; }",
+          "answer": "flex-direction",
+          "explanation": "flex-direction escolhe a direção em que os itens flexíveis avançam."
+        },
+        {
+          "id": "css-flexbox-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Empilhe os atalhos",
+          "question": "Mude o contêiner flex para distribuir os links em coluna.",
+          "language": "css",
+          "fixture": {
+            "html": "<nav class=\"links\" aria-label=\"Acervo\"><a href=\"#livros\">Livros</a><a href=\"#revistas\">Revistas</a></nav>\n<main><h1>Acervo</h1><h2 id=\"livros\">Livros</h2><h2 id=\"revistas\">Revistas</h2></main>"
+          },
+          "code": ".links { display: flex; flex-direction: {{blank}}; }",
+          "answer": "column",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Links usam o eixo de bloco",
+                  "selector": ".links",
+                  "style": {
+                    "display": "flex",
+                    "flex-direction": "column"
+                  }
+                }
+              ]
+            }
+          ],
+          "explanation": "Em column, cada novo item avança no eixo de blocos."
+        },
+        {
+          "id": "css-flexbox-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Menu de coleções",
+          "question": "Empilhe os dois links do menu, mantendo a ordem em que aparecem no HTML.",
+          "language": "css",
+          "fixture": {
+            "html": "<nav class=\"links\" aria-label=\"Acervo\"><a href=\"#livros\">Livros</a><a href=\"#revistas\">Revistas</a></nav>\n<main><h1>Acervo</h1><h2 id=\"livros\">Livros</h2><h2 id=\"revistas\">Revistas</h2></main>",
+            "css": ".links a { display: block; block-size: 32px; }"
+          },
+          "instructions": [
+            "Faça .links usar Flexbox em coluna, sem espaço adicional entre os links."
+          ],
+          "initialCode": ".links { display: flex; }",
+          "solutionCode": ".links {\n  display: flex;\n  flex-direction: column;\n}",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Flexbox em coluna",
+                  "selector": ".links",
+                  "style": {
+                    "display": "flex",
+                    "flex-direction": "column"
+                  }
+                },
+                {
+                  "label": "Livros vem no início do menu",
+                  "selector": ".links a:first-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".links"
+                },
+                {
+                  "label": "Revistas começa logo abaixo de Livros",
+                  "selector": ".links a:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 32
+                  },
+                  "relativeTo": ".links"
+                }
+              ]
+            }
+          ],
+          "hint": "A direção padrão do Flexbox é row. Mude a direção para empilhar os links.",
+          "explanation": "O layout preserva a sequência do HTML e muda o eixo principal."
+        }
+      ],
+      "position": 1,
+      "requires": ["css-caixas-06"]
+    },
+    {
+      "id": "css-flexbox-02",
+      "title": "Distribuição no eixo principal",
+      "objective": "Use justify-content para distribuir o espaço livre entre itens flexíveis.",
+      "skills": ["flexbox", "eixo-principal", "justify-content"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-flexbox-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Itens nos extremos",
+          "question": "Em uma linha com dois itens e espaço livre, qual valor mantém o primeiro no começo e o último no fim?",
+          "options": [
+            {
+              "id": "a",
+              "value": "center",
+              "label": "center",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "space-between",
+              "label": "space-between",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "value": "space-around",
+              "label": "space-around",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "flex-end",
+              "label": "flex-end",
+              "correct": false
+            }
+          ],
+          "explanation": "space-between concentra o espaço livre entre os itens."
+        },
+        {
+          "id": "css-flexbox-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Alinhamento ao fim do eixo",
+          "question": "Complete o valor de justify-content que agrupa os itens no fim do eixo principal.",
+          "content": ".faixa { display: flex; justify-content: {{blank}}; }",
+          "answer": "flex-end",
+          "explanation": "flex-end coloca o grupo de itens junto à extremidade final do eixo principal."
+        },
+        {
+          "id": "css-flexbox-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Dois atalhos no centro",
+          "question": "Complete a propriedade que centraliza o grupo de atalhos no eixo principal.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"faixa\"><div class=\"acao\">Buscar</div><div class=\"acao\">Reservar</div></div>",
+            "css": ".faixa { display: flex; inline-size: 320px; } .acao { inline-size: 80px; }"
+          },
+          "code": ".faixa { {{blank}}: center; }",
+          "answer": "justify-content",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "O grupo começa depois de 80px de espaço livre",
+                  "selector": ".acao:first-child",
+                  "rect": {
+                    "x": 80
+                  },
+                  "relativeTo": ".faixa"
+                },
+                {
+                  "label": "O segundo atalho começa junto ao primeiro",
+                  "selector": ".acao:last-child",
+                  "rect": {
+                    "x": 160
+                  },
+                  "relativeTo": ".faixa"
+                }
+              ]
+            }
+          ],
+          "explanation": "justify-content: center divide o espaço livre antes e depois do conjunto."
+        },
+        {
+          "id": "css-flexbox-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Extremos do balcão",
+          "question": "Distribua dois atalhos nas extremidades de uma faixa usando o eixo principal.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"faixa\"><div class=\"acao\">Buscar</div><div class=\"acao\">Reservar</div></div>",
+            "css": ".faixa { display: flex; inline-size: 320px; } .acao { inline-size: 80px; }"
+          },
+          "instructions": [
+            "Coloque o primeiro atalho no início e o segundo no fim com justify-content.",
+            "Mantenha a largura de 80px de cada atalho."
+          ],
+          "initialCode": ".faixa { justify-content: center; }",
+          "solutionCode": ".faixa { justify-content: space-between; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Faixa distribui espaço entre os atalhos",
+                  "selector": ".faixa",
+                  "style": {
+                    "justify-content": "space-between"
+                  }
+                },
+                {
+                  "label": "Primeiro atalho encostado no início",
+                  "selector": ".acao:first-child",
+                  "rect": {
+                    "x": 0,
+                    "width": 80
+                  },
+                  "relativeTo": ".faixa"
+                },
+                {
+                  "label": "Segundo atalho encostado no fim",
+                  "selector": ".acao:last-child",
+                  "rect": {
+                    "x": 240,
+                    "width": 80
+                  },
+                  "relativeTo": ".faixa"
+                }
+              ]
+            }
+          ],
+          "hint": "O espaço livre deve ficar entre os dois itens.",
+          "explanation": "A largura dos itens permanece igual e o espaço entre eles se ajusta ao contêiner."
+        }
+      ],
+      "position": 2,
+      "requires": ["css-flexbox-01"]
+    },
+    {
+      "id": "css-flexbox-03",
+      "title": "Alinhamento no eixo transversal",
+      "objective": "Alinhe itens de tamanhos distintos no eixo perpendicular ao principal.",
+      "skills": ["flexbox", "eixo-transversal", "align-items"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-flexbox-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Centro vertical de uma linha flex",
+          "question": "Em uma linha flex horizontal, qual propriedade centraliza seus itens verticalmente com o valor center?",
+          "options": [
+            {
+              "id": "a",
+              "value": "justify-content",
+              "label": "justify-content",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "text-align",
+              "label": "text-align",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "align-items",
+              "label": "align-items",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "value": "grid-template-rows",
+              "label": "grid-template-rows",
+              "correct": false
+            }
+          ],
+          "explanation": "align-items ajusta o alinhamento de cada item no eixo transversal."
+        },
+        {
+          "id": "css-flexbox-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Tamanho automático no eixo transversal",
+          "question": "Complete o valor que estica itens flex com tamanho transversal automático e margens fixas.",
+          "content": ".linha { display: flex; align-items: {{blank}}; }",
+          "answer": "stretch",
+          "explanation": "stretch usa o tamanho disponível da linha flexível para os itens elegíveis."
+        },
+        {
+          "id": "css-flexbox-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Número na mesma altura do rótulo",
+          "question": "Centralize o rótulo e o número em relação à altura da faixa.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"linha\"><div class=\"rotulo\">Vagas</div><div class=\"valor\">12</div></div>",
+            "css": ".linha { display: flex; block-size: 80px; } .rotulo { block-size: 24px; } .valor { block-size: 40px; }"
+          },
+          "code": ".linha { align-items: {{blank}}; }",
+          "answer": "center",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Rótulo centralizado verticalmente",
+                  "selector": ".rotulo",
+                  "rect": {
+                    "y": 28
+                  },
+                  "relativeTo": ".linha"
+                },
+                {
+                  "label": "Número centralizado verticalmente",
+                  "selector": ".valor",
+                  "rect": {
+                    "y": 20
+                  },
+                  "relativeTo": ".linha"
+                }
+              ]
+            }
+          ],
+          "explanation": "Os itens de tamanhos diferentes têm seus centros na mesma altura."
+        },
+        {
+          "id": "css-flexbox-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Fim da faixa de vagas",
+          "question": "Alinhe as duas caixas pela extremidade inferior dentro da faixa.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"linha\"><div class=\"rotulo\">Vagas</div><div class=\"valor\">12</div></div>",
+            "css": ".linha { display: flex; block-size: 80px; } .rotulo { block-size: 24px; } .valor { block-size: 40px; }"
+          },
+          "instructions": [
+            "Na classe linha, ajuste align-items para alinhar os itens ao fim do eixo transversal.",
+            "Mantenha as alturas de 24px e 40px."
+          ],
+          "initialCode": ".linha { align-items: center; }",
+          "solutionCode": ".linha { align-items: flex-end; }",
+          "tests": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "O rótulo termina junto à base da faixa",
+                  "selector": ".rotulo",
+                  "rect": {
+                    "y": 56,
+                    "height": 24
+                  },
+                  "relativeTo": ".linha"
+                },
+                {
+                  "label": "O valor também termina junto à base",
+                  "selector": ".valor",
+                  "rect": {
+                    "y": 40,
+                    "height": 40
+                  },
+                  "relativeTo": ".linha"
+                }
+              ]
+            }
+          ],
+          "hint": "O eixo transversal de uma linha horizontal é vertical.",
+          "explanation": "Os dois itens terminam no mesmo ponto apesar das alturas diferentes."
+        }
+      ],
+      "position": 3,
+      "requires": ["css-flexbox-02"]
+    },
+    {
+      "id": "css-flexbox-04",
+      "title": "Quebra e espaçamento",
+      "objective": "Permita que itens passem à linha seguinte e use gap entre eles.",
+      "skills": ["flexbox", "flex-wrap", "gap"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "css-flexbox-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Quebrar em telas estreitas",
+          "question": "Qual declaração permite que os itens flex desçam quando não couberem na linha?",
+          "options": [
+            {
+              "id": "a",
+              "value": "flex-direction: row",
+              "label": "flex-direction: row",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "value": "justify-content: start",
+              "label": "justify-content: start",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "flex-wrap: nowrap",
+              "label": "flex-wrap: nowrap",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "flex-wrap: wrap",
+              "label": "flex-wrap: wrap",
+              "correct": true
+            }
+          ],
+          "explanation": "wrap permite criar uma nova linha sem reduzir os itens além do tamanho previsto."
+        },
+        {
+          "id": "css-flexbox-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Distância entre caixas",
+          "question": "Complete a propriedade que define a mesma distância entre linhas e colunas de itens flex.",
+          "content": ".temas { display: flex; {{blank}}: 12px; }",
+          "answer": "gap",
+          "explanation": "Um valor em gap define tanto o espaço entre linhas quanto o espaço entre itens da mesma linha."
+        },
+        {
+          "id": "css-flexbox-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Temas em duas linhas",
+          "question": "Complete a regra que deixa o terceiro tema passar à linha seguinte.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"temas\"><div class=\"tema\">Plantio</div><div class=\"tema\">Irrigação</div><div class=\"tema\">Colheita</div></div>",
+            "css": ".temas { display: flex; max-inline-size: 280px; } .tema { flex: 0 0 108px; block-size: 32px; }"
+          },
+          "code": ".temas { flex-wrap: {{blank}}; gap: 12px; }",
+          "answer": "wrap",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "O segundo tema fica na primeira linha com espaço de 12px",
+                  "selector": ".tema:nth-child(2)",
+                  "rect": {
+                    "x": 120,
+                    "y": 0
+                  },
+                  "relativeTo": ".temas"
+                },
+                {
+                  "label": "O terceiro tema inicia a segunda linha",
+                  "selector": ".tema:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 44
+                  },
+                  "relativeTo": ".temas"
+                }
+              ]
+            }
+          ],
+          "explanation": "Três itens de 108px mais dois espaços não cabem em 280px. Com wrap, o terceiro desce."
+        },
+        {
+          "id": "css-flexbox-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Etiquetas que cabem no catálogo",
+          "question": "Permita que os temas do catálogo mudem de linha sem ultrapassar o contêiner.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"temas\"><div class=\"tema\">Plantio</div><div class=\"tema\">Irrigação</div><div class=\"tema\">Colheita</div></div>",
+            "css": ".temas { display: flex; max-inline-size: 280px; } .tema { flex: 0 0 108px; block-size: 32px; }"
+          },
+          "instructions": [
+            "Use flex-wrap para permitir novas linhas.",
+            "Deixe 12px de distância entre itens e entre linhas."
+          ],
+          "initialCode": ".temas { gap: 8px; }",
+          "solutionCode": ".temas {\n  flex-wrap: wrap;\n  gap: 12px;\n}",
+          "tests": [
+            {
+              "label": "Dois temas por linha quando há espaço",
+              "viewport": {
+                "width": 320,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Quebra habilitada e distância uniforme",
+                  "selector": ".temas",
+                  "style": {
+                    "flex-wrap": "wrap",
+                    "column-gap": "12px",
+                    "row-gap": "12px"
+                  }
+                },
+                {
+                  "label": "O segundo tema ainda cabe lado a lado",
+                  "selector": ".tema:nth-child(2)",
+                  "rect": {
+                    "x": 120,
+                    "y": 0
+                  },
+                  "relativeTo": ".temas"
+                },
+                {
+                  "label": "O terceiro tema desce",
+                  "selector": ".tema:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 44
+                  },
+                  "relativeTo": ".temas"
+                }
+              ]
+            },
+            {
+              "label": "Um tema por linha no contêiner menor",
+              "viewport": {
+                "width": 210,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "O segundo tema inicia a segunda linha",
+                  "selector": ".tema:nth-child(2)",
+                  "rect": {
+                    "x": 0,
+                    "y": 44
+                  },
+                  "relativeTo": ".temas"
+                },
+                {
+                  "label": "O terceiro tema inicia a terceira linha",
+                  "selector": ".tema:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 88
+                  },
+                  "relativeTo": ".temas"
+                },
+                {
+                  "label": "A lista cabe no contêiner",
+                  "selector": ".temas",
+                  "fitsInline": true
+                }
+              ]
+            }
+          ],
+          "hint": "Deixe o contêiner criar outra linha e aplique um gap único.",
+          "explanation": "O espaço entre as caixas se mantém quando a quantidade de itens por linha muda."
+        }
+      ],
+      "position": 4,
+      "requires": ["css-flexbox-03"]
+    },
+    {
+      "id": "css-flexbox-05",
+      "title": "Desafio da barra de ações",
+      "objective": "Combine distribuição, alinhamento e quebra em uma barra que preserva a ordem dos botões.",
+      "skills": ["flexbox", "alinhamento", "flex-wrap", "gap"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "css-flexbox-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Ordem visual e ordem de foco",
+          "question": "Qual estratégia mantém a mesma ordem de leitura, de tabulação e de exibição dos botões?",
+          "options": [
+            {
+              "id": "a",
+              "value": "Manter a ordem do HTML e usar a direção row",
+              "label": "Manter a ordem do HTML e usar a direção row",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "value": "Aplicar row-reverse",
+              "label": "Aplicar row-reverse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "value": "Inverter a ordem visual com a propriedade order",
+              "label": "Inverter a ordem visual com a propriedade order",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "value": "Atribuir tabindex positivo a cada botão",
+              "label": "Atribuir tabindex positivo a cada botão",
+              "correct": false
+            }
+          ],
+          "explanation": "Com row e sem reordenação, a sequência visual acompanha a ordem dos botões no documento."
+        },
+        {
+          "id": "css-flexbox-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Espaço entre duas linhas",
+          "question": "Complete a propriedade que cria distância só entre linhas de uma barra flex horizontal.",
+          "content": ".acoes { {{blank}}: 12px; }",
+          "answer": "row-gap",
+          "explanation": "row-gap em uma linha flex horizontal separa as linhas formadas pela quebra dos itens."
+        },
+        {
+          "id": "css-flexbox-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Altura alinhada na barra",
+          "question": "Complete a propriedade que centraliza os botões no eixo transversal.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"acoes\">\n  <button type=\"button\">Buscar</button>\n  <button type=\"button\">Reservar</button>\n  <button type=\"button\">Renovar</button>\n</div>",
+            "css": ".acoes button { box-sizing: border-box; flex: 0 0 112px; min-block-size: 36px; } .acoes { display: flex; block-size: 60px; }"
+          },
+          "code": ".acoes { {{blank}}: center; }",
+          "answer": "align-items",
+          "expected": [
+            {
+              "label": "Na prévia",
+              "checks": [
+                {
+                  "label": "Botões centralizados no eixo transversal",
+                  "selector": ".acoes",
+                  "style": {
+                    "align-items": "center"
+                  }
+                },
+                {
+                  "label": "Primeiro botão tem 12px livres acima e abaixo",
+                  "selector": ".acoes button:first-child",
+                  "rect": {
+                    "y": 12,
+                    "height": 36
+                  },
+                  "relativeTo": ".acoes"
+                }
+              ]
+            }
+          ],
+          "explanation": "Na linha flex horizontal, align-items centraliza na vertical."
+        },
+        {
+          "id": "css-flexbox-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Ações do balcão digital",
+          "question": "Faça a barra distribuir os botões e quebrar em telas estreitas.",
+          "language": "css",
+          "fixture": {
+            "html": "<div class=\"acoes\">\n  <button type=\"button\">Buscar</button>\n  <button type=\"button\">Reservar</button>\n  <button type=\"button\">Renovar</button>\n</div>",
+            "css": ".acoes button { box-sizing: border-box; flex: 0 0 112px; min-block-size: 36px; }"
+          },
+          "instructions": [
+            "Use Flexbox em linha e permita que os botões quebrem para novas linhas.",
+            "Defina gap de 12px nas duas direções e use space-between para distribuir o espaço livre na linha.",
+            "Centralize os botões no eixo transversal, preserve a ordem do HTML e mantenha as dimensões fornecidas."
+          ],
+          "initialCode": ".acoes { display: flex; }",
+          "solutionCode": ".acoes {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n}",
+          "tests": [
+            {
+              "label": "Três ações em uma linha",
+              "viewport": {
+                "width": 480,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Modo flex, distribuição e alinhamento",
+                  "selector": ".acoes",
+                  "style": {
+                    "display": "flex",
+                    "flex-direction": "row",
+                    "justify-content": "space-between",
+                    "align-items": "center",
+                    "column-gap": "12px",
+                    "row-gap": "12px"
+                  }
+                },
+                {
+                  "label": "Buscar no início",
+                  "selector": ".acoes button:first-child",
+                  "rect": {
+                    "width": 112,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".acoes"
+                },
+                {
+                  "label": "Reservar no centro",
+                  "selector": ".acoes button:nth-child(2)",
+                  "rect": {
+                    "width": 112,
+                    "x": 184,
+                    "y": 0
+                  },
+                  "relativeTo": ".acoes"
+                },
+                {
+                  "label": "Renovar no fim",
+                  "selector": ".acoes button:last-child",
+                  "rect": {
+                    "width": 112,
+                    "x": 368,
+                    "y": 0
+                  },
+                  "relativeTo": ".acoes"
+                }
+              ]
+            },
+            {
+              "label": "Renovar desce quando falta espaço",
+              "viewport": {
+                "width": 280,
+                "height": 600
+              },
+              "checks": [
+                {
+                  "label": "Buscar mantém sua posição",
+                  "selector": ".acoes button:first-child",
+                  "rect": {
+                    "width": 112,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "relativeTo": ".acoes"
+                },
+                {
+                  "label": "Reservar termina a primeira linha",
+                  "selector": ".acoes button:nth-child(2)",
+                  "rect": {
+                    "x": 168,
+                    "y": 0
+                  },
+                  "relativeTo": ".acoes"
+                },
+                {
+                  "label": "Renovar inicia a segunda linha",
+                  "selector": ".acoes button:last-child",
+                  "rect": {
+                    "x": 0,
+                    "y": 48
+                  },
+                  "relativeTo": ".acoes"
+                },
+                {
+                  "label": "Sem botão cortado na barra",
+                  "selector": ".acoes",
+                  "fitsInline": true
+                }
+              ]
+            }
+          ],
+          "hint": "Deixe o contêiner distribuir cada linha separadamente com space-between.",
+          "explanation": "Quando só dois botões cabem, o terceiro vai para a segunda linha e continua na posição esperada da sequência de Tab."
+        }
+      ],
+      "position": 5,
+      "requires": ["css-flexbox-04"]
+    }
+  ]
+}

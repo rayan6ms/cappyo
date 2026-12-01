@@ -30,7 +30,7 @@ import {
 } from "../lib/courseNavigation";
 import { evaluatePracticeExercise, type ExerciseFeedback } from "../lib/exerciseGrader";
 import { createPracticeRunner } from "../runners/createPracticeRunner";
-import type { DomPlaygroundHost } from "../runners/domRunner";
+import type { CssPreviewPreferences, DomPlaygroundHost } from "../runners/domRunner";
 import type { PracticeRunner } from "../runners/types";
 import {
   loadAccountDrafts,
@@ -100,6 +100,10 @@ export default function LessonPage() {
   const fixtureCache = new Map<string, string>();
   let domIframe: HTMLIFrameElement | undefined;
   let domReady = false;
+  let cssPreviewPreferences: CssPreviewPreferences = {
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  };
   const domReadyWaiters = new Set<(ready: boolean) => void>();
 
   function setDomReadyState(nextReady: boolean): void {
@@ -118,6 +122,9 @@ export default function LessonPage() {
     },
     isReady() {
       return domReady && domIframe !== undefined;
+    },
+    getCssPreviewPreferences() {
+      return cssPreviewPreferences;
     },
     waitUntilReady(timeoutMs: number) {
       if (domReady && domIframe !== undefined) {
@@ -968,7 +975,12 @@ export default function LessonPage() {
                                   />
                                 </div>
 
-                                <Show when={loadedLesson().runner.id === "dom"}>
+                                <Show
+                                  when={
+                                    loadedLesson().runner.id === "dom" ||
+                                    loadedLesson().runner.id === "css-dom"
+                                  }
+                                >
                                   <Loading
                                     fallback={
                                       <div
@@ -981,12 +993,18 @@ export default function LessonPage() {
                                   >
                                     <HtmlPreviewFrame
                                       courseId={loadedLesson().courseId}
+                                      mode={loadedLesson().runner.id === "css-dom" ? "css" : "html"}
                                       html={ex.code.replace("{{blank}}", activeDraft())}
                                       parseMode={ex.parseMode ?? "fragment"}
+                                      cssFixture={ex.cssFixture}
+                                      css={ex.code.replace("{{blank}}", activeDraft())}
                                       onIframeChange={(el) => {
                                         domIframe = el;
                                       }}
                                       onReadyChange={setDomReadyState}
+                                      onCssPreferencesChange={(prefs) => {
+                                        cssPreviewPreferences = prefs;
+                                      }}
                                     />
                                   </Loading>
                                 </Show>
@@ -1048,7 +1066,12 @@ export default function LessonPage() {
                                   />
                                 </Loading>
 
-                                <Show when={loadedLesson().runner.id === "dom"}>
+                                <Show
+                                  when={
+                                    loadedLesson().runner.id === "dom" ||
+                                    loadedLesson().runner.id === "css-dom"
+                                  }
+                                >
                                   <Loading
                                     fallback={
                                       <div
@@ -1061,12 +1084,18 @@ export default function LessonPage() {
                                   >
                                     <HtmlPreviewFrame
                                       courseId={loadedLesson().courseId}
+                                      mode={loadedLesson().runner.id === "css-dom" ? "css" : "html"}
                                       html={activeDraft()}
                                       parseMode={ex.parseMode ?? "fragment"}
+                                      cssFixture={ex.cssFixture}
+                                      css={activeDraft()}
                                       onIframeChange={(el) => {
                                         domIframe = el;
                                       }}
                                       onReadyChange={setDomReadyState}
+                                      onCssPreferencesChange={(prefs) => {
+                                        cssPreviewPreferences = prefs;
+                                      }}
                                     />
                                   </Loading>
                                 </Show>

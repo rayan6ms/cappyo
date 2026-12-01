@@ -56,6 +56,50 @@ const DomCheckSpecSchema = v.object({
 
 const ParseModeSchema = v.picklist(["fragment", "document"]);
 
+const CssFixtureSchema = v.object({
+  html: NonEmptyString,
+  css: v.optional(v.string()),
+});
+
+const CssViewportSchema = v.object({
+  width: PositiveInt,
+  height: PositiveInt,
+});
+
+const CssMediaSchema = v.object({
+  colorScheme: v.optional(v.picklist(["light", "dark"])),
+  reducedMotion: v.optional(v.picklist(["no-preference", "reduce"])),
+});
+
+const CssInteractionSchema = v.object({
+  action: v.picklist(["tab", "hover", "click"]),
+  selector: v.optional(NonEmptyString),
+});
+
+const CssRectSchema = v.object({
+  width: v.optional(v.number()),
+  height: v.optional(v.number()),
+  x: v.optional(v.number()),
+  y: v.optional(v.number()),
+});
+
+const CssAssertionSchema = v.object({
+  label: NonEmptyString,
+  selector: NonEmptyString,
+  style: v.optional(v.record(NonEmptyString, v.string())),
+  rect: v.optional(CssRectSchema),
+  relativeTo: v.optional(NonEmptyString),
+  fitsInline: v.optional(v.boolean()),
+});
+
+const CssScenarioSchema = v.object({
+  label: NonEmptyString,
+  viewport: v.optional(CssViewportSchema),
+  media: v.optional(CssMediaSchema),
+  interactions: v.optional(v.array(CssInteractionSchema)),
+  checks: v.pipe(v.array(CssAssertionSchema), v.minLength(1)),
+});
+
 const CodeTestCaseSchema = v.object({
   label: NonEmptyString,
   args: v.array(v.unknown()),
@@ -101,6 +145,7 @@ const CodeCompletionExerciseSchema = v.object({
   answer: NonEmptyString,
   async: v.optional(v.boolean()),
   parseMode: v.optional(ParseModeSchema),
+  fixture: v.optional(CssFixtureSchema),
   expected: v.optional(v.unknown()),
   sqlCheck: v.optional(SqlCheckSpecSchema),
 });
@@ -113,6 +158,7 @@ const CodeWritingExerciseSchema = v.object({
   functionName: v.optional(NonEmptyString),
   async: v.optional(v.boolean()),
   parseMode: v.optional(ParseModeSchema),
+  fixture: v.optional(CssFixtureSchema),
   preserveInput: v.optional(v.boolean()),
   returnsNewReference: v.optional(v.boolean()),
   initialCode: NonEmptyString,
@@ -120,6 +166,7 @@ const CodeWritingExerciseSchema = v.object({
   tests: v.optional(
     v.union([
       v.pipe(v.array(CodeTestCaseSchema), v.minLength(1)),
+      v.pipe(v.array(CssScenarioSchema), v.minLength(1)),
       v.pipe(v.array(DomCheckSpecSchema), v.minLength(1)),
     ]),
   ),
@@ -189,4 +236,5 @@ export type ExerciseSource = v.InferOutput<typeof ExerciseSourceSchema>;
 export type FixtureRefSource = v.InferOutput<typeof FixtureRefSchema>;
 export type SqlCheckSpecSource = v.InferOutput<typeof SqlCheckSpecSchema>;
 export type DomCheckSpecSource = v.InferOutput<typeof DomCheckSpecSchema>;
-export { DomCheckSpecSchema };
+export type CssScenarioSpecSource = v.InferOutput<typeof CssScenarioSchema>;
+export { CssScenarioSchema, DomCheckSpecSchema };

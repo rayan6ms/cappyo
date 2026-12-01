@@ -1,4 +1,10 @@
-import type { DomCheckSpec, PublicCodeTestCase, SqlCheckSpec } from "@cappyo/content-build/types";
+import type {
+  CssFixtureSpec,
+  CssScenarioSpec,
+  DomCheckSpec,
+  PublicCodeTestCase,
+  SqlCheckSpec,
+} from "@cappyo/content-build/types";
 
 export interface RunnerCaseResult {
   label: string;
@@ -24,6 +30,8 @@ export interface RunnerRequest {
   tests?: PublicCodeTestCase[];
   sqlCheck?: SqlCheckSpec;
   domChecks?: DomCheckSpec[];
+  cssFixture?: CssFixtureSpec;
+  cssScenarios?: CssScenarioSpec[];
   solutionCode?: string;
   fixtures?: Record<string, string>;
   timeoutMs?: number;

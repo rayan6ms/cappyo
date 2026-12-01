@@ -2,8 +2,10 @@ import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import * as v from "valibot";
 import {
+  CssScenarioSchema,
   DomCheckSpecSchema,
   type CourseManifestSource,
+  type CssScenarioSpecSource,
   type DomCheckSpecSource,
   type ExerciseSource,
   type FixtureRefSource,
@@ -83,6 +85,26 @@ function validateSqlCheck(
   }
 }
 
+function validateCssScenarios(
+  scenarios: CssScenarioSpecSource[],
+  label: string,
+  errors: string[],
+): void {
+  if (scenarios.length === 0) {
+    errors.push(`${label}: CSS exercise must define at least one scenario.`);
+    return;
+  }
+  for (const scenario of scenarios) {
+    for (const check of scenario.checks) {
+      if (check.style === undefined && check.rect === undefined && check.fitsInline === undefined) {
+        errors.push(
+          `${label}: CSS check "${check.label}" in scenario "${scenario.label}" must define style, rect, or fitsInline.`,
+        );
+      }
+    }
+  }
+}
+
 function validateDomChecks(checks: DomCheckSpecSource[], label: string, errors: string[]): void {
   if (checks.length === 0) {
     errors.push(`${label}: DOM exercise must define at least one DOM check.`);
@@ -144,6 +166,15 @@ function validateExercise(
       }
       if (exercise.sqlCheck) {
         validateSqlCheck(exercise.sqlCheck, availableFixtureIds, label, errors);
+      } else if (exercise.fixture !== undefined) {
+        const parsed = v.safeParse(v.array(CssScenarioSchema), exercise.expected);
+        if (!parsed.success) {
+          errors.push(
+            `${label}: CSS code-completion must define expected as an array of CSS scenarios.`,
+          );
+        } else {
+          validateCssScenarios(parsed.output, label, errors);
+        }
       } else if (exercise.parseMode !== undefined) {
         const parsed = v.safeParse(v.array(DomCheckSpecSchema), exercise.expected);
         if (!parsed.success) {
@@ -161,6 +192,13 @@ function validateExercise(
     case "code-writing": {
       if (exercise.sqlCheck) {
         validateSqlCheck(exercise.sqlCheck, availableFixtureIds, label, errors);
+      } else if (exercise.fixture !== undefined) {
+        const parsed = v.safeParse(v.array(CssScenarioSchema), exercise.tests);
+        if (!parsed.success) {
+          errors.push(`${label}: CSS code-writing must define tests as an array of CSS scenarios.`);
+        } else {
+          validateCssScenarios(parsed.output, label, errors);
+        }
       } else if (exercise.parseMode !== undefined) {
         const parsed = v.safeParse(v.array(DomCheckSpecSchema), exercise.tests);
         if (!parsed.success) {

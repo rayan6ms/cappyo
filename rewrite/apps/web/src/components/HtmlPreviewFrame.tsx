@@ -1,12 +1,18 @@
+import type { CssFixtureSpec } from "@cappyo/content-build/types";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import type { CssPreviewPreferences } from "../runners/domRunner";
 import { resolveIsolatedPlaygroundOrigin } from "../runners/playgroundOrigin";
 
 export interface HtmlPreviewFrameProps {
   courseId: string;
-  html: string;
-  parseMode: "fragment" | "document";
+  mode?: "html" | "css";
+  html?: string;
+  parseMode?: "fragment" | "document";
+  cssFixture?: CssFixtureSpec | undefined;
+  css?: string;
   onIframeChange?: (iframe: HTMLIFrameElement | undefined) => void;
   onReadyChange?: (ready: boolean) => void;
+  onCssPreferencesChange?: (prefs: CssPreviewPreferences) => void;
 }
 
 function isReadyMessage(value: unknown): boolean {
@@ -18,22 +24,70 @@ function isReadyMessage(value: unknown): boolean {
   );
 }
 
+type WidthPreset = "auto" | "360" | "800";
+
+function widthPresetToPx(preset: WidthPreset): number | undefined {
+  if (preset === "360") {
+    return 360;
+  }
+  if (preset === "800") {
+    return 800;
+  }
+  return undefined;
+}
+
 export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
   const playgroundOrigin = resolveIsolatedPlaygroundOrigin();
   const [ready, setReady] = createSignal(false);
+  const [widthPreset, setWidthPreset] = createSignal<WidthPreset>("auto");
+  const [colorScheme, setColorScheme] = createSignal<"light" | "dark">("light");
+  const [reducedMotion, setReducedMotion] = createSignal<"no-preference" | "reduce">(
+    "no-preference",
+  );
   let iframeRef: HTMLIFrameElement | undefined;
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function postPreview(courseId: string, parseMode: "fragment" | "document", html: string): void {
-    if (!playgroundOrigin || !iframeRef?.contentWindow || !ready()) {
+  const isCssMode = () => (props.mode ?? "html") === "css";
+
+  function postPreview(payload: {
+    mode: "html" | "css";
+    courseId: string;
+    parseMode: "fragment" | "document";
+    html: string;
+    cssFixture: CssFixtureSpec | undefined;
+    css: string;
+    colorScheme: "light" | "dark";
+    reducedMotion: "no-preference" | "reduce";
+    previewWidth: number | undefined;
+  }): void {
+    if (!playgroundOrigin || !iframeRef?.contentWindow) {
       return;
     }
+    if (payload.mode === "css") {
+      if (!payload.cssFixture) {
+        return;
+      }
+      iframeRef.contentWindow.postMessage(
+        {
+          type: "cappyo:css-preview",
+          courseId: payload.courseId,
+          fixture: payload.cssFixture,
+          css: payload.css,
+          colorScheme: payload.colorScheme,
+          reducedMotion: payload.reducedMotion,
+          ...(payload.previewWidth !== undefined ? { previewWidth: payload.previewWidth } : {}),
+        },
+        playgroundOrigin,
+      );
+      return;
+    }
+
     iframeRef.contentWindow.postMessage(
       {
         type: "cappyo:html-preview",
-        courseId,
-        parseMode,
-        html,
+        courseId: payload.courseId,
+        parseMode: payload.parseMode,
+        html: payload.html,
       },
       playgroundOrigin,
     );
@@ -49,7 +103,17 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
     if (isReadyMessage(event.data)) {
       setReady(true);
       props.onReadyChange?.(true);
-      postPreview(props.courseId, props.parseMode, props.html);
+      postPreview({
+        mode: props.mode ?? "html",
+        courseId: props.courseId,
+        parseMode: props.parseMode ?? "fragment",
+        html: props.html ?? "",
+        cssFixture: props.cssFixture,
+        css: props.css ?? "",
+        colorScheme: colorScheme(),
+        reducedMotion: reducedMotion(),
+        previewWidth: widthPresetToPx(widthPreset()),
+      });
     }
   }
 
@@ -70,20 +134,41 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
 
   createEffect(
     () => ({
-      isReady: ready(),
-      courseId: props.courseId,
-      parseMode: props.parseMode,
-      html: props.html,
+      colorScheme: colorScheme(),
+      reducedMotion: reducedMotion(),
+      previewWidth: widthPresetToPx(widthPreset()),
     }),
-    ({ isReady, courseId, parseMode, html }) => {
-      if (!isReady) {
+    ({ colorScheme: nextScheme, reducedMotion: nextMotion, previewWidth: nextWidth }) => {
+      props.onCssPreferencesChange?.({
+        colorScheme: nextScheme,
+        reducedMotion: nextMotion,
+        ...(nextWidth !== undefined ? { previewWidth: nextWidth } : {}),
+      });
+    },
+  );
+
+  createEffect(
+    () => ({
+      isReady: ready(),
+      mode: props.mode ?? "html",
+      courseId: props.courseId,
+      parseMode: props.parseMode ?? "fragment",
+      html: props.html ?? "",
+      cssFixture: props.cssFixture,
+      css: props.css ?? "",
+      colorScheme: colorScheme(),
+      reducedMotion: reducedMotion(),
+      previewWidth: widthPresetToPx(widthPreset()),
+    }),
+    (state) => {
+      if (!state.isReady) {
         return;
       }
       if (debounceTimer) {
         clearTimeout(debounceTimer);
       }
       debounceTimer = setTimeout(() => {
-        postPreview(courseId, parseMode, html);
+        postPreview(state);
       }, 120);
     },
   );
@@ -92,7 +177,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
     <section
       aria-labelledby="html-preview-heading"
       data-testid="html-preview-section"
-      class="space-y-2 rounded-xl border border-(--border-subtle) bg-(--surface-subtle) p-4"
+      class="space-y-3 rounded-xl border border-(--border-subtle) bg-(--surface-subtle) p-4"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 id="html-preview-heading" class="text-sm font-semibold text-(--ink-primary)">
@@ -104,6 +189,99 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
             : "Origem isolada não configurada"}
         </span>
       </div>
+
+      <Show when={isCssMode()}>
+        <div
+          role="group"
+          aria-label="Controles da prévia de CSS"
+          data-testid="css-preview-controls"
+          class="flex flex-wrap items-center gap-3 text-xs"
+        >
+          <div
+            class="flex flex-wrap items-center gap-1"
+            role="group"
+            aria-label="Largura da prévia"
+          >
+            <span class="font-semibold text-(--ink-muted)">Largura:</span>
+            {(
+              [
+                { id: "auto", label: "Auto" },
+                { id: "360", label: "360px" },
+                { id: "800", label: "800px" },
+              ] as const
+            ).map((option) => (
+              <button
+                type="button"
+                aria-pressed={widthPreset() === option.id ? "true" : "false"}
+                onClick={() => {
+                  setWidthPreset(option.id);
+                }}
+                class={`min-h-9 rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                  widthPreset() === option.id
+                    ? "border-(--brand-accent) bg-(--brand-accent) text-(--brand-accent-ink)"
+                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary)"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Tema da prévia">
+            <span class="font-semibold text-(--ink-muted)">Tema:</span>
+            {(
+              [
+                { id: "light", label: "Claro" },
+                { id: "dark", label: "Escuro" },
+              ] as const
+            ).map((option) => (
+              <button
+                type="button"
+                aria-pressed={colorScheme() === option.id ? "true" : "false"}
+                onClick={() => {
+                  setColorScheme(option.id);
+                }}
+                class={`min-h-9 rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                  colorScheme() === option.id
+                    ? "border-(--brand-accent) bg-(--brand-accent) text-(--brand-accent-ink)"
+                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary)"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            class="flex flex-wrap items-center gap-1"
+            role="group"
+            aria-label="Preferência de movimento da prévia"
+          >
+            <span class="font-semibold text-(--ink-muted)">Movimento:</span>
+            {(
+              [
+                { id: "no-preference", label: "Normal" },
+                { id: "reduce", label: "Reduzido" },
+              ] as const
+            ).map((option) => (
+              <button
+                type="button"
+                aria-pressed={reducedMotion() === option.id ? "true" : "false"}
+                onClick={() => {
+                  setReducedMotion(option.id);
+                }}
+                class={`min-h-9 rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                  reducedMotion() === option.id
+                    ? "border-(--brand-accent) bg-(--brand-accent) text-(--brand-accent-ink)"
+                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary)"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Show>
 
       <Show
         when={playgroundOrigin}
@@ -124,12 +302,47 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
               props.onIframeChange?.(el);
             }}
             data-testid="html-preview-iframe"
-            title="Prévia isolada do código HTML"
+            title={isCssMode() ? "Prévia isolada do código CSS" : "Prévia isolada do código HTML"}
             src={`${origin()}/sandbox.html`}
             sandbox="allow-scripts allow-same-origin allow-forms"
             referrerpolicy="no-referrer"
-            class="h-64 w-full rounded-lg border border-(--border-subtle) bg-white"
+            class={`${isCssMode() ? "h-72" : "h-64"} w-full rounded-lg border border-(--border-subtle) bg-white`}
           />
+        )}
+      </Show>
+
+      <Show when={isCssMode() && props.cssFixture}>
+        {(fixture) => (
+          <details class="rounded-lg border border-(--border-subtle) bg-(--surface-canvas) p-3 text-xs">
+            <summary class="cursor-pointer font-semibold text-(--ink-primary)">
+              Ver HTML base usado na prévia
+            </summary>
+            <div class="mt-2 space-y-2">
+              <pre
+                tabindex="0"
+                role="region"
+                aria-label="HTML base usado na prévia"
+                class="overflow-x-auto rounded-md border border-(--border-subtle) bg-(--surface-subtle) p-2.5 font-mono text-xs text-(--ink-primary)"
+              >
+                <code>{fixture().html}</code>
+              </pre>
+              <Show when={fixture().css}>
+                {(fixtureCss) => (
+                  <div class="space-y-1">
+                    <p class="font-semibold text-(--ink-muted)">CSS base do exercício:</p>
+                    <pre
+                      tabindex="0"
+                      role="region"
+                      aria-label="CSS base do exercício"
+                      class="overflow-x-auto rounded-md border border-(--border-subtle) bg-(--surface-subtle) p-2.5 font-mono text-xs text-(--ink-primary)"
+                    >
+                      <code>{fixtureCss()}</code>
+                    </pre>
+                  </div>
+                )}
+              </Show>
+            </div>
+          </details>
         )}
       </Show>
     </section>
