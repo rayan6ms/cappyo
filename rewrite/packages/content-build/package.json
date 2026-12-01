@@ -4,7 +4,8 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./dom": "./src/domContract.ts"
   },
   "scripts": {
     "content:build": "bun src/cli.ts",

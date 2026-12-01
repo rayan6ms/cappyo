@@ -1,7 +1,21 @@
 export interface RunnerInfo {
   id: string;
-  package: string;
-  version: string;
+  package?: string;
+  version?: string;
+}
+
+export interface DomCheckSpec {
+  label: string;
+  doctype?: string;
+  selector?: string;
+  count?: number;
+  text?: string;
+  texts?: string[];
+  attributes?: Record<string, string | boolean | null>;
+  associatedLabels?: string[];
+  enabled?: boolean;
+  value?: string;
+  after?: string;
 }
 
 export interface PublicFixtureAsset {
@@ -135,10 +149,12 @@ export interface PublicCodeCompletionExercise extends PublicExerciseBase {
   language: string;
   code: string;
   async?: boolean;
+  parseMode?: "fragment" | "document";
   highlightedTemplateHtml: string;
   practiceCheck?: {
     expected?: unknown;
     sqlCheck?: SqlCheckSpec;
+    domChecks?: DomCheckSpec[];
   };
   workedSolution?: WorkedSolution;
 }
@@ -149,9 +165,11 @@ export interface PublicCodeWritingExercise extends PublicExerciseBase {
   instructions: string[];
   functionName?: string;
   async?: boolean;
+  parseMode?: "fragment" | "document";
   initialCode: string;
   tests?: PublicCodeTestCase[];
   sqlCheck?: SqlCheckSpec;
+  domChecks?: DomCheckSpec[];
   workedSolution?: WorkedSolution;
 }
 

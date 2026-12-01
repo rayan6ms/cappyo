@@ -12,6 +12,7 @@ const result = await buildCourses({
   contentDir: resolve(rewriteRoot, "content"),
   publicOutDir: resolve(rewriteRoot, "apps/web/public/content"),
   privateOutDir: resolve(rewriteRoot, ".generated/private-grading"),
+  playgroundOutDir: resolve(rewriteRoot, "apps/playground/public"),
   checkOnly,
 });
 

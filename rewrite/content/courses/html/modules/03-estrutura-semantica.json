@@ -1,0 +1,629 @@
+{
+  "id": "html-semantica",
+  "title": "Estrutura semântica",
+  "level": "iniciante",
+  "description": "Dê significado às regiões, ao conteúdo independente e aos dados de uma página.",
+  "position": 3,
+  "lessons": [
+    {
+      "id": "html-semantica-01",
+      "title": "Regiões principais da página",
+      "objective": "Organize o cabeçalho, a navegação, o conteúdo principal e o rodapé.",
+      "skills": ["regioes-semanticas", "navegacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-semantica-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Onde fica o conteúdo principal",
+          "question": "Qual elemento delimita o conteúdo central de um boletim, para além da navegação geral?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<nav>",
+              "value": "<nav>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<footer>",
+              "value": "<footer>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "<header>",
+              "value": "<header>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<main>",
+              "value": "<main>",
+              "correct": true
+            }
+          ],
+          "explanation": "A região main contém o conteúdo principal da página."
+        },
+        {
+          "id": "html-semantica-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Navegação do boletim",
+          "question": "Complete a abertura da região que agrupa os links principais.",
+          "content": "<{{blank}}><a href=\"#edicao\">Edição atual</a></nav>",
+          "answer": "nav",
+          "explanation": "Use nav para um conjunto importante de links de navegação."
+        },
+        {
+          "id": "html-semantica-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Rodapé da publicação",
+          "question": "Complete a região que guarda o crédito ao final da página.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}><p>Produção do Clube de Leitura.</p></footer>",
+          "answer": "footer",
+          "expected": [
+            {
+              "label": "Crédito dentro do rodapé",
+              "selector": "footer > p",
+              "text": "Produção do Clube de Leitura."
+            }
+          ],
+          "explanation": "O footer da página pode reunir créditos e informações sobre a publicação."
+        },
+        {
+          "id": "html-semantica-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "O boletim do clube",
+          "question": "Separe o cabeçalho, o conteúdo e os créditos em regiões semânticas.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Crie um <header> com <h1> “Clube de leitura” e um <nav> com o link “Edição atual” para #edicao.",
+            "Em um <main> com id “edicao”, inclua <h2> “Edição de maio”.",
+            "Crie um <footer> com um parágrafo “Feito pelos leitores do bairro.”. Mantenha as três regiões no mesmo nível, na ordem descrita."
+          ],
+          "initialCode": "Clube de leitura\nEdição atual\nEdição de maio\nFeito pelos leitores do bairro.",
+          "solutionCode": "<header>\n  <h1>Clube de leitura</h1>\n  <nav><a href=\"#edicao\">Edição atual</a></nav>\n</header>\n<main id=\"edicao\">\n  <h2>Edição de maio</h2>\n</main>\n<footer><p>Feito pelos leitores do bairro.</p></footer>",
+          "tests": [
+            {
+              "label": "Título no cabeçalho",
+              "selector": "header > h1",
+              "text": "Clube de leitura"
+            },
+            {
+              "label": "Navegação para a edição",
+              "selector": "header > nav a",
+              "text": "Edição atual",
+              "attributes": {
+                "href": "#edicao"
+              }
+            },
+            {
+              "label": "Uma única região principal",
+              "selector": "main",
+              "count": 1
+            },
+            {
+              "label": "Destino edicao único",
+              "selector": "#edicao",
+              "count": 1
+            },
+            {
+              "label": "Edição dentro da região principal",
+              "selector": "header + main#edicao > h2",
+              "text": "Edição de maio"
+            },
+            {
+              "label": "Crédito no rodapé após o conteúdo",
+              "selector": "header + main#edicao + footer > p",
+              "text": "Feito pelos leitores do bairro."
+            }
+          ],
+          "hint": "O título geral e a navegação cabem no header. O conteúdo da edição fica no main.",
+          "explanation": "As regiões dão nomes e limites ao percurso de navegação pela página."
+        }
+      ],
+      "position": 1,
+      "requires": ["html-navegacao-06"]
+    },
+    {
+      "id": "html-semantica-02",
+      "title": "Artigos e seções",
+      "objective": "Distinga uma publicação independente de um agrupamento temático com título.",
+      "skills": ["artigos", "secoes", "titulos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-semantica-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma publicação reutilizável",
+          "question": "Qual elemento representa uma resenha que pode aparecer sozinha em outro site?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<section>",
+              "value": "<section>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<article>",
+              "value": "<article>",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "<span>",
+              "value": "<span>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<main>",
+              "value": "<main>",
+              "correct": false
+            }
+          ],
+          "explanation": "Uma resenha é uma composição independente e funciona como article."
+        },
+        {
+          "id": "html-semantica-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Assunto dentro da publicação",
+          "question": "Complete a abertura do agrupamento temático que começa em “Comentários”.",
+          "content": "<article><h2>Resenha</h2><{{blank}}><h3>Comentários</h3></section></article>",
+          "answer": "section",
+          "explanation": "Use section para agrupar um tema dentro de uma página ou publicação."
+        },
+        {
+          "id": "html-semantica-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Notícia do acervo",
+          "question": "Abra um elemento para a notícia que pode ser publicada de forma independente.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}>\n  <h2>Novos livros chegam ao acervo</h2>\n  <p>A lista sai na sexta.</p>\n</article>",
+          "answer": "article",
+          "expected": [
+            {
+              "label": "Título de uma notícia independente",
+              "selector": "article > h2",
+              "text": "Novos livros chegam ao acervo"
+            }
+          ],
+          "explanation": "O article agrupa os elementos que compõem a notícia."
+        },
+        {
+          "id": "html-semantica-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Resenha para o boletim",
+          "question": "Estruture uma resenha com uma subseção sobre as ilustrações.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Em um <article>, use <h2> “Resenha da semana” seguido pelo parágrafo “A história se passa no litoral.”.",
+            "Ainda no artigo, crie uma <section> depois do parágrafo, com <h3> “Ilustrações” e um parágrafo “O mar ocupa duas páginas.”."
+          ],
+          "initialCode": "Resenha da semana\nA história se passa no litoral.\nIlustrações\nO mar ocupa duas páginas.",
+          "solutionCode": "<article>\n  <h2>Resenha da semana</h2>\n  <p>A história se passa no litoral.</p>\n  <section>\n    <h3>Ilustrações</h3>\n    <p>O mar ocupa duas páginas.</p>\n  </section>\n</article>",
+          "tests": [
+            {
+              "label": "Título da resenha",
+              "selector": "article > h2",
+              "text": "Resenha da semana"
+            },
+            {
+              "label": "Primeiro parágrafo do artigo",
+              "selector": "article > h2 + p",
+              "text": "A história se passa no litoral."
+            },
+            {
+              "label": "Título da seção temática",
+              "selector": "article > h2 + p + section > h3",
+              "text": "Ilustrações"
+            },
+            {
+              "label": "Parágrafo dentro da seção",
+              "selector": "article > h2 + p + section > h3 + p",
+              "text": "O mar ocupa duas páginas."
+            }
+          ],
+          "hint": "A seção sobre ilustrações é uma parte do artigo.",
+          "explanation": "O article representa a resenha completa. A section marca uma parte com assunto e título próprios."
+        }
+      ],
+      "position": 2,
+      "requires": ["html-semantica-01"]
+    },
+    {
+      "id": "html-semantica-03",
+      "title": "Conteúdo complementar",
+      "objective": "Separe uma informação relacionada que o leitor pode consultar à parte.",
+      "skills": ["asides", "regioes-semanticas"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-semantica-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma nota para consultar depois",
+          "question": "Qual elemento representa uma lista de leituras extras que pode ficar ao lado de um artigo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<title>",
+              "value": "<title>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<main>",
+              "value": "<main>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "<aside>",
+              "value": "<aside>",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "<nav>",
+              "value": "<nav>",
+              "correct": false
+            }
+          ],
+          "explanation": "O aside contém material complementar ao conteúdo que o cerca."
+        },
+        {
+          "id": "html-semantica-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Encerrando a nota",
+          "question": "Complete a tag que fecha a área de conteúdo complementar.",
+          "content": "<aside><h2>Glossário</h2></{{blank}}>",
+          "answer": "aside",
+          "explanation": "O conteúdo complementar fica entre as duas tags de aside."
+        },
+        {
+          "id": "html-semantica-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Sugestão de leitura",
+          "question": "Complete a abertura da região complementar.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}>\n  <h2>Leitura extra</h2>\n  <p>Consulte o catálogo do clube.</p>\n</aside>",
+          "answer": "aside",
+          "expected": [
+            {
+              "label": "Leitura extra em região complementar",
+              "selector": "aside > h2",
+              "text": "Leitura extra"
+            }
+          ],
+          "explanation": "A nota ajuda a explorar o assunto e pode ser lida separadamente."
+        },
+        {
+          "id": "html-semantica-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Uma nota ao lado da resenha",
+          "question": "Mantenha a resenha em seu lugar e acrescente uma recomendação complementar.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Acrescente um <aside> no mesmo nível do <article>, depois dele.",
+            "Use <h2> “Leitura complementar” e o parágrafo “Veja também o guia de autores.” dentro do <aside>."
+          ],
+          "initialCode": "<article>\n  <h2>Resenha curta</h2>\n  <p>O livro acompanha a volta de Lia à cidade.</p>\n</article>",
+          "solutionCode": "<article>\n  <h2>Resenha curta</h2>\n  <p>O livro acompanha a volta de Lia à cidade.</p>\n</article>\n<aside>\n  <h2>Leitura complementar</h2>\n  <p>Veja também o guia de autores.</p>\n</aside>",
+          "tests": [
+            {
+              "label": "Resenha preservada",
+              "selector": "article > h2",
+              "text": "Resenha curta"
+            },
+            {
+              "label": "Texto original da resenha",
+              "selector": "article > p",
+              "text": "O livro acompanha a volta de Lia à cidade."
+            },
+            {
+              "label": "Título da região depois do artigo",
+              "selector": "article + aside > h2",
+              "text": "Leitura complementar"
+            },
+            {
+              "label": "Recomendação em parágrafo",
+              "selector": "article + aside > h2 + p",
+              "text": "Veja também o guia de autores."
+            }
+          ],
+          "hint": "Acrescente o <aside> depois de fechar </article>.",
+          "explanation": "Ao separar o trecho complementar, a resenha mantém sua estrutura e a nota ganha uma região própria."
+        }
+      ],
+      "position": 3,
+      "requires": ["html-semantica-02"]
+    },
+    {
+      "id": "html-semantica-04",
+      "title": "Tabelas de dados",
+      "objective": "Represente relações entre linhas e colunas com cabeçalhos, células e legenda.",
+      "skills": ["tabelas", "cabecalhos-de-tabela", "celulas"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-semantica-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma tabela tem finalidade",
+          "question": "Qual conteúdo pede uma tabela HTML?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Duas imagens lado a lado",
+              "value": "Duas imagens lado a lado",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Roteiro com etapas consecutivas",
+              "value": "Roteiro com etapas consecutivas",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Título ao lado de um logotipo",
+              "value": "Título ao lado de um logotipo",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Dois dias comparados por quantidade de empréstimos",
+              "value": "Dois dias comparados por quantidade de empréstimos",
+              "correct": true
+            }
+          ],
+          "explanation": "A tabela relaciona a quantidade com cada dia por meio de linhas e colunas."
+        },
+        {
+          "id": "html-semantica-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Uma célula de cabeçalho",
+          "question": "Complete a abertura da célula que nomeia a coluna.",
+          "content": "<tr><{{blank}}>Dia</th><th>Empréstimos</th></tr>",
+          "answer": "th",
+          "explanation": "O th representa um cabeçalho. O td contém os dados da tabela."
+        },
+        {
+          "id": "html-semantica-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Nome da tabela",
+          "question": "Abra a legenda que identifica a tabela de empréstimos.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<table>\n  <{{blank}}>Empréstimos do mês</caption>\n  <tr><th>Dia</th><th>Total</th></tr>\n  <tr><td>Segunda</td><td>8</td></tr>\n</table>",
+          "answer": "caption",
+          "expected": [
+            {
+              "label": "Legenda da tabela",
+              "selector": "table > caption",
+              "text": "Empréstimos do mês"
+            }
+          ],
+          "explanation": "O caption dá um nome à tabela e, na marcação, vem antes das linhas."
+        },
+        {
+          "id": "html-semantica-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Horários da biblioteca",
+          "question": "Transforme os horários anotados em uma tabela de dados.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Crie uma tabela com <caption> “Horários de atendimento”.",
+            "Na primeira linha, use células de cabeçalho para “Dia” e “Abertura”, nessa ordem.",
+            "Na primeira linha de dados, escreva “Terça” e “10h”. Na segunda, escreva “Sábado” e “9h”."
+          ],
+          "initialCode": "Horários de atendimento\nDia | Abertura\nTerça | 10h\nSábado | 9h",
+          "solutionCode": "<table>\n  <caption>Horários de atendimento</caption>\n  <tr><th>Dia</th><th>Abertura</th></tr>\n  <tr><td>Terça</td><td>10h</td></tr>\n  <tr><td>Sábado</td><td>9h</td></tr>\n</table>",
+          "tests": [
+            {
+              "label": "Legenda da tabela",
+              "selector": "table > caption",
+              "text": "Horários de atendimento"
+            },
+            {
+              "label": "Uma linha de cabeçalho e duas de dados",
+              "selector": "table > :is(thead, tbody) > tr",
+              "count": 3
+            },
+            {
+              "label": "Cabeçalhos de coluna",
+              "selector": "table > :is(thead, tbody):not(:is(thead, tbody) ~ *) > tr:first-child > th",
+              "count": 2,
+              "texts": ["Dia", "Abertura"]
+            },
+            {
+              "label": "Células de dados, mantendo pares e ordem",
+              "selector": "table > :is(thead, tbody) > tr > td",
+              "count": 4,
+              "texts": ["Terça", "10h", "Sábado", "9h"]
+            },
+            {
+              "label": "Duas linhas de dados com duas células cada",
+              "selector": "table > :is(thead, tbody) > tr:has(> td:first-child + td:last-child)",
+              "count": 2
+            }
+          ],
+          "hint": "As linhas são <tr>. A primeira usa <th>, e as demais usam <td>.",
+          "explanation": "Cada linha mantém o dia e seu horário juntos. A legenda informa o assunto antes da leitura das células."
+        }
+      ],
+      "position": 4,
+      "requires": ["html-semantica-03"]
+    },
+    {
+      "id": "html-semantica-05",
+      "title": "Desafio do boletim semântico",
+      "objective": "Combine regiões, uma publicação, conteúdo complementar e dados tabulares.",
+      "skills": ["regioes-semanticas", "artigos", "asides", "tabelas"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "html-semantica-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "A região para cada trecho",
+          "question": "Em um boletim, qual combinação representa melhor uma notícia republicável e uma nota de contexto que acompanha a notícia?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Notícia em <article> e nota em <aside>",
+              "value": "Notícia em <article> e nota em <aside>",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ambas em <nav>",
+              "value": "Ambas em <nav>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Notícia em <aside> e nota em <article>",
+              "value": "Notícia em <aside> e nota em <article>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ambas em <main> separados",
+              "value": "Ambas em <main> separados",
+              "correct": false
+            }
+          ],
+          "explanation": "O article reúne a notícia independente e o aside separa o contexto complementar."
+        },
+        {
+          "id": "html-semantica-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Número na coluna de reservas",
+          "question": "Complete com o elemento que representa a célula de dados.",
+          "content": "<tr><td>Contos</td><{{blank}}>12</td></tr>",
+          "answer": "td",
+          "explanation": "O número 12 é um valor observado na tabela, por isso fica em td."
+        },
+        {
+          "id": "html-semantica-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Conteúdo principal do boletim",
+          "question": "Abra a região principal que contém a notícia.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<h1>Boletim do clube</h1>\n<{{blank}}>\n  <article><h2>Reserva de livros</h2></article>\n</main>",
+          "answer": "main",
+          "expected": [
+            {
+              "label": "Notícia na região principal",
+              "selector": "main > article > h2",
+              "text": "Reserva de livros"
+            }
+          ],
+          "explanation": "A região principal contém a notícia que motiva a página."
+        },
+        {
+          "id": "html-semantica-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Boletim de reservas",
+          "question": "Estruture o boletim do clube com a notícia, os dados de reservas e uma dica.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Crie <header> com <h1> “Boletim do clube” e depois um único <main>.",
+            "Dentro do <main>, crie <article> com <h2> “Reservas da semana” e uma tabela com a legenda “Reservas por gênero”. A primeira linha deve ter os cabeçalhos “Gênero” e “Reservas”. A segunda deve ter “Contos” e “12” em células de dados.",
+            "Ainda no <main>, depois do artigo, acrescente <aside> com <h2> “Dica do clube” e o parágrafo “Reserve pelo balcão.”."
+          ],
+          "initialCode": "Boletim do clube\nReservas da semana\nReservas por gênero\nGênero | Reservas\nContos | 12\nDica do clube\nReserve pelo balcão.",
+          "solutionCode": "<header><h1>Boletim do clube</h1></header>\n<main>\n  <article>\n    <h2>Reservas da semana</h2>\n    <table>\n      <caption>Reservas por gênero</caption>\n      <tr><th>Gênero</th><th>Reservas</th></tr>\n      <tr><td>Contos</td><td>12</td></tr>\n    </table>\n  </article>\n  <aside>\n    <h2>Dica do clube</h2>\n    <p>Reserve pelo balcão.</p>\n  </aside>\n</main>",
+          "tests": [
+            {
+              "label": "Título no cabeçalho",
+              "selector": "header > h1",
+              "text": "Boletim do clube"
+            },
+            {
+              "label": "Região principal única",
+              "selector": "main",
+              "count": 1
+            },
+            {
+              "label": "Notícia no conteúdo principal",
+              "selector": "header + main > article > h2",
+              "text": "Reservas da semana"
+            },
+            {
+              "label": "Legenda da tabela da notícia",
+              "selector": "main > article > h2 + table > caption",
+              "text": "Reservas por gênero"
+            },
+            {
+              "label": "Tabela com duas linhas",
+              "selector": "main > article > table > :is(thead, tbody) > tr",
+              "count": 2
+            },
+            {
+              "label": "Primeira linha com cabeçalhos",
+              "selector": "main > article > table > :is(thead, tbody):not(:is(thead, tbody) ~ *) > tr:first-child > th",
+              "count": 2,
+              "texts": ["Gênero", "Reservas"]
+            },
+            {
+              "label": "Linha de dados com valores",
+              "selector": "main > article > table > :is(thead, tbody) > tr > td",
+              "count": 2,
+              "texts": ["Contos", "12"]
+            },
+            {
+              "label": "Uma linha contém as duas células de dados",
+              "selector": "main > article > table tr:has(> td:first-child + td:last-child)",
+              "count": 1
+            },
+            {
+              "label": "Dica complementar após a notícia",
+              "selector": "main > article + aside > h2",
+              "text": "Dica do clube"
+            },
+            {
+              "label": "Instrução dentro da região complementar",
+              "selector": "main > article + aside > h2 + p",
+              "text": "Reserve pelo balcão."
+            }
+          ],
+          "hint": "Use o main para envolver a notícia e a dica. A tabela pertence à notícia.",
+          "explanation": "Cada região organiza uma função do boletim, e a tabela mantém os dados relacionados aos cabeçalhos."
+        }
+      ],
+      "position": 5,
+      "requires": ["html-semantica-04"]
+    }
+  ]
+}

@@ -1,6 +1,15 @@
+import type { DomPlaygroundHost } from "./domRunner";
 import type { PracticeRunner, RunnerRequest, RunnerResult } from "./types";
 
-export function createPracticeRunner(runnerId: string): PracticeRunner {
+export interface PracticeRunnerContext {
+  courseId?: string;
+  domHost?: DomPlaygroundHost;
+}
+
+export function createPracticeRunner(
+  runnerId: string,
+  context: PracticeRunnerContext = {},
+): PracticeRunner {
   let activeRunner: PracticeRunner | undefined;
   let disposed = false;
 
@@ -16,6 +25,14 @@ export function createPracticeRunner(runnerId: string): PracticeRunner {
     if (runnerId === "quickjs") {
       const mod = await import("./quickjsRunner");
       activeRunner = mod.createQuickJSRunner();
+      return activeRunner;
+    }
+    if (runnerId === "dom") {
+      if (!context.domHost) {
+        throw new Error("Prévia isolada indisponível para este exercício.");
+      }
+      const mod = await import("./domRunner");
+      activeRunner = mod.createDomRunner(context.courseId ?? "html", context.domHost);
       return activeRunner;
     }
     throw new Error(`Ambiente de execução "${runnerId}" não suportado.`);

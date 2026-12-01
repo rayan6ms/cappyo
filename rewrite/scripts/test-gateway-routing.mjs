@@ -261,6 +261,8 @@ VALUES
     // Asset-first shell & direct SPA routes
     for (const route of [
       "/",
+      "/cursos/html",
+      "/cursos/html/licoes/html-fundamentos-01",
       "/cursos/javascript/licoes/js-fundamentos-01",
       "/cursos/sql/licoes/sql-intro-01",
       "/conta",
@@ -283,7 +285,7 @@ VALUES
     const catalog = await catalogRes.json();
     assert.deepEqual(
       catalog.courses.map((course) => course.id),
-      ["javascript", "sql"],
+      ["html", "javascript", "sql"],
     );
 
     // Public API routed through gateway -> API_SERVICE -> Rust/Axum -> local D1

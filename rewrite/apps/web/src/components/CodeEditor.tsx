@@ -1,5 +1,5 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { bracketMatching, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import {
   drawSelection,
@@ -8,7 +8,22 @@ import {
   keymap,
   lineNumbers,
 } from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
 import { createEffect, onCleanup } from "solid-js";
+
+const cappyoHighlightStyle = HighlightStyle.define([
+  {
+    tag: [t.keyword, t.controlKeyword, t.operatorKeyword],
+    color: "var(--syntax-keyword)",
+    fontWeight: "600",
+  },
+  { tag: [t.tagName, t.angleBracket], color: "var(--syntax-tag)", fontWeight: "600" },
+  { tag: [t.attributeName, t.propertyName], color: "var(--syntax-attr)" },
+  { tag: [t.string, t.attributeValue], color: "var(--syntax-string)" },
+  { tag: [t.number, t.bool, t.atom], color: "var(--syntax-number)" },
+  { tag: [t.comment, t.meta], color: "var(--syntax-comment)", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.definition(t.variableName)], color: "var(--syntax-fn)" },
+]);
 
 interface CodeEditorProps {
   value: string;
@@ -64,6 +79,10 @@ async function loadLanguageExtension(language: string): Promise<Extension> {
     const mod = await import("@codemirror/lang-javascript");
     return mod.javascript();
   }
+  if (normalized === "html") {
+    const mod = await import("@codemirror/lang-html");
+    return mod.html();
+  }
   return [];
 }
 
@@ -88,7 +107,7 @@ export default function CodeEditor(props: CodeEditorProps) {
           history(),
           languageCompartment.of([]),
           EditorView.lineWrapping,
-          syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+          syntaxHighlighting(cappyoHighlightStyle),
           keymap.of([...defaultKeymap, ...historyKeymap]),
           editorTheme,
           EditorView.contentAttributes.of({

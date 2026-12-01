@@ -1,0 +1,867 @@
+{
+  "id": "html-aplicado",
+  "title": "Páginas HTML completas",
+  "level": "intermediario-inicial",
+  "description": "Use interações nativas, dados legíveis por máquinas e navegação acessível em uma página completa.",
+  "position": 5,
+  "lessons": [
+    {
+      "id": "html-aplicado-01",
+      "title": "Informações expansíveis",
+      "objective": "Crie um bloco que a pessoa pode abrir e fechar com um controle nativo.",
+      "skills": ["conteudo-expansivel", "controles-nativos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-aplicado-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma resposta sob demanda",
+          "question": "Qual par de elementos já oferece uma seção expansível, inclusive com teclado?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<section> e <h2>",
+              "value": "<section> e <h2>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<details> e <summary>",
+              "value": "<details> e <summary>",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "<aside> e <p>",
+              "value": "<aside> e <p>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<article> e <footer>",
+              "value": "<article> e <footer>",
+              "correct": false
+            }
+          ],
+          "explanation": "O navegador trata summary como o controle que abre e fecha details."
+        },
+        {
+          "id": "html-aplicado-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Texto do controle",
+          "question": "Complete a tag de abertura que dá um rótulo ao controle expansível.",
+          "content": "<details><{{blank}}>Onde estacionar?</summary><p>Use a entrada lateral.</p></details>",
+          "answer": "summary",
+          "explanation": "O summary é o primeiro filho de details e identifica o conteúdo que pode ser expandido."
+        },
+        {
+          "id": "html-aplicado-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Visível desde o início",
+          "question": "Complete a abertura para que a resposta apareça expandida inicialmente.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<details {{blank}}><summary>O que levar?</summary><p>Leve um caderno.</p></details>",
+          "answer": "open",
+          "expected": [
+            {
+              "label": "Resposta expandida inicialmente",
+              "selector": "details",
+              "attributes": {
+                "open": true
+              }
+            },
+            {
+              "label": "Pergunta no controle",
+              "selector": "details > summary:first-child",
+              "text": "O que levar?"
+            }
+          ],
+          "explanation": "A presença do atributo open deixa details expandido no carregamento."
+        },
+        {
+          "id": "html-aplicado-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Uma pergunta sobre matrículas",
+          "question": "Crie uma pergunta que revela a resposta quando a pessoa ativa o controle.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Use <details> fechado inicialmente.",
+            "Use “Preciso reservar vaga?” como <summary>, primeiro filho do bloco.",
+            "Inclua a resposta “Sim, a oficina tem vagas limitadas.” em um parágrafo logo depois."
+          ],
+          "initialCode": "Preciso reservar vaga?\nSim, a oficina tem vagas limitadas.",
+          "solutionCode": "<details>\n  <summary>Preciso reservar vaga?</summary>\n  <p>Sim, a oficina tem vagas limitadas.</p>\n</details>",
+          "tests": [
+            {
+              "label": "Bloco inicialmente fechado",
+              "selector": "details",
+              "attributes": {
+                "open": null
+              }
+            },
+            {
+              "label": "Pergunta como primeiro filho",
+              "selector": "details > summary:first-child",
+              "text": "Preciso reservar vaga?"
+            },
+            {
+              "label": "Resposta dentro do bloco expansível",
+              "selector": "details > summary + p",
+              "text": "Sim, a oficina tem vagas limitadas."
+            }
+          ],
+          "hint": "Use a pergunta como summary e ponha a resposta depois dela, ainda dentro de details.",
+          "explanation": "Com details fechado, summary continua disponível para abrir a resposta."
+        }
+      ],
+      "position": 1,
+      "requires": ["html-formularios-07"]
+    },
+    {
+      "id": "html-aplicado-02",
+      "title": "Cabeçalhos e grupos da tabela",
+      "objective": "Separe cabeçalhos e corpo e explicite quais dados cada cabeçalho descreve.",
+      "skills": ["tabelas", "grupos-de-linhas", "escopo-de-cabecalhos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-aplicado-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Cabeçalho por atividade",
+          "question": "Na linha de “Gravura”, a célula “Gravura” descreve as demais células da mesma linha. Qual marcação expressa essa relação?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<td scope=\"row\">Gravura</td>",
+              "value": "<td scope=\"row\">Gravura</td>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<th scope=\"col\">Gravura</th>",
+              "value": "<th scope=\"col\">Gravura</th>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "<td>Gravura</td>",
+              "value": "<td>Gravura</td>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<th scope=\"row\">Gravura</th>",
+              "value": "<th scope=\"row\">Gravura</th>",
+              "correct": true
+            }
+          ],
+          "explanation": "Um th com scope=\"row\" identifica o cabeçalho dos dados na mesma linha."
+        },
+        {
+          "id": "html-aplicado-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Grupo das linhas de dados",
+          "question": "Complete a abertura que agrupa as linhas com os dados da tabela.",
+          "content": "<{{blank}}><tr><th scope=\"row\">Gravura</th><td>12</td></tr></tbody>",
+          "answer": "tbody",
+          "explanation": "O tbody separa o corpo da tabela das linhas do thead."
+        },
+        {
+          "id": "html-aplicado-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Cabeçalhos verticais",
+          "question": "Complete o escopo para que “Vagas” descreva sua coluna.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<table>\n  <caption>Vagas por oficina</caption>\n  <thead><tr><th scope=\"col\">Oficina</th><th scope=\"{{blank}}\">Vagas</th></tr></thead>\n  <tbody><tr><th scope=\"row\">Gravura</th><td>12</td></tr></tbody>\n</table>",
+          "answer": "col",
+          "expected": [
+            {
+              "label": "Vagas com escopo de coluna",
+              "selector": "thead th:nth-child(2)",
+              "text": "Vagas",
+              "attributes": {
+                "scope": "col"
+              }
+            }
+          ],
+          "explanation": "scope=\"col\" diz que o cabeçalho corresponde aos dados da coluna."
+        },
+        {
+          "id": "html-aplicado-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Capacidade das oficinas",
+          "question": "Marque uma tabela com cabeçalhos de coluna e de linha.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Use a legenda “Vagas por oficina”.",
+            "No <thead>, use uma linha com <th scope=\"col\"> para “Oficina” e “Vagas”, nessa ordem.",
+            "No <tbody>, inclua uma linha com <th scope=\"row\"> “Gravura” e <td> “12”. Depois, inclua outra com <th scope=\"row\"> “Colagem” e <td> “8”."
+          ],
+          "initialCode": "<table>\n  <caption>Vagas por oficina</caption>\n  <!-- Adicione o cabeçalho e o corpo. -->\n</table>",
+          "solutionCode": "<table>\n  <caption>Vagas por oficina</caption>\n  <thead>\n    <tr><th scope=\"col\">Oficina</th><th scope=\"col\">Vagas</th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope=\"row\">Gravura</th><td>12</td></tr>\n    <tr><th scope=\"row\">Colagem</th><td>8</td></tr>\n  </tbody>\n</table>",
+          "tests": [
+            {
+              "label": "Nome da tabela",
+              "selector": "table > caption",
+              "text": "Vagas por oficina"
+            },
+            {
+              "label": "Cabeçalho com uma linha",
+              "selector": "table > thead > tr",
+              "count": 1
+            },
+            {
+              "label": "Cabeçalhos com escopo de coluna",
+              "selector": "table > thead > tr > th[scope=\"col\"]",
+              "count": 2,
+              "texts": ["Oficina", "Vagas"]
+            },
+            {
+              "label": "Corpo com duas linhas de dados",
+              "selector": "table > tbody > tr",
+              "count": 2
+            },
+            {
+              "label": "Cabeçalho da linha de gravura",
+              "selector": "table > tbody > tr:first-child > th[scope=\"row\"]:first-child",
+              "text": "Gravura"
+            },
+            {
+              "label": "Vagas de gravura",
+              "selector": "table > tbody > tr:first-child > th + td:last-child",
+              "text": "12"
+            },
+            {
+              "label": "Cabeçalho da linha de colagem",
+              "selector": "table > tbody > tr:nth-child(2) > th[scope=\"row\"]:first-child",
+              "text": "Colagem"
+            },
+            {
+              "label": "Vagas de colagem",
+              "selector": "table > tbody > tr:nth-child(2) > th + td:last-child",
+              "text": "8"
+            }
+          ],
+          "hint": "Dentro de tbody, o nome de cada oficina ainda funciona como cabeçalho, mas agora da linha.",
+          "explanation": "O escopo indica a relação entre o número de vagas, a coluna que o nomeia e a oficina da mesma linha."
+        }
+      ],
+      "position": 2,
+      "requires": ["html-aplicado-01"]
+    },
+    {
+      "id": "html-aplicado-03",
+      "title": "Datas legíveis por pessoas e máquinas",
+      "objective": "Use um texto de data familiar e represente a mesma data em datetime.",
+      "skills": ["datas", "formatos-de-data"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-aplicado-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "A data que o HTML reconhece",
+          "question": "Qual valor de datetime representa 5 de abril de 2027?",
+          "options": [
+            {
+              "id": "a",
+              "label": "05/04/2027",
+              "value": "05/04/2027",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2027-05-04",
+              "value": "2027-05-04",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2027-04-05",
+              "value": "2027-04-05",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "abril de 2027, dia 5",
+              "value": "abril de 2027, dia 5",
+              "correct": false
+            }
+          ],
+          "explanation": "A forma de data completa reconhecida usa ano, mês e dia, com hífens e zeros à esquerda."
+        },
+        {
+          "id": "html-aplicado-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Data apresentada na página",
+          "question": "Complete a abertura do elemento que associa a data escrita ao valor padronizado.",
+          "content": "<{{blank}} datetime=\"2027-04-05\">5 de abril de 2027</time>",
+          "answer": "time",
+          "explanation": "O elemento time associa o texto da data ao formato do atributo datetime."
+        },
+        {
+          "id": "html-aplicado-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Prazo para confirmar",
+          "question": "Complete a data de 19 de maio de 2027 no formato AAAA-MM-DD.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<p>Confirme até <time datetime=\"{{blank}}\">19 de maio de 2027</time>.</p>",
+          "answer": "2027-05-19",
+          "expected": [
+            {
+              "label": "Prazo com texto e formato de data",
+              "selector": "p > time",
+              "text": "19 de maio de 2027",
+              "attributes": {
+                "datetime": "2027-05-19"
+              }
+            }
+          ],
+          "explanation": "O código da data usa mês numérico, enquanto o parágrafo mantém o nome do mês."
+        },
+        {
+          "id": "html-aplicado-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Abertura da exposição",
+          "question": "Marque a data da abertura para leitura humana e interpretação por software.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Mantenha a frase “A exposição abre em 7 de junho de 2027.” em um parágrafo.",
+            "Envolva apenas “7 de junho de 2027” em <time> com datetime=\"2027-06-07\"."
+          ],
+          "initialCode": "<p>A exposição abre em 7 de junho de 2027.</p>",
+          "solutionCode": "<p>A exposição abre em <time datetime=\"2027-06-07\">7 de junho de 2027</time>.</p>",
+          "tests": [
+            {
+              "label": "Frase de abertura preservada",
+              "selector": "p",
+              "text": "A exposição abre em 7 de junho de 2027."
+            },
+            {
+              "label": "Data marcada dentro da frase",
+              "selector": "p time",
+              "text": "7 de junho de 2027",
+              "attributes": {
+                "datetime": "2027-06-07"
+              }
+            }
+          ],
+          "hint": "Deixe a pontuação e o resto da frase fora de time.",
+          "explanation": "A página mantém a forma local da data e o HTML fornece o mesmo valor em formato padronizado."
+        }
+      ],
+      "position": 3,
+      "requires": ["html-aplicado-02"]
+    },
+    {
+      "id": "html-aplicado-04",
+      "title": "Imagens para diferentes densidades",
+      "objective": "Ofereça duas resoluções do mesmo mapa e declare suas dimensões de exibição.",
+      "skills": ["imagens-responsivas", "densidade-de-pixels", "dimensoes-de-imagem"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-aplicado-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Mesmo mapa, mais pixels",
+          "question": "A versão normal do mapa tem 480 pixels de largura. A versão de 960 pixels mostra o mesmo conteúdo no mesmo espaço da página. Qual descritor usar no srcset para a versão maior?",
+          "options": [
+            {
+              "id": "a",
+              "label": "2x",
+              "value": "2x",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "2w",
+              "value": "2w",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "960x",
+              "value": "960x",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "2px",
+              "value": "2px",
+              "correct": false
+            }
+          ],
+          "explanation": "A resolução maior tem o dobro de pixels em cada dimensão, por isso é uma candidata de densidade 2x."
+        },
+        {
+          "id": "html-aplicado-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Atributo das imagens candidatas",
+          "question": "Complete o nome do atributo que oferece a imagem para telas de maior densidade.",
+          "content": "<img src=\"./fixtures/mapa-480.png\" {{blank}}=\"./fixtures/mapa-960.png 2x\" alt=\"Mapa da entrada\">",
+          "answer": "srcset",
+          "explanation": "srcset declara candidatos. O navegador usa o src como candidato padrão de 1x quando não há outro para essa densidade."
+        },
+        {
+          "id": "html-aplicado-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Espaço reservado para o mapa",
+          "question": "Complete a dimensão vertical do mapa, que tem 480 por 300 pixels em 1x.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<img src=\"./fixtures/mapa-480.png\" srcset=\"./fixtures/mapa-960.png 2x\" alt=\"Rampa à direita da entrada\" width=\"480\" {{blank}}=\"300\">",
+          "answer": "height",
+          "expected": [
+            {
+              "label": "Dimensões proporcionais do mapa",
+              "selector": "img",
+              "attributes": {
+                "width": "480",
+                "height": "300"
+              }
+            }
+          ],
+          "explanation": "Informar width e height permite que o navegador reserve espaço antes de carregar a imagem."
+        },
+        {
+          "id": "html-aplicado-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Mapa em duas resoluções",
+          "question": "Complete a marcação para manter o mapa nítido em telas de maior densidade.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Mantenha “./fixtures/mapa-480.png” em src e a alternativa textual já fornecida.",
+            "Configure srcset com a candidata “./fixtures/mapa-960.png 2x”. Defina width=\"480\" e height=\"300\"."
+          ],
+          "initialCode": "<img src=\"./fixtures/mapa-480.png\" alt=\"Entrada pela Rua das Flores, com a rampa à direita\">",
+          "solutionCode": "<img src=\"./fixtures/mapa-480.png\" srcset=\"./fixtures/mapa-960.png 2x\" alt=\"Entrada pela Rua das Flores, com a rampa à direita\" width=\"480\" height=\"300\">",
+          "tests": [
+            {
+              "label": "Imagem padrão, alternativa e candidata de densidade",
+              "selector": "img",
+              "attributes": {
+                "src": "./fixtures/mapa-480.png",
+                "alt": "Entrada pela Rua das Flores, com a rampa à direita",
+                "srcset": "./fixtures/mapa-960.png 2x"
+              }
+            },
+            {
+              "label": "Dimensões de referência na marcação",
+              "selector": "img",
+              "attributes": {
+                "width": "480",
+                "height": "300"
+              }
+            }
+          ],
+          "hint": "Acrescente srcset sem remover src. Use as dimensões da imagem de 1x nos atributos.",
+          "explanation": "O navegador pode escolher a resolução maior para manter a nitidez sem mudar as dimensões de referência."
+        }
+      ],
+      "position": 4,
+      "requires": ["html-aplicado-03"]
+    },
+    {
+      "id": "html-aplicado-05",
+      "title": "Revisão do caminho pelo teclado",
+      "objective": "Ofereça um link para pular a navegação e revise a estrutura dos títulos.",
+      "skills": ["navegacao-por-teclado", "links-de-salto", "titulos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-aplicado-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Pular os links repetidos",
+          "question": "Uma pessoa que usa Tab quer chegar ao conteúdo principal sem passar pelo menu. Que elemento resolve esse caso?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um título com fonte maior",
+              "value": "Um título com fonte maior",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um texto de instrução no footer",
+              "value": "Um texto de instrução no footer",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Uma imagem no cabeçalho",
+              "value": "Uma imagem no cabeçalho",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Um link no início da página que aponta para o conteúdo principal",
+              "value": "Um link no início da página que aponta para o conteúdo principal",
+              "correct": true
+            }
+          ],
+          "explanation": "O link de salto oferece um atalho antes dos links do menu."
+        },
+        {
+          "id": "html-aplicado-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Destino do atalho",
+          "question": "Complete o href para saltar até o main com id=\"conteudo\".",
+          "content": "<a href=\"{{blank}}\">Pular para o conteúdo</a><main id=\"conteudo\"><h1>Oficinas</h1></main>",
+          "answer": "#conteudo",
+          "explanation": "O fragmento do link aponta para o id da região principal."
+        },
+        {
+          "id": "html-aplicado-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Subtítulo sem salto de nível",
+          "question": "Complete a abertura do título de seção logo abaixo de “Oficinas”.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<main id=\"conteudo\" tabindex=\"-1\">\n  <h1>Oficinas</h1>\n  <{{blank}}>Materiais</h2>\n</main>",
+          "answer": "h2",
+          "expected": [
+            {
+              "label": "Título e subtítulo em sequência",
+              "selector": "main > h1, main > h2",
+              "count": 2,
+              "texts": ["Oficinas", "Materiais"]
+            },
+            {
+              "label": "Níveis h1 e h2 adjacentes",
+              "selector": "main > h1 + h2",
+              "count": 1
+            }
+          ],
+          "explanation": "Use h2 para a primeira subdivisão de um h1."
+        },
+        {
+          "id": "html-aplicado-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Atalho antes da navegação",
+          "question": "Revise o trecho do guia para que o conteúdo principal possa ser alcançado antes do menu.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Antes do <header>, inclua o link “Pular para o conteúdo” com href=\"#conteudo\".",
+            "Adicione id=\"conteudo\" e tabindex=\"-1\" ao <main> para que ele possa receber foco pelo atalho sem entrar na sequência normal de Tab.",
+            "Mantenha “Guia do evento” em <h1> e corrija o nível de “Oficinas” para <h2>, sem mudar o link “Roteiro” do menu."
+          ],
+          "initialCode": "<header><nav><a href=\"./fixtures/roteiro.txt\">Roteiro</a></nav></header>\n<main>\n  <h1>Guia do evento</h1>\n  <h3>Oficinas</h3>\n</main>",
+          "solutionCode": "<a href=\"#conteudo\">Pular para o conteúdo</a>\n<header><nav><a href=\"./fixtures/roteiro.txt\">Roteiro</a></nav></header>\n<main id=\"conteudo\" tabindex=\"-1\">\n  <h1>Guia do evento</h1>\n  <h2>Oficinas</h2>\n</main>",
+          "tests": [
+            {
+              "label": "Atalho para o conteúdo",
+              "selector": "a[href=\"#conteudo\"]",
+              "text": "Pular para o conteúdo"
+            },
+            {
+              "label": "Menu preservado após o atalho",
+              "selector": "a[href=\"#conteudo\"] + header > nav > a",
+              "text": "Roteiro",
+              "attributes": {
+                "href": "./fixtures/roteiro.txt"
+              }
+            },
+            {
+              "label": "Região principal focável pelo atalho",
+              "selector": "header + main#conteudo",
+              "attributes": {
+                "tabindex": "-1"
+              }
+            },
+            {
+              "label": "Destino principal único",
+              "selector": "#conteudo",
+              "count": 1
+            },
+            {
+              "label": "Título principal",
+              "selector": "main#conteudo h1",
+              "text": "Guia do evento"
+            },
+            {
+              "label": "Subtítulo corrigido",
+              "selector": "main#conteudo h1 + h2",
+              "text": "Oficinas"
+            },
+            {
+              "label": "Nível antigo removido",
+              "selector": "main#conteudo h3",
+              "count": 0
+            }
+          ],
+          "hint": "Ponha o atalho antes do menu, e use id e tabindex no alvo do link.",
+          "explanation": "O main recebe o destino do atalho e a sequência h1, h2 ajuda a percorrer os títulos."
+        }
+      ],
+      "position": 5,
+      "requires": ["html-aplicado-04"]
+    },
+    {
+      "id": "html-aplicado-06",
+      "title": "Desafio da página de evento",
+      "objective": "Combine documento, navegação, semântica, datas, expansão nativa e um campo de inscrição.",
+      "skills": [
+        "documento",
+        "navegacao-interna",
+        "regioes-semanticas",
+        "datas",
+        "conteudo-expansivel",
+        "formularios"
+      ],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "html-aplicado-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Escolha de elementos para o evento",
+          "question": "Qual combinação mantém o dia interpretável por software e a resposta da FAQ expansível?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<p> para o dia e <section> para a resposta",
+              "value": "<p> para o dia e <section> para a resposta",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<time datetime=\"…\"> para o dia e <details> com <summary> para a resposta",
+              "value": "<time datetime=\"…\"> para o dia e <details> com <summary> para a resposta",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "<title> para o dia e <aside> para a resposta",
+              "value": "<title> para o dia e <aside> para a resposta",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<input type=\"date\"> para exibir o dia e <footer> para a resposta",
+              "value": "<input type=\"date\"> para exibir o dia e <footer> para a resposta",
+              "correct": false
+            }
+          ],
+          "explanation": "time publica uma data com formato definido. details e summary oferecem expansão nativa."
+        },
+        {
+          "id": "html-aplicado-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Janela de visualização",
+          "question": "Complete o conteúdo do meta viewport para que a largura acompanhe a do dispositivo.",
+          "content": "<meta name=\"viewport\" content=\"{{blank}}, initial-scale=1\">",
+          "answer": "width=device-width",
+          "explanation": "width=device-width alinha a largura da janela de visualização à do dispositivo."
+        },
+        {
+          "id": "html-aplicado-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Atalho para se inscrever",
+          "question": "Complete o destino do link para levar à seção “Inscrição”.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<nav><a href=\"{{blank}}\">Ir para inscrição</a></nav>\n<main><section id=\"inscricao\"><h2>Inscrição</h2></section></main>",
+          "answer": "#inscricao",
+          "expected": [
+            {
+              "label": "Link para a seção de inscrição",
+              "selector": "nav a",
+              "attributes": {
+                "href": "#inscricao"
+              }
+            },
+            {
+              "label": "Seção identificada pelo título",
+              "selector": "main > section#inscricao > h2",
+              "text": "Inscrição"
+            }
+          ],
+          "explanation": "Um link que começa com # procura o id correspondente no próprio documento."
+        },
+        {
+          "id": "html-aplicado-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Feira de oficinas",
+          "question": "Entregue a página de uma feira com informações do evento e um início de inscrição.",
+          "language": "html",
+          "parseMode": "document",
+          "instructions": [
+            "No documento HTML, use doctype, lang=\"pt-BR\", UTF-8, o título de aba “Feira de oficinas” e meta viewport com content=\"width=device-width, initial-scale=1\".",
+            "No <header>, coloque <h1> “Feira de oficinas” e um <nav> com “Ir para inscrição” para #inscricao.",
+            "No <main>, crie a primeira <section> com <h2> “Sobre a feira”. Em um parágrafo, marque “16 de outubro de 2027” como <time datetime=\"2027-10-16\">. Na mesma seção, inclua um <details> fechado com <summary> “O que levar?” e o parágrafo “Leve um caderno.”.",
+            "Depois, crie uma <section> com id “inscricao” e <h2> “Inscrição”. Coloque nela um formulário com <label> “E-mail” associado por for ao campo com id e name “email”, type=\"email\", autocomplete=\"email\" e required. Use o botão submit “Quero participar”.",
+            "Depois do <main>, use <footer> com o parágrafo “Organização: Centro Cultural.”."
+          ],
+          "initialCode": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Feira de oficinas</title>\n</head>\n<body>\n  <!-- Inclua o cabeçalho, o conteúdo principal e o rodapé. -->\n</body>\n</html>",
+          "solutionCode": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Feira de oficinas</title>\n</head>\n<body>\n  <header>\n    <h1>Feira de oficinas</h1>\n    <nav><a href=\"#inscricao\">Ir para inscrição</a></nav>\n  </header>\n  <main>\n    <section>\n      <h2>Sobre a feira</h2>\n      <p>A feira será em <time datetime=\"2027-10-16\">16 de outubro de 2027</time>.</p>\n      <details>\n        <summary>O que levar?</summary>\n        <p>Leve um caderno.</p>\n      </details>\n    </section>\n    <section id=\"inscricao\">\n      <h2>Inscrição</h2>\n      <form method=\"post\">\n        <label for=\"email\">E-mail</label>\n        <input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"email\" required>\n        <button type=\"submit\">Quero participar</button>\n      </form>\n    </section>\n  </main>\n  <footer><p>Organização: Centro Cultural.</p></footer>\n</body>\n</html>",
+          "tests": [
+            {
+              "label": "Doctype HTML",
+              "doctype": "html"
+            },
+            {
+              "label": "Idioma principal",
+              "selector": "html",
+              "attributes": {
+                "lang": "pt-BR"
+              }
+            },
+            {
+              "label": "Codificação declarada",
+              "selector": "head > meta[charset]",
+              "attributes": {
+                "charset": "utf-8"
+              }
+            },
+            {
+              "label": "Título da aba",
+              "selector": "head > title",
+              "text": "Feira de oficinas"
+            },
+            {
+              "label": "Viewport do dispositivo",
+              "selector": "head > meta[name=\"viewport\"]",
+              "attributes": {
+                "content": "width=device-width, initial-scale=1"
+              }
+            },
+            {
+              "label": "Título do evento",
+              "selector": "body > header > h1",
+              "text": "Feira de oficinas"
+            },
+            {
+              "label": "Nav para a inscrição",
+              "selector": "body > header > nav a",
+              "text": "Ir para inscrição",
+              "attributes": {
+                "href": "#inscricao"
+              }
+            },
+            {
+              "label": "Uma região principal",
+              "selector": "main",
+              "count": 1
+            },
+            {
+              "label": "Duas seções no conteúdo principal",
+              "selector": "body > header + main > section",
+              "count": 2
+            },
+            {
+              "label": "Título da primeira seção",
+              "selector": "body > header + main > section:first-child > h2",
+              "text": "Sobre a feira"
+            },
+            {
+              "label": "Data da feira interpretável por software",
+              "selector": "main > section:first-child p > time",
+              "text": "16 de outubro de 2027",
+              "attributes": {
+                "datetime": "2027-10-16"
+              }
+            },
+            {
+              "label": "Pergunta fechada inicialmente",
+              "selector": "main > section:first-child details",
+              "attributes": {
+                "open": null
+              }
+            },
+            {
+              "label": "Controle da pergunta",
+              "selector": "main > section:first-child details > summary:first-child",
+              "text": "O que levar?"
+            },
+            {
+              "label": "Resposta dentro do bloco",
+              "selector": "main > section:first-child details > summary + p",
+              "text": "Leve um caderno."
+            },
+            {
+              "label": "Destino da navegação após a primeira seção",
+              "selector": "main > section:first-child + section#inscricao > h2",
+              "text": "Inscrição"
+            },
+            {
+              "label": "Destino inscricao único",
+              "selector": "#inscricao",
+              "count": 1
+            },
+            {
+              "label": "Formulário com validação nativa",
+              "selector": "main > section#inscricao form",
+              "attributes": {
+                "novalidate": null
+              }
+            },
+            {
+              "label": "E-mail obrigatório associado ao rótulo",
+              "selector": "main > section#inscricao form input#email",
+              "attributes": {
+                "name": "email",
+                "type": "email",
+                "autocomplete": "email",
+                "required": true,
+                "disabled": null,
+                "readonly": null
+              },
+              "associatedLabels": ["E-mail"],
+              "enabled": true
+            },
+            {
+              "label": "Botão de envio da inscrição",
+              "selector": "main > section#inscricao form button",
+              "text": "Quero participar",
+              "attributes": {
+                "type": "submit",
+                "disabled": null,
+                "formnovalidate": null
+              },
+              "enabled": true
+            },
+            {
+              "label": "Crédito no rodapé",
+              "selector": "body > main + footer > p",
+              "text": "Organização: Centro Cultural."
+            }
+          ],
+          "hint": "Comece pelo documento e pelas regiões. Ligue o link ao id da segunda seção e o label ao id do campo.",
+          "explanation": "A página liga o índice à inscrição, informa a data em HTML e oferece tanto a resposta expansível quanto a validação nativa do e-mail."
+        }
+      ],
+      "position": 6,
+      "requires": ["html-aplicado-05"]
+    }
+  ]
+}

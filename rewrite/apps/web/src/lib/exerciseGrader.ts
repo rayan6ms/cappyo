@@ -91,14 +91,17 @@ export async function evaluatePracticeExercise(
       }
       const assembled = exercise.code.replace("{{blank}}", trimmed);
       const sqlCheck = exercise.practiceCheck?.sqlCheck;
+      const domChecks = exercise.practiceCheck?.domChecks;
       const runResult = await runner.run({
         kind: "code-completion",
         code: assembled,
         ...(exercise.async !== undefined ? { async: exercise.async } : {}),
+        ...(exercise.parseMode !== undefined ? { parseMode: exercise.parseMode } : {}),
         ...(exercise.practiceCheck?.expected !== undefined
           ? { expected: exercise.practiceCheck.expected }
           : {}),
         ...(sqlCheck !== undefined ? { sqlCheck } : {}),
+        ...(domChecks !== undefined ? { domChecks } : {}),
         ...(exercise.workedSolution?.code !== undefined
           ? { solutionCode: exercise.workedSolution.code }
           : {}),
@@ -134,13 +137,16 @@ export async function evaluatePracticeExercise(
       if (runResult.passed) {
         return {
           status: "correct",
-          headline: "Código executado com sucesso!",
+          headline: domChecks
+            ? "Marcação verificada com sucesso!"
+            : "Código executado com sucesso!",
           detail:
             exercise.workedSolution?.explanation ??
             `O trecho avaliou para ${JSON.stringify(exercise.practiceCheck?.expected)}.`,
           output: runResult.output,
           actualValue: runResult.value,
           ...(runResult.table !== undefined ? { table: runResult.table } : {}),
+          ...(runResult.caseResults !== undefined ? { caseResults: runResult.caseResults } : {}),
         };
       }
       return {
@@ -148,10 +154,13 @@ export async function evaluatePracticeExercise(
         headline: "Resultado diferente do esperado",
         detail:
           runResult.error ??
-          `Esperado: ${JSON.stringify(exercise.practiceCheck?.expected)}. Obtido: ${JSON.stringify(runResult.value)}.`,
+          (domChecks
+            ? "Confira as verificações de estrutura abaixo e ajuste a lacuna."
+            : `Esperado: ${JSON.stringify(exercise.practiceCheck?.expected)}. Obtido: ${JSON.stringify(runResult.value)}.`),
         output: runResult.output,
         actualValue: runResult.value,
         ...(runResult.table !== undefined ? { table: runResult.table } : {}),
+        ...(runResult.caseResults !== undefined ? { caseResults: runResult.caseResults } : {}),
       };
     }
 
@@ -168,8 +177,10 @@ export async function evaluatePracticeExercise(
         code: rawAnswer,
         ...(exercise.functionName !== undefined ? { functionName: exercise.functionName } : {}),
         ...(exercise.async !== undefined ? { async: exercise.async } : {}),
+        ...(exercise.parseMode !== undefined ? { parseMode: exercise.parseMode } : {}),
         ...(exercise.tests !== undefined ? { tests: exercise.tests } : {}),
         ...(exercise.sqlCheck !== undefined ? { sqlCheck: exercise.sqlCheck } : {}),
+        ...(exercise.domChecks !== undefined ? { domChecks: exercise.domChecks } : {}),
         ...(exercise.workedSolution?.code !== undefined
           ? { solutionCode: exercise.workedSolution.code }
           : {}),
@@ -209,7 +220,9 @@ export async function evaluatePracticeExercise(
           status: "correct",
           headline: exercise.sqlCheck
             ? "Consulta validada com sucesso!"
-            : "Todos os testes passaram!",
+            : exercise.domChecks
+              ? "Estrutura HTML validada com sucesso!"
+              : "Todos os testes passaram!",
           detail:
             exercise.workedSolution?.explanation ?? "Sua solução atendeu todos os requisitos.",
           output: runResult.output,
@@ -230,11 +243,13 @@ export async function evaluatePracticeExercise(
         };
       }
 
-      const totalTests = exercise.tests?.length ?? 0;
+      const totalTests = exercise.domChecks?.length ?? exercise.tests?.length ?? 0;
       const passedCount = (runResult.caseResults ?? []).filter((item) => item.passed).length;
       return {
         status: "incorrect",
-        headline: `${String(passedCount)} de ${String(totalTests)} testes passaram`,
+        headline: exercise.domChecks
+          ? `${String(passedCount)} de ${String(totalTests)} verificações passaram`
+          : `${String(passedCount)} de ${String(totalTests)} testes passaram`,
         detail: "Confira os casos abaixo para ajustar sua solução.",
         output: runResult.output,
         ...(runResult.caseResults !== undefined ? { caseResults: runResult.caseResults } : {}),

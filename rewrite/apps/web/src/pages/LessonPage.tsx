@@ -30,6 +30,7 @@ import {
 } from "../lib/courseNavigation";
 import { evaluatePracticeExercise, type ExerciseFeedback } from "../lib/exerciseGrader";
 import { createPracticeRunner } from "../runners/createPracticeRunner";
+import type { DomPlaygroundHost } from "../runners/domRunner";
 import type { PracticeRunner } from "../runners/types";
 import {
   loadAccountDrafts,
@@ -44,6 +45,7 @@ import {
 } from "../storage/guestStore";
 
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
+const HtmlPreviewFrame = lazy(() => import("../components/HtmlPreviewFrame"));
 
 function exerciseTypeLabel(exercise: PublicExercise): string {
   if (exercise.gradingScope === "server-checkpoint") {
@@ -96,6 +98,44 @@ export default function LessonPage() {
   const params = useParams();
   let runner: PracticeRunner | undefined;
   const fixtureCache = new Map<string, string>();
+  let domIframe: HTMLIFrameElement | undefined;
+  let domReady = false;
+  const domReadyWaiters = new Set<(ready: boolean) => void>();
+
+  function setDomReadyState(nextReady: boolean): void {
+    domReady = nextReady;
+    if (nextReady) {
+      for (const notify of domReadyWaiters) {
+        notify(true);
+      }
+      domReadyWaiters.clear();
+    }
+  }
+
+  const domHost: DomPlaygroundHost = {
+    getIframe() {
+      return domIframe;
+    },
+    isReady() {
+      return domReady && domIframe !== undefined;
+    },
+    waitUntilReady(timeoutMs: number) {
+      if (domReady && domIframe !== undefined) {
+        return Promise.resolve(true);
+      }
+      return new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => {
+          domReadyWaiters.delete(onReady);
+          resolve(false);
+        }, timeoutMs);
+        function onReady(value: boolean): void {
+          clearTimeout(timer);
+          resolve(value);
+        }
+        domReadyWaiters.add(onReady);
+      });
+    },
+  };
 
   const [lesson, setLesson] = createSignal<PublicLessonDocument | undefined>();
   const [course, setCourse] = createSignal<PublicCatalogCourse | undefined>();
@@ -163,7 +203,10 @@ export default function LessonPage() {
           if (cancelled) {
             return;
           }
-          runner = createPracticeRunner(loadedLesson.runner.id);
+          runner = createPracticeRunner(loadedLesson.runner.id, {
+            courseId: loadedLesson.courseId,
+            domHost,
+          });
           const initialDrafts: Record<string, string> = {};
           for (const ex of loadedLesson.exercises) {
             initialDrafts[ex.id] = savedDrafts[ex.id] ?? defaultDraftFor(ex);
@@ -496,7 +539,10 @@ export default function LessonPage() {
       return;
     }
 
-    runner ??= createPracticeRunner(currentLesson.runner.id);
+    runner ??= createPracticeRunner(currentLesson.runner.id, {
+      courseId: currentLesson.courseId,
+      domHost,
+    });
 
     const isExecutable = exercise.type === "code-completion" || exercise.type === "code-writing";
     if (isExecutable) {
@@ -922,6 +968,29 @@ export default function LessonPage() {
                                   />
                                 </div>
 
+                                <Show when={loadedLesson().runner.id === "dom"}>
+                                  <Loading
+                                    fallback={
+                                      <div
+                                        role="status"
+                                        class="rounded-xl border border-(--border-subtle) bg-(--surface-subtle) p-4 text-sm text-(--ink-muted)"
+                                      >
+                                        Carregando prévia isolada…
+                                      </div>
+                                    }
+                                  >
+                                    <HtmlPreviewFrame
+                                      courseId={loadedLesson().courseId}
+                                      html={ex.code.replace("{{blank}}", activeDraft())}
+                                      parseMode={ex.parseMode ?? "fragment"}
+                                      onIframeChange={(el) => {
+                                        domIframe = el;
+                                      }}
+                                      onReadyChange={setDomReadyState}
+                                    />
+                                  </Loading>
+                                </Show>
+
                                 <div class="flex flex-wrap items-center gap-3">
                                   <button
                                     type="submit"
@@ -978,6 +1047,29 @@ export default function LessonPage() {
                                     ariaLabel={`Editor de código para ${ex.title}`}
                                   />
                                 </Loading>
+
+                                <Show when={loadedLesson().runner.id === "dom"}>
+                                  <Loading
+                                    fallback={
+                                      <div
+                                        role="status"
+                                        class="rounded-xl border border-(--border-subtle) bg-(--surface-subtle) p-4 text-sm text-(--ink-muted)"
+                                      >
+                                        Carregando prévia isolada…
+                                      </div>
+                                    }
+                                  >
+                                    <HtmlPreviewFrame
+                                      courseId={loadedLesson().courseId}
+                                      html={activeDraft()}
+                                      parseMode={ex.parseMode ?? "fragment"}
+                                      onIframeChange={(el) => {
+                                        domIframe = el;
+                                      }}
+                                      onReadyChange={setDomReadyState}
+                                    />
+                                  </Loading>
+                                </Show>
 
                                 <div class="flex flex-wrap items-center gap-3">
                                   <button

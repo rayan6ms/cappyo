@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "html",
+  "title": "HTML do zero à prática",
+  "description": "Estruture páginas web e pratique conteúdo semântico, navegação e formulários acessíveis no navegador.",
+  "locale": "pt-BR",
+  "language": "html",
+  "version": 1,
+  "mode": "practice",
+  "prerequisites": [],
+  "runner": {
+    "id": "dom"
+  },
+  "modules": [
+    {
+      "id": "html-fundamentos",
+      "title": "Primeiros passos com HTML",
+      "level": "iniciante",
+      "file": "modules/01-fundamentos.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "html-navegacao",
+      "title": "Conteúdo e navegação",
+      "level": "iniciante",
+      "file": "modules/02-conteudo-e-navegacao.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    },
+    {
+      "id": "html-semantica",
+      "title": "Estrutura semântica",
+      "level": "iniciante",
+      "file": "modules/03-estrutura-semantica.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "html-formularios",
+      "title": "Formulários acessíveis",
+      "level": "iniciante-avancando",
+      "file": "modules/04-formularios-acessiveis.json",
+      "lessonCount": 7,
+      "exerciseCount": 28
+    },
+    {
+      "id": "html-aplicado",
+      "title": "Páginas HTML completas",
+      "level": "intermediario-inicial",
+      "file": "modules/05-paginas-html-completas.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    }
+  ]
+}

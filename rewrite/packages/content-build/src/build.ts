@@ -13,12 +13,15 @@ import * as v from "valibot";
 import { createContentHighlighter, highlightCodeSnippet, renderLessonMarkdown } from "./markdown";
 import {
   CourseManifestSchema,
+  DomCheckSpecSchema,
   ModuleSourceSchema,
+  type DomCheckSpecSource,
   type ExerciseSource,
   type FixtureRefSource,
   type SqlCheckSpecSource,
 } from "./schema";
 import type {
+  DomCheckSpec,
   PrivateGradingBundle,
   PrivateGradingManifest,
   PrivateGradingRule,
@@ -26,9 +29,11 @@ import type {
   PublicCatalogCourse,
   PublicCatalogLesson,
   PublicCatalogModule,
+  PublicCodeTestCase,
   PublicExercise,
   PublicFixtureAsset,
   PublicLessonDocument,
+  RunnerInfo,
   SqlCheckSpec,
 } from "./types";
 import { validateLoadedCourses, type LoadedCourse } from "./validate";
@@ -37,6 +42,7 @@ export interface BuildCoursesOptions {
   contentDir: string;
   publicOutDir: string;
   privateOutDir: string;
+  playgroundOutDir?: string;
   checkOnly?: boolean;
 }
 
@@ -110,6 +116,22 @@ function normalizeSqlCheck(spec: SqlCheckSpecSource): SqlCheckSpec {
       : {}),
     ...(spec.booleanColumns !== undefined ? { booleanColumns: spec.booleanColumns } : {}),
   };
+}
+
+function normalizeDomChecks(checks: DomCheckSpecSource[]): DomCheckSpec[] {
+  return checks.map((check) => ({
+    label: check.label,
+    ...(check.doctype !== undefined ? { doctype: check.doctype } : {}),
+    ...(check.selector !== undefined ? { selector: check.selector } : {}),
+    ...(check.count !== undefined ? { count: check.count } : {}),
+    ...(check.text !== undefined ? { text: check.text } : {}),
+    ...(check.texts !== undefined ? { texts: check.texts } : {}),
+    ...(check.attributes !== undefined ? { attributes: check.attributes } : {}),
+    ...(check.associatedLabels !== undefined ? { associatedLabels: check.associatedLabels } : {}),
+    ...(check.enabled !== undefined ? { enabled: check.enabled } : {}),
+    ...(check.value !== undefined ? { value: check.value } : {}),
+    ...(check.after !== undefined ? { after: check.after } : {}),
+  }));
 }
 
 function splitExercise(
@@ -247,6 +269,11 @@ function splitExercise(
       const normalizedSqlCheck = exercise.sqlCheck
         ? normalizeSqlCheck(exercise.sqlCheck)
         : undefined;
+      const parsedDomChecks =
+        exercise.parseMode !== undefined
+          ? v.parse(v.array(DomCheckSpecSchema), exercise.expected)
+          : undefined;
+      const normalizedDomChecks = parsedDomChecks ? normalizeDomChecks(parsedDomChecks) : undefined;
 
       const publicExercise: PublicExercise = {
         ...base,
@@ -254,12 +281,16 @@ function splitExercise(
         language: exercise.language,
         code: exercise.code,
         ...(exercise.async !== undefined ? { async: exercise.async } : {}),
+        ...(exercise.parseMode !== undefined ? { parseMode: exercise.parseMode } : {}),
         highlightedTemplateHtml,
         ...(!isServerCheckpoint
           ? {
               practiceCheck: {
-                ...(exercise.expected !== undefined ? { expected: exercise.expected } : {}),
+                ...(normalizedDomChecks === undefined && exercise.expected !== undefined
+                  ? { expected: exercise.expected }
+                  : {}),
                 ...(normalizedSqlCheck !== undefined ? { sqlCheck: normalizedSqlCheck } : {}),
+                ...(normalizedDomChecks !== undefined ? { domChecks: normalizedDomChecks } : {}),
               },
               workedSolution: {
                 explanation: exercise.explanation,
@@ -296,25 +327,36 @@ function splitExercise(
         exercise.language,
         `Solução comentada para ${exercise.title}`,
       );
-      const normalizedTests = exercise.tests?.map((testCase) => {
-        const effectivePreserveInput = testCase.preserveInput ?? exercise.preserveInput;
-        const effectiveReturnsNewReference =
-          testCase.returnsNewReference ?? exercise.returnsNewReference;
-        return {
-          label: testCase.label,
-          args: testCase.args,
-          ...(testCase.expected !== undefined ? { expected: testCase.expected } : {}),
-          ...(testCase.expectedError !== undefined
-            ? { expectedError: testCase.expectedError }
-            : {}),
-          ...(effectivePreserveInput !== undefined
-            ? { preserveInput: effectivePreserveInput }
-            : {}),
-          ...(effectiveReturnsNewReference !== undefined
-            ? { returnsNewReference: effectiveReturnsNewReference }
-            : {}),
-        };
-      });
+      const isDomExercise = exercise.parseMode !== undefined;
+      const normalizedDomChecks =
+        isDomExercise && exercise.tests !== undefined
+          ? normalizeDomChecks(v.parse(v.array(DomCheckSpecSchema), exercise.tests))
+          : undefined;
+      const normalizedTests: PublicCodeTestCase[] | undefined =
+        !isDomExercise && exercise.tests !== undefined
+          ? exercise.tests.map((testCase) => {
+              if (!("args" in testCase)) {
+                throw new Error(`Expected function test case with args on "${exercise.id}".`);
+              }
+              const effectivePreserveInput = testCase.preserveInput ?? exercise.preserveInput;
+              const effectiveReturnsNewReference =
+                testCase.returnsNewReference ?? exercise.returnsNewReference;
+              return {
+                label: testCase.label,
+                args: testCase.args,
+                ...(testCase.expected !== undefined ? { expected: testCase.expected } : {}),
+                ...(testCase.expectedError !== undefined
+                  ? { expectedError: testCase.expectedError }
+                  : {}),
+                ...(effectivePreserveInput !== undefined
+                  ? { preserveInput: effectivePreserveInput }
+                  : {}),
+                ...(effectiveReturnsNewReference !== undefined
+                  ? { returnsNewReference: effectiveReturnsNewReference }
+                  : {}),
+              };
+            })
+          : undefined;
       const normalizedSqlCheck = exercise.sqlCheck
         ? normalizeSqlCheck(exercise.sqlCheck)
         : undefined;
@@ -332,10 +374,14 @@ function splitExercise(
         instructions: exercise.instructions,
         ...(exercise.functionName !== undefined ? { functionName: exercise.functionName } : {}),
         ...(exercise.async !== undefined ? { async: exercise.async } : {}),
+        ...(exercise.parseMode !== undefined ? { parseMode: exercise.parseMode } : {}),
         initialCode: exercise.initialCode,
         ...(publicTests !== undefined ? { tests: publicTests } : {}),
         ...(!isServerCheckpoint && normalizedSqlCheck !== undefined
           ? { sqlCheck: normalizedSqlCheck }
+          : {}),
+        ...(!isServerCheckpoint && normalizedDomChecks !== undefined
+          ? { domChecks: normalizedDomChecks }
           : {}),
         ...(!isServerCheckpoint
           ? {
@@ -499,6 +545,22 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
       const { courseDir, manifest, modules } = loaded;
       const catalogModules: PublicCatalogModule[] = [];
 
+      const normalizedRunner: RunnerInfo = {
+        id: manifest.runner.id,
+        ...(manifest.runner.package !== undefined ? { package: manifest.runner.package } : {}),
+        ...(manifest.runner.version !== undefined ? { version: manifest.runner.version } : {}),
+      };
+
+      const courseFixturesDir = join(courseDir, "fixtures");
+      if (existsSync(courseFixturesDir)) {
+        for (const entry of readdirSync(courseFixturesDir, { withFileTypes: true })) {
+          if (entry.isFile()) {
+            const dest = `courses/${manifest.id}/fixtures/${entry.name}`;
+            fixtureCopies.set(dest, join(courseFixturesDir, entry.name));
+          }
+        }
+      }
+
       for (const modWrapper of modules) {
         const mod = modWrapper.data;
         const catalogLessons: PublicCatalogLesson[] = [];
@@ -544,7 +606,7 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
             skills: lesson.skills,
             kind: lesson.kind,
             requires: lesson.requires,
-            runner: manifest.runner,
+            runner: normalizedRunner,
             explanationHtml,
             fixtures: mapFixtures(manifest.id, lesson.fixtures),
             exercises: publicExercises,
@@ -602,7 +664,7 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
         language: manifest.language,
         mode: manifest.mode,
         prerequisites: manifest.prerequisites,
-        runner: manifest.runner,
+        runner: normalizedRunner,
         modules: catalogModules,
       });
     }
@@ -658,6 +720,19 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
       const targetPath = join(publicDir, destRelative);
       mkdirSync(resolve(targetPath, ".."), { recursive: true });
       copyFileSync(sourcePath, targetPath);
+    }
+
+    if (options.playgroundOutDir) {
+      const playgroundCoursesDir = resolve(options.playgroundOutDir, "courses");
+      rmSync(playgroundCoursesDir, { recursive: true, force: true });
+      for (const [destRelative, sourcePath] of fixtureCopies.entries()) {
+        if (!destRelative.startsWith("courses/")) {
+          continue;
+        }
+        const targetPath = join(resolve(options.playgroundOutDir), destRelative);
+        mkdirSync(resolve(targetPath, ".."), { recursive: true });
+        copyFileSync(sourcePath, targetPath);
+      }
     }
 
     writeFileSync(

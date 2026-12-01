@@ -76,7 +76,17 @@ describe("Cappyo content build pipeline", () => {
 
     const jsCourse = result.catalog.courses.find((course) => course.id === "javascript");
     const sqlCourse = result.catalog.courses.find((course) => course.id === "sql");
-    expect(result.catalog.courses).toHaveLength(2);
+    const htmlCourse = result.catalog.courses.find((course) => course.id === "html");
+    expect(result.catalog.courses).toHaveLength(3);
+    expect(htmlCourse?.id).toBe("html");
+    expect(htmlCourse?.runner.id).toBe("dom");
+    expect(htmlCourse?.modules).toHaveLength(5);
+    expect(htmlCourse?.modules.reduce((sum, mod) => sum + mod.lessonCount, 0)).toBe(29);
+    expect(htmlCourse?.modules.reduce((sum, mod) => sum + mod.exerciseCount, 0)).toBe(116);
+    expect(existsSync(join(publicOutDir, "courses/html/fixtures/mapa-480.png"))).toBe(true);
+    expect(existsSync(join(publicOutDir, "courses/html/fixtures/mapa-960.png"))).toBe(true);
+    expect(existsSync(join(publicOutDir, "courses/html/fixtures/ondas.png"))).toBe(true);
+    expect(existsSync(join(publicOutDir, "courses/html/fixtures/roteiro.txt"))).toBe(true);
     expect(jsCourse?.id).toBe("javascript");
     expect(jsCourse?.version).toBe(1);
     expect(jsCourse?.runner.id).toBe("quickjs");

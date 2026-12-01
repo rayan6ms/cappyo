@@ -34,15 +34,29 @@ export default defineConfig({
     trace: "retain-on-failure",
     launchOptions: executablePath ? { executablePath } : {},
   },
-  webServer: {
-    command: "node ../../node_modules/wrangler/bin/wrangler.js dev --port 8789 --ip 127.0.0.1",
-    cwd: "./apps/web",
-    url: "http://127.0.0.1:8789/",
-    reuseExistingServer: false,
-    timeout: 30_000,
-    env: {
-      ...process.env,
-      WRANGLER_SEND_METRICS: "false",
+  webServer: [
+    {
+      command: "node ../../node_modules/wrangler/bin/wrangler.js dev --port 8789 --ip 127.0.0.1",
+      cwd: "./apps/web",
+      url: "http://127.0.0.1:8789/",
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: {
+        ...process.env,
+        WRANGLER_SEND_METRICS: "false",
+      },
     },
-  },
+    {
+      command:
+        "node ../../node_modules/wrangler/bin/wrangler.js dev --port 8791 --ip 127.0.0.1 --inspector-port 9231",
+      cwd: "./apps/playground",
+      url: "http://127.0.0.1:8791/sandbox.html",
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: {
+        ...process.env,
+        WRANGLER_SEND_METRICS: "false",
+      },
+    },
+  ],
 });

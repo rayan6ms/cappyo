@@ -6,6 +6,7 @@ dist/
 playwright-report/
 test-results/
 apps/web/public/content/
+apps/playground/public/courses/
 workers/api/target/
 workers/api/build/
 *.tsbuildinfo

@@ -1,0 +1,624 @@
+{
+  "id": "html-fundamentos",
+  "title": "Primeiros passos com HTML",
+  "level": "iniciante",
+  "description": "Marque textos, organize títulos e monte seu primeiro documento HTML.",
+  "position": 1,
+  "lessons": [
+    {
+      "id": "html-fundamentos-01",
+      "title": "Elementos e parágrafos",
+      "objective": "Separe ideias em parágrafos e dê ênfase ao trecho que precisa de atenção.",
+      "skills": ["elementos", "paragrafos", "enfase"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-fundamentos-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Abertura e fechamento",
+          "question": "Em <p>Entrega amanhã</p>, o que indica o fim do parágrafo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<p>",
+              "value": "<p>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Entrega",
+              "value": "Entrega",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "</p>",
+              "value": "</p>",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "amanhã",
+              "value": "amanhã",
+              "correct": false
+            }
+          ],
+          "explanation": "A barra antes do nome do elemento indica uma tag de fechamento."
+        },
+        {
+          "id": "html-fundamentos-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Uma palavra com ênfase",
+          "question": "Escreva o nome do elemento que indica ênfase no trecho.",
+          "content": "<{{blank}}>hoje</em>",
+          "answer": "em",
+          "explanation": "O elemento em indica ênfase na fala ou na leitura."
+        },
+        {
+          "id": "html-fundamentos-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Aviso da biblioteca",
+          "question": "Complete a tag de abertura do parágrafo.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}>O balcão abre às nove.</p>",
+          "answer": "p",
+          "expected": [
+            {
+              "label": "Aviso em um parágrafo",
+              "selector": "p",
+              "text": "O balcão abre às nove."
+            }
+          ],
+          "explanation": "O texto fica entre a abertura <p> e o fechamento </p>."
+        },
+        {
+          "id": "html-fundamentos-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Aviso de retirada",
+          "question": "Marque um aviso de retirada de livros em dois parágrafos.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Escreva “A reserva chegou.” no primeiro parágrafo.",
+            "No segundo, escreva “Retire até sexta.” e envolva apenas “sexta” em <strong>."
+          ],
+          "initialCode": "A reserva chegou.\nRetire até sexta.",
+          "solutionCode": "<p>A reserva chegou.</p>\n<p>Retire até <strong>sexta</strong>.</p>",
+          "tests": [
+            {
+              "label": "Dois parágrafos na ordem do aviso",
+              "selector": "p",
+              "count": 2,
+              "texts": ["A reserva chegou.", "Retire até sexta."]
+            },
+            {
+              "label": "Prazo marcado como importante",
+              "selector": "p:nth-of-type(2) strong",
+              "text": "sexta"
+            }
+          ],
+          "hint": "Use um par de tags <p> para cada ideia.",
+          "explanation": "<strong> marca a importância do prazo dentro do segundo parágrafo."
+        }
+      ],
+      "position": 1,
+      "requires": []
+    },
+    {
+      "id": "html-fundamentos-02",
+      "title": "Hierarquia de títulos",
+      "objective": "Escolha níveis de título de acordo com a estrutura do conteúdo.",
+      "skills": ["titulos", "hierarquia"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-fundamentos-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um subtítulo no nível certo",
+          "question": "Uma página tem o <h1> “Horta do bairro”. Qual elemento serve para o título da seção “Plantio”?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<h2>",
+              "value": "<h2>",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "<h4>",
+              "value": "<h4>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "<h1>",
+              "value": "<h1>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<p>",
+              "value": "<p>",
+              "correct": false
+            }
+          ],
+          "explanation": "O h2 apresenta uma seção diretamente abaixo do título principal."
+        },
+        {
+          "id": "html-fundamentos-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Título principal",
+          "question": "Escreva o nome do elemento de título de primeiro nível.",
+          "content": "<{{blank}}>Guia da feira</h1>",
+          "answer": "h1",
+          "explanation": "O h1 identifica o tópico principal da página."
+        },
+        {
+          "id": "html-fundamentos-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Subseção da programação",
+          "question": "Complete a abertura do título “Sábado”, que é uma subseção de “Agenda”.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<h1>Semana de ciências</h1>\n<h2>Agenda</h2>\n<{{blank}}>Sábado</h3>",
+          "answer": "h3",
+          "expected": [
+            {
+              "label": "Três títulos em níveis consecutivos",
+              "selector": "h1, h2, h3",
+              "count": 3,
+              "texts": ["Semana de ciências", "Agenda", "Sábado"]
+            },
+            {
+              "label": "Sábado usa o terceiro nível",
+              "selector": "h1 + h2 + h3",
+              "count": 1
+            }
+          ],
+          "explanation": "O h3 fica um nível abaixo do h2."
+        },
+        {
+          "id": "html-fundamentos-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Sumário de um passeio",
+          "question": "Marque os três títulos do guia do parque.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Use “Guia do parque” como título principal.",
+            "Use “Trilhas” como título de seção e “Trilha do lago” como título de subseção, nessa ordem.",
+            "Use níveis consecutivos, começando em <h1>."
+          ],
+          "initialCode": "Guia do parque\nTrilhas\nTrilha do lago",
+          "solutionCode": "<h1>Guia do parque</h1>\n<h2>Trilhas</h2>\n<h3>Trilha do lago</h3>",
+          "tests": [
+            {
+              "label": "Textos dos três títulos em ordem",
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "count": 3,
+              "texts": ["Guia do parque", "Trilhas", "Trilha do lago"]
+            },
+            {
+              "label": "Níveis consecutivos e na ordem",
+              "selector": "h1 + h2 + h3",
+              "count": 1
+            }
+          ],
+          "hint": "Comece pelo tema mais amplo e desça um nível a cada subdivisão.",
+          "explanation": "Leitores de tela podem usar os níveis para navegar pela estrutura do guia."
+        }
+      ],
+      "position": 2,
+      "requires": ["html-fundamentos-01"]
+    },
+    {
+      "id": "html-fundamentos-03",
+      "title": "Atributos e identificadores",
+      "objective": "Adicione atributos a um elemento para identificá-lo e anotar seu idioma.",
+      "skills": ["atributos", "identificadores", "idioma"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-fundamentos-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Posição de um atributo",
+          "question": "Onde se escreve id=\"agenda\" em um elemento <p>?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Depois de </p>",
+              "value": "Depois de </p>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dentro da tag de fechamento",
+              "value": "Dentro da tag de fechamento",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Como parte do texto visível",
+              "value": "Como parte do texto visível",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Na tag de abertura",
+              "value": "Na tag de abertura",
+              "correct": true
+            }
+          ],
+          "explanation": "Os atributos fazem parte da tag de abertura."
+        },
+        {
+          "id": "html-fundamentos-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Identidade no documento",
+          "question": "Complete o atributo que deve identificar um único elemento no documento.",
+          "content": "<p {{blank}}=\"destaque\">Resultado da votação</p>",
+          "answer": "id",
+          "explanation": "Use um valor de id que seja único na página."
+        },
+        {
+          "id": "html-fundamentos-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Uma frase em outro idioma",
+          "question": "Complete o atributo que informa o idioma da frase.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<p {{blank}}=\"es\">Hasta mañana.</p>",
+          "answer": "lang",
+          "expected": [
+            {
+              "label": "Parágrafo identificado como espanhol",
+              "selector": "p",
+              "text": "Hasta mañana.",
+              "attributes": {
+                "lang": "es"
+              }
+            }
+          ],
+          "explanation": "O atributo lang permite que tecnologias assistivas selecionem a pronúncia adequada."
+        },
+        {
+          "id": "html-fundamentos-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Cartão de boas-vindas",
+          "question": "Identifique duas saudações para que outras partes da página possam referenciá-las.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Marque “Bom dia!” em um parágrafo com id “portugues” e lang “pt-BR”.",
+            "Marque “Good morning!” em outro parágrafo com id “ingles” e lang “en”.",
+            "Mantenha a saudação em português primeiro."
+          ],
+          "initialCode": "<p>Bom dia!</p>\n<p>Good morning!</p>",
+          "solutionCode": "<p id=\"portugues\" lang=\"pt-BR\">Bom dia!</p>\n<p id=\"ingles\" lang=\"en\">Good morning!</p>",
+          "tests": [
+            {
+              "label": "Saudação em português brasileiro",
+              "selector": "p#portugues",
+              "text": "Bom dia!",
+              "attributes": {
+                "lang": "pt-BR"
+              }
+            },
+            {
+              "label": "Saudação em inglês",
+              "selector": "p#ingles",
+              "text": "Good morning!",
+              "attributes": {
+                "lang": "en"
+              }
+            },
+            {
+              "label": "Ordem das saudações",
+              "selector": "p",
+              "count": 2,
+              "texts": ["Bom dia!", "Good morning!"]
+            },
+            {
+              "label": "Identificador portugues único",
+              "selector": "#portugues",
+              "count": 1
+            },
+            {
+              "label": "Identificador ingles único",
+              "selector": "#ingles",
+              "count": 1
+            }
+          ],
+          "hint": "A abertura de <p> pode ter mais de um atributo.",
+          "explanation": "O id identifica o elemento e lang declara o idioma do seu conteúdo."
+        }
+      ],
+      "position": 3,
+      "requires": ["html-fundamentos-02"]
+    },
+    {
+      "id": "html-fundamentos-04",
+      "title": "Estrutura do documento",
+      "objective": "Monte um documento com doctype, metadados e conteúdo visível.",
+      "skills": ["documento", "metadados", "codificacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-fundamentos-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "O nome na aba",
+          "question": "Qual elemento define o texto que aparece na aba do navegador?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<h1>",
+              "value": "<h1>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<title>",
+              "value": "<title>",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "<html>",
+              "value": "<html>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<p>",
+              "value": "<p>",
+              "correct": false
+            }
+          ],
+          "explanation": "O title fica no head e dá nome ao documento."
+        },
+        {
+          "id": "html-fundamentos-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Mapa das partes da página",
+          "question": "Complete a abertura da parte que contém o conteúdo da página.",
+          "content": "<{{blank}}><h1>Boletim</h1></body>",
+          "answer": "body",
+          "explanation": "O body contém o conteúdo apresentado ao usuário."
+        },
+        {
+          "id": "html-fundamentos-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Acentos no boletim",
+          "question": "Declare a codificação UTF-8 com o atributo apropriado.",
+          "language": "html",
+          "parseMode": "document",
+          "code": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta {{blank}}=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Boletim</title>\n</head>\n<body><h1>Boletim</h1></body>\n</html>",
+          "answer": "charset",
+          "expected": [
+            {
+              "label": "Doctype HTML",
+              "doctype": "html"
+            },
+            {
+              "label": "Codificação declarada no head",
+              "selector": "head > meta[charset]",
+              "attributes": {
+                "charset": "utf-8"
+              }
+            }
+          ],
+          "explanation": "<meta charset=\"utf-8\"> declara a codificação usada pelo documento."
+        },
+        {
+          "id": "html-fundamentos-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Página do observatório",
+          "question": "Preencha um documento HTML para anunciar a próxima observação do céu.",
+          "language": "html",
+          "parseMode": "document",
+          "instructions": [
+            "Comece com <!DOCTYPE html> e declare lang=\"pt-BR\" em <html>.",
+            "No <head>, declare UTF-8 e defina “Observatório aberto” como título da aba.",
+            "No <body>, use “Noite de observação” como <h1>."
+          ],
+          "initialCode": "<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n</body>\n</html>",
+          "solutionCode": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Observatório aberto</title>\n</head>\n<body>\n  <h1>Noite de observação</h1>\n</body>\n</html>",
+          "tests": [
+            {
+              "label": "Doctype HTML",
+              "doctype": "html"
+            },
+            {
+              "label": "Idioma do documento",
+              "selector": "html",
+              "attributes": {
+                "lang": "pt-BR"
+              }
+            },
+            {
+              "label": "UTF-8 no cabeçalho",
+              "selector": "head > meta[charset]",
+              "attributes": {
+                "charset": "utf-8"
+              }
+            },
+            {
+              "label": "Nome da aba",
+              "selector": "head > title",
+              "text": "Observatório aberto"
+            },
+            {
+              "label": "Título visível",
+              "selector": "body h1",
+              "text": "Noite de observação"
+            }
+          ],
+          "hint": "Separe os metadados no head e o que aparece na página no body.",
+          "explanation": "A aba e o conteúdo visível têm títulos próprios, em <title> e <h1>."
+        }
+      ],
+      "position": 4,
+      "requires": ["html-fundamentos-03"]
+    },
+    {
+      "id": "html-fundamentos-05",
+      "title": "Desafio do mural cultural",
+      "objective": "Combine documento, títulos, identificadores e ênfase em uma página curta.",
+      "skills": ["documento", "titulos", "paragrafos", "identificadores", "enfase"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "html-fundamentos-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Título da programação",
+          "question": "Na página cujo h1 é “Mural cultural”, qual sequência descreve a seção “Programação” e a subseção “Cinema”?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Programação em h3, Cinema em h2",
+              "value": "Programação em h3, Cinema em h2",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ambos em h1",
+              "value": "Ambos em h1",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Programação em h2, Cinema em h3",
+              "value": "Programação em h2, Cinema em h3",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Ambos em h3",
+              "value": "Ambos em h3",
+              "correct": false
+            }
+          ],
+          "explanation": "A programação é uma seção de primeiro nível abaixo do título principal. Cinema é uma subdivisão dela."
+        },
+        {
+          "id": "html-fundamentos-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Idioma principal do mural",
+          "question": "Complete com o código de idioma para português do Brasil.",
+          "content": "<html lang=\"{{blank}}\">",
+          "answer": "pt-BR",
+          "explanation": "pt indica português e BR especifica a variante regional brasileira.",
+          "acceptedAnswers": ["pt-br"]
+        },
+        {
+          "id": "html-fundamentos-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Local do encontro",
+          "question": "Complete a abertura que marca a importância do local no texto.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<p>Encontro no <{{blank}}>pátio central</strong>.</p>",
+          "answer": "strong",
+          "expected": [
+            {
+              "label": "Local marcado como importante",
+              "selector": "p > strong",
+              "text": "pátio central"
+            }
+          ],
+          "explanation": "Use strong quando o trecho tem importância no contexto do aviso."
+        },
+        {
+          "id": "html-fundamentos-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Mural cultural do bairro",
+          "question": "Monte a página do mural para anunciar uma sessão de cinema.",
+          "language": "html",
+          "parseMode": "document",
+          "instructions": [
+            "Crie um documento HTML com lang=\"pt-BR\", codificação UTF-8 e título de aba “Mural cultural”.",
+            "Use “Cultura no bairro” como <h1> e “Cinema no pátio” como <h2> com id “cinema”.",
+            "Depois dos títulos, inclua “A sessão começa às 19h.” em um parágrafo. Marque apenas “19h” com <strong>."
+          ],
+          "initialCode": "<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>\n<body>\n  Cultura no bairro\n  Cinema no pátio\n  A sessão começa às 19h.\n</body>\n</html>",
+          "solutionCode": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Mural cultural</title>\n</head>\n<body>\n  <h1>Cultura no bairro</h1>\n  <h2 id=\"cinema\">Cinema no pátio</h2>\n  <p>A sessão começa às <strong>19h</strong>.</p>\n</body>\n</html>",
+          "tests": [
+            {
+              "label": "Doctype HTML",
+              "doctype": "html"
+            },
+            {
+              "label": "Idioma do mural",
+              "selector": "html",
+              "attributes": {
+                "lang": "pt-BR"
+              }
+            },
+            {
+              "label": "UTF-8 no head",
+              "selector": "head > meta[charset]",
+              "attributes": {
+                "charset": "utf-8"
+              }
+            },
+            {
+              "label": "Nome da aba",
+              "selector": "head > title",
+              "text": "Mural cultural"
+            },
+            {
+              "label": "Título principal",
+              "selector": "body > h1",
+              "text": "Cultura no bairro"
+            },
+            {
+              "label": "Título da seção com id",
+              "selector": "h1 + h2#cinema",
+              "text": "Cinema no pátio"
+            },
+            {
+              "label": "Identificador cinema único",
+              "selector": "#cinema",
+              "count": 1
+            },
+            {
+              "label": "Aviso após os títulos",
+              "selector": "h2#cinema + p",
+              "text": "A sessão começa às 19h."
+            },
+            {
+              "label": "Somente o horário em destaque",
+              "selector": "h2#cinema + p > strong",
+              "text": "19h"
+            }
+          ],
+          "hint": "Monte a estrutura primeiro e depois distribua os textos entre head e body.",
+          "explanation": "O horário recebe importância dentro do aviso e a seção ganha um id para navegação futura."
+        }
+      ],
+      "position": 5,
+      "requires": ["html-fundamentos-04"]
+    }
+  ]
+}

@@ -38,6 +38,24 @@ const ChoiceOptionSchema = v.object({
   correct: v.boolean(),
 });
 
+const DomAttributeValueSchema = v.union([v.string(), v.boolean(), v.null()]);
+
+const DomCheckSpecSchema = v.object({
+  label: NonEmptyString,
+  doctype: v.optional(NonEmptyString),
+  selector: v.optional(NonEmptyString),
+  count: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+  text: v.optional(v.string()),
+  texts: v.optional(v.array(v.string())),
+  attributes: v.optional(v.record(NonEmptyString, DomAttributeValueSchema)),
+  associatedLabels: v.optional(v.array(v.string())),
+  enabled: v.optional(v.boolean()),
+  value: v.optional(v.string()),
+  after: v.optional(NonEmptyString),
+});
+
+const ParseModeSchema = v.picklist(["fragment", "document"]);
+
 const CodeTestCaseSchema = v.object({
   label: NonEmptyString,
   args: v.array(v.unknown()),
@@ -82,6 +100,7 @@ const CodeCompletionExerciseSchema = v.object({
   code: NonEmptyString,
   answer: NonEmptyString,
   async: v.optional(v.boolean()),
+  parseMode: v.optional(ParseModeSchema),
   expected: v.optional(v.unknown()),
   sqlCheck: v.optional(SqlCheckSpecSchema),
 });
@@ -93,11 +112,17 @@ const CodeWritingExerciseSchema = v.object({
   instructions: v.pipe(v.array(NonEmptyString), v.minLength(1)),
   functionName: v.optional(NonEmptyString),
   async: v.optional(v.boolean()),
+  parseMode: v.optional(ParseModeSchema),
   preserveInput: v.optional(v.boolean()),
   returnsNewReference: v.optional(v.boolean()),
   initialCode: NonEmptyString,
   solutionCode: NonEmptyString,
-  tests: v.optional(v.pipe(v.array(CodeTestCaseSchema), v.minLength(1))),
+  tests: v.optional(
+    v.union([
+      v.pipe(v.array(CodeTestCaseSchema), v.minLength(1)),
+      v.pipe(v.array(DomCheckSpecSchema), v.minLength(1)),
+    ]),
+  ),
   sqlCheck: v.optional(SqlCheckSpecSchema),
 });
 
@@ -152,8 +177,8 @@ export const CourseManifestSchema = v.object({
   prerequisites: v.array(NonEmptyString),
   runner: v.object({
     id: NonEmptyString,
-    package: NonEmptyString,
-    version: NonEmptyString,
+    package: v.optional(NonEmptyString),
+    version: v.optional(NonEmptyString),
   }),
   modules: v.pipe(v.array(CourseModuleEntrySchema), v.minLength(1)),
 });
@@ -163,3 +188,5 @@ export type ModuleSource = v.InferOutput<typeof ModuleSourceSchema>;
 export type ExerciseSource = v.InferOutput<typeof ExerciseSourceSchema>;
 export type FixtureRefSource = v.InferOutput<typeof FixtureRefSchema>;
 export type SqlCheckSpecSource = v.InferOutput<typeof SqlCheckSpecSchema>;
+export type DomCheckSpecSource = v.InferOutput<typeof DomCheckSpecSchema>;
+export { DomCheckSpecSchema };

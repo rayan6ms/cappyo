@@ -1,0 +1,17 @@
+{
+  "name": "@cappyo/playground",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/sandbox.ts --outfile dist/sandbox.js --target browser --minify && cp -r public/. dist/",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cappyo/content-build": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

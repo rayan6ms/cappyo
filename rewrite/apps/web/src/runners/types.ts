@@ -1,4 +1,4 @@
-import type { PublicCodeTestCase, SqlCheckSpec } from "@cappyo/content-build/types";
+import type { DomCheckSpec, PublicCodeTestCase, SqlCheckSpec } from "@cappyo/content-build/types";
 
 export interface RunnerCaseResult {
   label: string;
@@ -20,8 +20,10 @@ export interface RunnerRequest {
   expected?: unknown;
   functionName?: string;
   async?: boolean;
+  parseMode?: "fragment" | "document";
   tests?: PublicCodeTestCase[];
   sqlCheck?: SqlCheckSpec;
+  domChecks?: DomCheckSpec[];
   solutionCode?: string;
   fixtures?: Record<string, string>;
   timeoutMs?: number;

@@ -1,0 +1,928 @@
+{
+  "id": "html-formularios",
+  "title": "Formulários acessíveis",
+  "level": "iniciante-avancando",
+  "description": "Associe rótulos a campos e monte um formulário com controles nativos.",
+  "position": 4,
+  "lessons": [
+    {
+      "id": "html-formularios-01",
+      "title": "Rótulo e campo de texto",
+      "objective": "Associe um rótulo visível a um campo e dê um nome ao dado enviado.",
+      "skills": ["formularios", "rotulos", "campos-de-texto"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-formularios-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Ligação entre rótulo e campo",
+          "question": "Ao clicar em “Nome”, você quer ativar o campo com id=\"nome\". Qual atributo deve estar no <label>?",
+          "options": [
+            {
+              "id": "a",
+              "label": "for=\"nome\"",
+              "value": "for=\"nome\"",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "name=\"nome\"",
+              "value": "name=\"nome\"",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "type=\"nome\"",
+              "value": "type=\"nome\"",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "value=\"nome\"",
+              "value": "value=\"nome\"",
+              "correct": false
+            }
+          ],
+          "explanation": "O for referencia o id do campo, o que associa o rótulo ao controle."
+        },
+        {
+          "id": "html-formularios-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Nome do dado",
+          "question": "Complete o atributo que identifica a informação no envio do formulário.",
+          "content": "<input id=\"apelido\" {{blank}}=\"apelido\" type=\"text\">",
+          "answer": "name",
+          "explanation": "O name identifica o valor ao montar os dados do formulário."
+        },
+        {
+          "id": "html-formularios-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Rótulo clicável",
+          "question": "Preencha o valor de for para associar “Turma” ao campo de texto.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<label for=\"{{blank}}\">Turma</label>\n<input id=\"turma\" name=\"turma\" type=\"text\">",
+          "answer": "turma",
+          "expected": [
+            {
+              "label": "Rótulo “Turma” associado ao campo",
+              "selector": "input#turma",
+              "attributes": {
+                "name": "turma",
+                "type": "text"
+              },
+              "associatedLabels": ["Turma"]
+            }
+          ],
+          "explanation": "O valor de for é igual ao id do campo."
+        },
+        {
+          "id": "html-formularios-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Identificação para o clube",
+          "question": "Monte o campo para cadastrar o nome de uma pessoa no clube.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Dentro de <form>, adicione <label> visível “Nome completo” com for=\"nome\".",
+            "Acrescente um <input type=\"text\"> com id=\"nome\", name=\"nome\" e autocomplete=\"name\"."
+          ],
+          "initialCode": "<form method=\"post\">\n  <!-- Adicione o rótulo e o campo. -->\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <label for=\"nome\">Nome completo</label>\n  <input id=\"nome\" name=\"nome\" type=\"text\" autocomplete=\"name\">\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "tests": [
+            {
+              "label": "Campo de texto com rótulo e preenchimento automático",
+              "selector": "form input#nome",
+              "attributes": {
+                "name": "nome",
+                "type": "text",
+                "autocomplete": "name"
+              },
+              "associatedLabels": ["Nome completo"]
+            },
+            {
+              "label": "Id nome único",
+              "selector": "#nome",
+              "count": 1
+            }
+          ],
+          "hint": "O for e o id devem coincidir. O name é o nome enviado e o autocomplete descreve o tipo de dado.",
+          "explanation": "A associação explícita permite identificar o campo e ativá-lo pelo rótulo."
+        }
+      ],
+      "position": 1,
+      "requires": ["html-semantica-05"]
+    },
+    {
+      "id": "html-formularios-02",
+      "title": "E-mail e campos obrigatórios",
+      "objective": "Use o tipo email e uma restrição nativa para pedir um endereço antes do envio.",
+      "skills": ["email", "validacao-nativa", "campos-obrigatorios"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-formularios-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Validação do endereço",
+          "question": "O que type=\"email\" permite ao navegador verificar no preenchimento normal do formulário?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Se a pessoa controla a caixa de entrada",
+              "value": "Se a pessoa controla a caixa de entrada",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Se um valor preenchido tem formato de endereço de e-mail",
+              "value": "Se um valor preenchido tem formato de endereço de e-mail",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Se a caixa de entrada tem espaço",
+              "value": "Se a caixa de entrada tem espaço",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Se o provedor do endereço existe",
+              "value": "Se o provedor do endereço existe",
+              "correct": false
+            }
+          ],
+          "explanation": "A validação do navegador verifica o formato. A confirmação de acesso a uma caixa de entrada exige outro passo."
+        },
+        {
+          "id": "html-formularios-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Campo obrigatório",
+          "question": "Complete com o atributo booleano que torna obrigatório preencher o campo.",
+          "content": "<input type=\"text\" {{blank}}>",
+          "answer": "required",
+          "explanation": "A presença de required torna o campo obrigatório."
+        },
+        {
+          "id": "html-formularios-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Tipo do campo de contato",
+          "question": "Complete o tipo para o navegador tratar o valor como um endereço de e-mail.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<label for=\"contato\">E-mail</label>\n<input id=\"contato\" name=\"contato\" type=\"{{blank}}\" autocomplete=\"email\" required>",
+          "answer": "email",
+          "expected": [
+            {
+              "label": "Campo de e-mail obrigatório",
+              "selector": "input#contato",
+              "attributes": {
+                "type": "email",
+                "name": "contato",
+                "required": true
+              },
+              "associatedLabels": ["E-mail"]
+            }
+          ],
+          "explanation": "O tipo email ativa a validação de formato e required exige algum valor."
+        },
+        {
+          "id": "html-formularios-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Receber novidades",
+          "question": "Adicione um campo de e-mail obrigatório ao formulário do boletim.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Associe o rótulo “E-mail para avisos” ao campo com for=\"email\" e id=\"email\".",
+            "No campo, use name=\"email\", type=\"email\", autocomplete=\"email\" e required."
+          ],
+          "initialCode": "<form method=\"post\">\n  <label for=\"email\">E-mail para avisos</label>\n  <input id=\"email\">\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <label for=\"email\">E-mail para avisos</label>\n  <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "tests": [
+            {
+              "label": "E-mail associado ao rótulo e obrigatório",
+              "selector": "form input#email",
+              "attributes": {
+                "name": "email",
+                "type": "email",
+                "autocomplete": "email",
+                "required": true,
+                "disabled": null,
+                "readonly": null
+              },
+              "associatedLabels": ["E-mail para avisos"]
+            }
+          ],
+          "hint": "Use um tipo de campo específico e um atributo separado para torná-lo obrigatório.",
+          "explanation": "A validação nativa combina a obrigatoriedade com a verificação do formato do endereço."
+        }
+      ],
+      "position": 2,
+      "requires": ["html-formularios-01"]
+    },
+    {
+      "id": "html-formularios-03",
+      "title": "Seleção de opções",
+      "objective": "Crie uma seleção rotulada e separe o valor enviado do texto exibido.",
+      "skills": ["selecao", "opcoes", "valores-de-formulario"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-formularios-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "A opção do turno da manhã",
+          "question": "O que é enviado no campo quando a opção <option value=\"manha\">Manhã</option> foi selecionada?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Manhã",
+              "value": "Manhã",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "option",
+              "value": "option",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "manha",
+              "value": "manha",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "value",
+              "value": "value",
+              "correct": false
+            }
+          ],
+          "explanation": "O usuário lê “Manhã”. O formulário usa o valor declarado em value."
+        },
+        {
+          "id": "html-formularios-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Abertura de um item de seleção",
+          "question": "Complete o nome do elemento que oferece uma opção em <select>.",
+          "content": "<select><{{blank}} value=\"sim\">Sim</option></select>",
+          "answer": "option",
+          "explanation": "Cada option é um item disponível para seleção."
+        },
+        {
+          "id": "html-formularios-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Escolha de oficina",
+          "question": "Abra o controle que reúne as opções de oficina.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<label for=\"oficina\">Oficina</label>\n<{{blank}} id=\"oficina\" name=\"oficina\">\n  <option value=\"gravura\">Gravura</option>\n  <option value=\"colagem\">Colagem</option>\n</select>",
+          "answer": "select",
+          "expected": [
+            {
+              "label": "Seleção de oficina rotulada",
+              "selector": "select#oficina",
+              "attributes": {
+                "name": "oficina"
+              },
+              "associatedLabels": ["Oficina"]
+            },
+            {
+              "label": "Duas oficinas disponíveis",
+              "selector": "select#oficina > option",
+              "count": 2,
+              "texts": ["Gravura", "Colagem"]
+            }
+          ],
+          "explanation": "O select reúne as opções e recebe o rótulo e o nome do dado."
+        },
+        {
+          "id": "html-formularios-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Turno de visita",
+          "question": "Crie um controle para escolher um dos dois turnos de visita.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "No formulário, associe o rótulo “Turno da visita” ao <select> com id e name “turno”.",
+            "Inclua nesta ordem a opção “Manhã” com value=\"manha\" e “Tarde” com value=\"tarde\". Permita selecionar um turno por vez."
+          ],
+          "initialCode": "<form method=\"post\">\n  <!-- Adicione a seleção de turno. -->\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <label for=\"turno\">Turno da visita</label>\n  <select id=\"turno\" name=\"turno\">\n    <option value=\"manha\">Manhã</option>\n    <option value=\"tarde\">Tarde</option>\n  </select>\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "tests": [
+            {
+              "label": "Seleção única com rótulo",
+              "selector": "form select#turno",
+              "attributes": {
+                "name": "turno",
+                "multiple": null,
+                "disabled": null
+              },
+              "associatedLabels": ["Turno da visita"]
+            },
+            {
+              "label": "Opções exibidas na ordem",
+              "selector": "select#turno > option",
+              "count": 2,
+              "texts": ["Manhã", "Tarde"]
+            },
+            {
+              "label": "Valor enviado pela primeira opção",
+              "selector": "select#turno > option:first-child",
+              "attributes": {
+                "value": "manha",
+                "disabled": null
+              }
+            },
+            {
+              "label": "Valor enviado pela segunda opção",
+              "selector": "select#turno > option:nth-child(2)",
+              "attributes": {
+                "value": "tarde",
+                "disabled": null
+              }
+            }
+          ],
+          "hint": "Em cada option, escreva o texto visível entre as tags e o valor enviado no atributo value.",
+          "explanation": "O rótulo identifica o campo e os valores fornecem códigos estáveis para cada escolha."
+        }
+      ],
+      "position": 3,
+      "requires": ["html-formularios-02"]
+    },
+    {
+      "id": "html-formularios-04",
+      "title": "Texto em várias linhas",
+      "objective": "Use um campo multilinha com rótulo, altura inicial e limite de comprimento.",
+      "skills": ["campos-multilinha", "rotulos", "comprimento-maximo"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-formularios-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Local para uma mensagem longa",
+          "question": "Qual controle serve para escrever uma mensagem com quebras de linha?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<input type=\"text\">",
+              "value": "<input type=\"text\">",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<select>",
+              "value": "<select>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "<button>",
+              "value": "<button>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "<textarea>",
+              "value": "<textarea>",
+              "correct": true
+            }
+          ],
+          "explanation": "O textarea permite editar um texto com várias linhas."
+        },
+        {
+          "id": "html-formularios-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Altura inicial do campo",
+          "question": "Complete o atributo que indica quantas linhas de texto o campo mostra inicialmente.",
+          "content": "<textarea {{blank}}=\"4\"></textarea>",
+          "answer": "rows",
+          "explanation": "rows indica a quantidade de linhas visíveis na apresentação padrão do campo."
+        },
+        {
+          "id": "html-formularios-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Limite do recado",
+          "question": "Complete o atributo que define o comprimento máximo do recado.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<label for=\"recado\">Recado</label>\n<textarea id=\"recado\" name=\"recado\" {{blank}}=\"180\"></textarea>",
+          "answer": "maxlength",
+          "expected": [
+            {
+              "label": "Recado com limite de comprimento",
+              "selector": "textarea#recado",
+              "attributes": {
+                "name": "recado",
+                "maxlength": "180"
+              },
+              "associatedLabels": ["Recado"]
+            }
+          ],
+          "explanation": "O maxlength limita o comprimento aceito durante a edição do campo."
+        },
+        {
+          "id": "html-formularios-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Observações para a visita",
+          "question": "Acrescente um campo opcional em branco para pedidos ou recados.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Associe “Observações” ao <textarea> com id e name “observacoes”.",
+            "Exiba quatro linhas inicialmente e use maxlength=\"240\". Deixe o valor inicial vazio e o campo opcional."
+          ],
+          "initialCode": "<form method=\"post\">\n  <!-- Adicione o campo multilinha. -->\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <label for=\"observacoes\">Observações</label>\n  <textarea id=\"observacoes\" name=\"observacoes\" rows=\"4\" maxlength=\"240\"></textarea>\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "tests": [
+            {
+              "label": "Campo opcional, rotulado e limitado",
+              "selector": "form textarea#observacoes",
+              "attributes": {
+                "name": "observacoes",
+                "rows": "4",
+                "maxlength": "240",
+                "required": null
+              },
+              "associatedLabels": ["Observações"],
+              "enabled": true
+            },
+            {
+              "label": "Campo inicialmente vazio",
+              "selector": "textarea#observacoes",
+              "value": ""
+            }
+          ],
+          "hint": "Use rows para o tamanho inicial e deixe o trecho entre as tags do textarea vazio.",
+          "explanation": "A mensagem pode ocupar várias linhas. O atributo maxlength define o limite de edição."
+        }
+      ],
+      "position": 4,
+      "requires": ["html-formularios-03"]
+    },
+    {
+      "id": "html-formularios-05",
+      "title": "Opções mutuamente exclusivas",
+      "objective": "Agrupe botões de opção com nome compartilhado e uma legenda de grupo.",
+      "skills": ["radio", "grupos-de-campos", "legendas-de-formulario"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-formularios-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma escolha por grupo",
+          "question": "O que faz dois <input type=\"radio\"> do mesmo formulário pertencerem ao mesmo grupo de escolha?",
+          "options": [
+            {
+              "id": "a",
+              "label": "O mesmo valor de name",
+              "value": "O mesmo valor de name",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "O mesmo id",
+              "value": "O mesmo id",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "O mesmo texto de label",
+              "value": "O mesmo texto de label",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "O mesmo valor de value",
+              "value": "O mesmo valor de value",
+              "correct": false
+            }
+          ],
+          "explanation": "Os rádios do mesmo formulário com o mesmo name formam um grupo de seleção exclusiva."
+        },
+        {
+          "id": "html-formularios-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Título para o grupo",
+          "question": "Complete a abertura que dá nome ao conjunto de campos.",
+          "content": "<fieldset><{{blank}}>Formato da atividade</legend></fieldset>",
+          "answer": "legend",
+          "explanation": "O legend descreve o grupo dentro de fieldset."
+        },
+        {
+          "id": "html-formularios-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Agrupamento dos formatos",
+          "question": "Abra o elemento que agrupa os dois controles sob a mesma legenda.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}>\n  <legend>Formato</legend>\n  <input type=\"radio\" id=\"online\" name=\"formato\" value=\"online\"><label for=\"online\">On-line</label>\n  <input type=\"radio\" id=\"local\" name=\"formato\" value=\"presencial\"><label for=\"local\">Presencial</label>\n</fieldset>",
+          "answer": "fieldset",
+          "expected": [
+            {
+              "label": "Legenda no início do grupo",
+              "selector": "fieldset > legend:first-child",
+              "text": "Formato"
+            },
+            {
+              "label": "Controles do grupo com o mesmo nome",
+              "selector": "fieldset input[type=\"radio\"][name=\"formato\"]",
+              "count": 2
+            }
+          ],
+          "explanation": "fieldset delimita o grupo e legend dá um nome a ele."
+        },
+        {
+          "id": "html-formularios-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Escolha de ingresso",
+          "question": "Monte o grupo para que cada pessoa escolha um tipo de ingresso.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "No <form>, crie um <fieldset> começando com <legend> “Tipo de ingresso”.",
+            "Crie dois rádios com name=\"ingresso\". Use id e value “individual” no primeiro e “dupla” no segundo.",
+            "Associe rótulos explícitos “Individual” e “Dupla” aos respectivos controles."
+          ],
+          "initialCode": "<form method=\"post\">\n  <!-- Adicione a escolha de ingresso. -->\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <fieldset>\n    <legend>Tipo de ingresso</legend>\n    <input type=\"radio\" id=\"individual\" name=\"ingresso\" value=\"individual\">\n    <label for=\"individual\">Individual</label>\n    <input type=\"radio\" id=\"dupla\" name=\"ingresso\" value=\"dupla\">\n    <label for=\"dupla\">Dupla</label>\n  </fieldset>\n  <button type=\"submit\">Enviar</button>\n</form>",
+          "tests": [
+            {
+              "label": "Legenda do grupo",
+              "selector": "form fieldset > legend:first-child",
+              "text": "Tipo de ingresso"
+            },
+            {
+              "label": "Dois rádios no grupo",
+              "selector": "form fieldset input[type=\"radio\"]",
+              "count": 2
+            },
+            {
+              "label": "Opção Individual",
+              "selector": "form fieldset input#individual",
+              "attributes": {
+                "type": "radio",
+                "name": "ingresso",
+                "value": "individual",
+                "disabled": null
+              },
+              "associatedLabels": ["Individual"],
+              "enabled": true
+            },
+            {
+              "label": "Opção Dupla",
+              "selector": "form fieldset input#dupla",
+              "attributes": {
+                "type": "radio",
+                "name": "ingresso",
+                "value": "dupla",
+                "disabled": null
+              },
+              "associatedLabels": ["Dupla"],
+              "enabled": true
+            }
+          ],
+          "hint": "Dê aos dois inputs o mesmo name e dê a cada um seu próprio id e value.",
+          "explanation": "O navegador apresenta duas escolhas distintas e permite marcar somente uma por grupo."
+        }
+      ],
+      "position": 5,
+      "requires": ["html-formularios-04"]
+    },
+    {
+      "id": "html-formularios-06",
+      "title": "Caixas de marcação e envio",
+      "objective": "Ofereça uma opção independente e declare o botão que envia o formulário.",
+      "skills": ["checkbox", "botoes", "envio-de-formulario"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-formularios-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma opção independente",
+          "question": "Qual controle permite marcar ou desmarcar “Receber lembretes” sem alterar as demais escolhas?",
+          "options": [
+            {
+              "id": "a",
+              "label": "<input type=\"radio\">",
+              "value": "<input type=\"radio\">",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "<input type=\"email\">",
+              "value": "<input type=\"email\">",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "<input type=\"checkbox\">",
+              "value": "<input type=\"checkbox\">",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "<button type=\"submit\">",
+              "value": "<button type=\"submit\">",
+              "correct": false
+            }
+          ],
+          "explanation": "A caixa de marcação funciona como uma escolha independente."
+        },
+        {
+          "id": "html-formularios-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Botão de envio",
+          "question": "Complete o tipo que inicia o envio de um formulário válido.",
+          "content": "<button type=\"{{blank}}\">Enviar</button>",
+          "answer": "submit",
+          "explanation": "O tipo submit indica que o botão inicia o envio."
+        },
+        {
+          "id": "html-formularios-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Lembretes opcionais",
+          "question": "Complete o tipo de campo para permitir marcar ou desmarcar os lembretes.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<input type=\"{{blank}}\" id=\"lembretes\" name=\"lembretes\" value=\"sim\">\n<label for=\"lembretes\">Receber lembretes</label>",
+          "answer": "checkbox",
+          "expected": [
+            {
+              "label": "Opção de receber lembretes",
+              "selector": "input#lembretes",
+              "attributes": {
+                "type": "checkbox",
+                "name": "lembretes",
+                "checked": null
+              },
+              "associatedLabels": ["Receber lembretes"]
+            }
+          ],
+          "explanation": "O checkbox marcado contribui com seu value para os dados do formulário."
+        },
+        {
+          "id": "html-formularios-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Preferência de calendário",
+          "question": "Inclua uma escolha opcional e um botão de envio.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "No formulário, crie uma caixa de marcação com id e name “calendario” e value=\"sim\". Ela começa desmarcada e é opcional.",
+            "Associe o rótulo visível “Receber o calendário” ao campo.",
+            "Depois dele, inclua um <button type=\"submit\"> com o texto “Salvar preferências”."
+          ],
+          "initialCode": "<form method=\"post\">\n  <!-- Adicione a preferência e o botão. -->\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <input type=\"checkbox\" id=\"calendario\" name=\"calendario\" value=\"sim\">\n  <label for=\"calendario\">Receber o calendário</label>\n  <button type=\"submit\">Salvar preferências</button>\n</form>",
+          "tests": [
+            {
+              "label": "Preferência opcional e desmarcada",
+              "selector": "form input#calendario",
+              "attributes": {
+                "type": "checkbox",
+                "name": "calendario",
+                "value": "sim",
+                "checked": null,
+                "required": null,
+                "disabled": null
+              },
+              "associatedLabels": ["Receber o calendário"],
+              "enabled": true
+            },
+            {
+              "label": "Envio depois da preferência",
+              "selector": "form button",
+              "text": "Salvar preferências",
+              "attributes": {
+                "type": "submit",
+                "disabled": null
+              },
+              "after": "form input#calendario",
+              "enabled": true
+            }
+          ],
+          "hint": "Use checkbox para a preferência e declare submit no botão.",
+          "explanation": "A preferência só envia calendario=sim quando marcada. O botão inicia o envio com os valores atuais."
+        }
+      ],
+      "position": 6,
+      "requires": ["html-formularios-05"]
+    },
+    {
+      "id": "html-formularios-07",
+      "title": "Desafio da inscrição",
+      "objective": "Combine rótulos, campos obrigatórios, uma seleção e uma preferência em um formulário.",
+      "skills": ["formularios", "validacao-nativa", "selecao", "checkbox", "envio-de-formulario"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "html-formularios-07-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Campo que pode ficar em branco",
+          "question": "Qual destes campos faz sentido manter opcional em uma inscrição que exige um endereço de e-mail para confirmação?",
+          "options": [
+            {
+              "id": "a",
+              "label": "O e-mail de confirmação",
+              "value": "O e-mail de confirmação",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "O nome que identifica a inscrição",
+              "value": "O nome que identifica a inscrição",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "O turno obrigatório do evento",
+              "value": "O turno obrigatório do evento",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "O consentimento para receber notícias futuras",
+              "value": "O consentimento para receber notícias futuras",
+              "correct": true
+            }
+          ],
+          "explanation": "A inscrição pode ser concluída por quem prefere participar sem assinar notícias futuras."
+        },
+        {
+          "id": "html-formularios-07-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Nome enviado pelo seletor",
+          "question": "Complete o atributo que envia a seleção com a chave “atividade”.",
+          "content": "<select id=\"atividade\" {{blank}}=\"atividade\"><option value=\"colagem\">Colagem</option></select>",
+          "answer": "name",
+          "explanation": "O id serve ao rótulo e o name nomeia a chave nos dados enviados."
+        },
+        {
+          "id": "html-formularios-07-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Rótulo da seleção",
+          "question": "Preencha o atributo que liga “Atividade” ao seletor.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<label {{blank}}=\"atividade\">Atividade</label>\n<select id=\"atividade\" name=\"atividade\"><option value=\"colagem\">Colagem</option></select>",
+          "answer": "for",
+          "expected": [
+            {
+              "label": "Atividade associada à seleção",
+              "selector": "select#atividade",
+              "attributes": {
+                "name": "atividade"
+              },
+              "associatedLabels": ["Atividade"]
+            }
+          ],
+          "explanation": "O seletor é um elemento rotulável e pode ser associado por for e id."
+        },
+        {
+          "id": "html-formularios-07-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Inscrição para uma oficina",
+          "question": "Monte o formulário de inscrição para a oficina do centro cultural.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Inclua “Nome completo” e “E-mail” como campos obrigatórios. Use id e name “nome” e “email”, tipos text e email, e autocomplete “name” e “email”.",
+            "Crie a seleção “Atividade” com id e name “atividade”. Inclua “Gravura” com value=\"gravura\" e “Colagem” com value=\"colagem\", nessa ordem.",
+            "Adicione a caixa opcional e desmarcada “Receber notícias”, com id e name “noticias” e value=\"sim\". Associe cada rótulo com for e id.",
+            "Use o botão de envio “Inscrever-se”."
+          ],
+          "initialCode": "<form method=\"post\">\n  <!-- Inclua os campos e o botão de inscrição. -->\n</form>",
+          "solutionCode": "<form method=\"post\">\n  <label for=\"nome\">Nome completo</label>\n  <input type=\"text\" id=\"nome\" name=\"nome\" autocomplete=\"name\" required>\n  <label for=\"email\">E-mail</label>\n  <input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"email\" required>\n  <label for=\"atividade\">Atividade</label>\n  <select id=\"atividade\" name=\"atividade\">\n    <option value=\"gravura\">Gravura</option>\n    <option value=\"colagem\">Colagem</option>\n  </select>\n  <input type=\"checkbox\" id=\"noticias\" name=\"noticias\" value=\"sim\">\n  <label for=\"noticias\">Receber notícias</label>\n  <button type=\"submit\">Inscrever-se</button>\n</form>",
+          "tests": [
+            {
+              "label": "Um único formulário",
+              "selector": "form",
+              "count": 1
+            },
+            {
+              "label": "Validação nativa ativa",
+              "selector": "form",
+              "attributes": {
+                "novalidate": null
+              }
+            },
+            {
+              "label": "Nome obrigatório com rótulo",
+              "selector": "form input#nome",
+              "attributes": {
+                "name": "nome",
+                "type": "text",
+                "autocomplete": "name",
+                "required": true,
+                "disabled": null,
+                "readonly": null
+              },
+              "associatedLabels": ["Nome completo"]
+            },
+            {
+              "label": "E-mail obrigatório com rótulo",
+              "selector": "form input#email",
+              "attributes": {
+                "name": "email",
+                "type": "email",
+                "autocomplete": "email",
+                "required": true,
+                "disabled": null,
+                "readonly": null
+              },
+              "associatedLabels": ["E-mail"]
+            },
+            {
+              "label": "Rótulo da atividade",
+              "selector": "form select#atividade",
+              "attributes": {
+                "name": "atividade",
+                "multiple": null,
+                "disabled": null
+              },
+              "associatedLabels": ["Atividade"]
+            },
+            {
+              "label": "Atividades na ordem solicitada",
+              "selector": "form select#atividade > option",
+              "count": 2,
+              "texts": ["Gravura", "Colagem"]
+            },
+            {
+              "label": "Valor de Gravura",
+              "selector": "form select#atividade > option:first-child",
+              "attributes": {
+                "value": "gravura",
+                "disabled": null
+              }
+            },
+            {
+              "label": "Valor de Colagem",
+              "selector": "form select#atividade > option:nth-child(2)",
+              "attributes": {
+                "value": "colagem",
+                "disabled": null
+              }
+            },
+            {
+              "label": "Notícias como escolha opcional",
+              "selector": "form input#noticias",
+              "attributes": {
+                "name": "noticias",
+                "type": "checkbox",
+                "value": "sim",
+                "required": null,
+                "checked": null,
+                "disabled": null
+              },
+              "associatedLabels": ["Receber notícias"]
+            },
+            {
+              "label": "Botão que envia a inscrição",
+              "selector": "form button",
+              "text": "Inscrever-se",
+              "attributes": {
+                "type": "submit",
+                "disabled": null,
+                "formnovalidate": null
+              }
+            }
+          ],
+          "hint": "Resolva um campo por vez. Use name para cada dado e ligue seu label por for e id.",
+          "explanation": "O formulário combina validação nativa dos campos necessários e uma escolha que pode ficar desmarcada."
+        }
+      ],
+      "position": 7,
+      "requires": ["html-formularios-06"]
+    }
+  ]
+}

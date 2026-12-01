@@ -5,6 +5,9 @@
       "path": "./apps/gateway"
     },
     {
+      "path": "./apps/playground"
+    },
+    {
       "path": "./apps/web"
     },
     {

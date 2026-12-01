@@ -1,0 +1,717 @@
+{
+  "id": "html-navegacao",
+  "title": "Conteúdo e navegação",
+  "level": "iniciante",
+  "description": "Organize listas, conecte recursos e dê contexto às imagens.",
+  "position": 2,
+  "lessons": [
+    {
+      "id": "html-navegacao-01",
+      "title": "Listas sem ordem",
+      "objective": "Agrupe itens cuja ordem pode mudar sem alterar o significado.",
+      "skills": ["listas", "itens"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-navegacao-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Os itens da mochila",
+          "question": "Qual estrutura representa uma lista de objetos para levar, em qualquer ordem?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um <ol> com vários <p>",
+              "value": "Um <ol> com vários <p>",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um <ul> com vários <li>",
+              "value": "Um <ul> com vários <li>",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um <li> com vários <ul>",
+              "value": "Um <li> com vários <ul>",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Um <p> para toda a lista",
+              "value": "Um <p> para toda a lista",
+              "correct": false
+            }
+          ],
+          "explanation": "O ul agrupa itens sem ordem significativa e cada li representa um item."
+        },
+        {
+          "id": "html-navegacao-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "A abertura de um item",
+          "question": "Complete com o nome do elemento que envolve cada item da lista.",
+          "content": "<ul><{{blank}}>Caderno</li></ul>",
+          "answer": "li",
+          "explanation": "Os itens de uma lista ficam dentro de li."
+        },
+        {
+          "id": "html-navegacao-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Mesa de materiais",
+          "question": "Abra uma lista sem ordem para os materiais da mesa.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}>\n  <li>Cola</li>\n  <li>Papel</li>\n</ul>",
+          "answer": "ul",
+          "expected": [
+            {
+              "label": "Materiais em uma lista sem ordem",
+              "selector": "ul > li",
+              "count": 2,
+              "texts": ["Cola", "Papel"]
+            }
+          ],
+          "explanation": "Use ul quando a posição dos itens não muda o significado."
+        },
+        {
+          "id": "html-navegacao-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Troca de sementes",
+          "question": "Crie a lista de sementes disponíveis na troca.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Use uma lista sem ordem.",
+            "Inclua um item para “Manjericão”, um para “Rúcula” e um para “Salsa”, na ordem do cartaz."
+          ],
+          "initialCode": "Manjericão\nRúcula\nSalsa",
+          "solutionCode": "<ul>\n  <li>Manjericão</li>\n  <li>Rúcula</li>\n  <li>Salsa</li>\n</ul>",
+          "tests": [
+            {
+              "label": "Lista única",
+              "selector": "ul",
+              "count": 1
+            },
+            {
+              "label": "Sementes como itens individuais",
+              "selector": "ul > li",
+              "count": 3,
+              "texts": ["Manjericão", "Rúcula", "Salsa"]
+            }
+          ],
+          "hint": "Use <li> uma vez por semente, dentro de <ul>.",
+          "explanation": "Uma lista sem ordem comunica que as sementes são alternativas sem sequência obrigatória."
+        }
+      ],
+      "position": 1,
+      "requires": ["html-fundamentos-05"]
+    },
+    {
+      "id": "html-navegacao-02",
+      "title": "Listas em sequência",
+      "objective": "Use uma lista ordenada quando cada item representa uma etapa.",
+      "skills": ["listas-ordenadas", "sequencias"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-navegacao-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Quando numerar",
+          "question": "Qual destes conjuntos faz sentido como uma lista ordenada?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cores disponíveis de uma camiseta",
+              "value": "Cores disponíveis de uma camiseta",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bairros com bibliotecas",
+              "value": "Bairros com bibliotecas",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ingredientes de uma receita",
+              "value": "Ingredientes de uma receita",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Passos para preparar uma receita",
+              "value": "Passos para preparar uma receita",
+              "correct": true
+            }
+          ],
+          "explanation": "A ordem muda como a receita é preparada."
+        },
+        {
+          "id": "html-navegacao-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Último passo",
+          "question": "Complete a tag que fecha a lista ordenada.",
+          "content": "<ol><li>Guarde o material.</li></{{blank}}>",
+          "answer": "ol",
+          "explanation": "O fechamento de ol vem depois do último item."
+        },
+        {
+          "id": "html-navegacao-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Passos de empréstimo",
+          "question": "Abra a lista que mantém os passos de empréstimo em sequência.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<{{blank}}>\n  <li>Escolha o livro.</li>\n  <li>Registre a retirada.</li>\n</ol>",
+          "answer": "ol",
+          "expected": [
+            {
+              "label": "Passos agrupados na lista ordenada",
+              "selector": "ol > li",
+              "count": 2,
+              "texts": ["Escolha o livro.", "Registre a retirada."]
+            }
+          ],
+          "explanation": "O ol dá significado à ordem dos itens."
+        },
+        {
+          "id": "html-navegacao-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Montagem do crachá",
+          "question": "Transforme as instruções de montagem em uma lista ordenada.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Crie uma lista <ol> com três itens.",
+            "Comece com “Recorte o cartão.”, depois use “Escreva seu nome.” e termine com “Prenda o cordão.”."
+          ],
+          "initialCode": "Recorte o cartão.\nEscreva seu nome.\nPrenda o cordão.",
+          "solutionCode": "<ol>\n  <li>Recorte o cartão.</li>\n  <li>Escreva seu nome.</li>\n  <li>Prenda o cordão.</li>\n</ol>",
+          "tests": [
+            {
+              "label": "Uma lista ordenada",
+              "selector": "ol",
+              "count": 1
+            },
+            {
+              "label": "Três etapas em sequência",
+              "selector": "ol > li",
+              "count": 3,
+              "texts": ["Recorte o cartão.", "Escreva seu nome.", "Prenda o cordão."]
+            }
+          ],
+          "hint": "Escreva um <li> para cada etapa, na ordem de execução.",
+          "explanation": "A lista ordenada fornece a numeração e mantém cada ação como um item distinto."
+        }
+      ],
+      "position": 2,
+      "requires": ["html-navegacao-01"]
+    },
+    {
+      "id": "html-navegacao-03",
+      "title": "Links e seus destinos",
+      "objective": "Use href para indicar o destino e um texto de link que identifique o recurso.",
+      "skills": ["links", "urls-relativas", "texto-de-links"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-navegacao-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um link compreensível fora de contexto",
+          "question": "Qual texto de link informa melhor que o destino é o roteiro da visita?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Clique aqui",
+              "value": "Clique aqui",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mais",
+              "value": "Mais",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roteiro da visita",
+              "value": "Roteiro da visita",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Acessar",
+              "value": "Acessar",
+              "correct": false
+            }
+          ],
+          "explanation": "Um texto descritivo ajuda a identificar o destino ao navegar pela lista de links da página."
+        },
+        {
+          "id": "html-navegacao-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Atributo de destino",
+          "question": "Complete com o nome do atributo que aponta para o arquivo.",
+          "content": "<a {{blank}}=\"./fixtures/roteiro.txt\">Roteiro da visita</a>",
+          "answer": "href",
+          "explanation": "O href contém o endereço ao qual o link leva."
+        },
+        {
+          "id": "html-navegacao-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Caminho para o roteiro",
+          "question": "Preencha o caminho relativo para “roteiro.txt” na pasta “fixtures” ao lado da lição. Comece o caminho com ./.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<a href=\"{{blank}}\">Roteiro acessível em texto</a>",
+          "answer": "./fixtures/roteiro.txt",
+          "expected": [
+            {
+              "label": "Link para o roteiro em texto",
+              "selector": "a",
+              "text": "Roteiro acessível em texto",
+              "attributes": {
+                "href": "./fixtures/roteiro.txt"
+              }
+            }
+          ],
+          "explanation": "O prefixo ./ parte da pasta atual, e fixtures/ é a subpasta que contém o arquivo."
+        },
+        {
+          "id": "html-navegacao-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Informações para a visita",
+          "question": "Crie um parágrafo com um link que leve ao roteiro da visita.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Use o texto “Prepare sua visita:” antes do link, no mesmo parágrafo.",
+            "No link, escreva “Roteiro do centro cultural” e aponte o href para “./fixtures/roteiro.txt”."
+          ],
+          "initialCode": "<p>Prepare sua visita:</p>",
+          "solutionCode": "<p>Prepare sua visita: <a href=\"./fixtures/roteiro.txt\">Roteiro do centro cultural</a></p>",
+          "tests": [
+            {
+              "label": "Introdução e link no mesmo parágrafo",
+              "selector": "p",
+              "text": "Prepare sua visita: Roteiro do centro cultural"
+            },
+            {
+              "label": "Link descritivo com destino local",
+              "selector": "p > a",
+              "text": "Roteiro do centro cultural",
+              "attributes": {
+                "href": "./fixtures/roteiro.txt"
+              }
+            }
+          ],
+          "hint": "Coloque o endereço em href e deixe o nome do recurso entre as tags <a> e </a>.",
+          "explanation": "O texto nomeia o recurso e o caminho relativo localiza o arquivo dentro da trilha."
+        }
+      ],
+      "position": 3,
+      "requires": ["html-navegacao-02"]
+    },
+    {
+      "id": "html-navegacao-04",
+      "title": "Imagens e texto alternativo",
+      "objective": "Descreva a informação de uma imagem e identifique as imagens puramente decorativas.",
+      "skills": ["imagens", "texto-alternativo"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-navegacao-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "O que importa no mapa",
+          "question": "Em um guia de acesso, o mapa mostra a entrada pela Rua das Flores e a rampa à direita. Qual texto alternativo comunica a informação útil?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Foto colorida do local",
+              "value": "Foto colorida do local",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mapa.png",
+              "value": "mapa.png",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Imagem do site",
+              "value": "Imagem do site",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Entrada pela Rua das Flores, com a rampa à direita",
+              "value": "Entrada pela Rua das Flores, com a rampa à direita",
+              "correct": true
+            }
+          ],
+          "explanation": "O texto alternativo comunica o caminho que a imagem oferece a quem consegue vê-la."
+        },
+        {
+          "id": "html-navegacao-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Enfeite sem informação",
+          "question": "O desenho de ondas serve só de decoração. Preencha a lacuna com duas aspas duplas para dar ao alt um valor vazio.",
+          "content": "<img src=\"./fixtures/ondas.png\" alt={{blank}}>",
+          "answer": "\"\"",
+          "explanation": "alt=\"\" informa a tecnologias assistivas que a imagem pode ser ignorada.",
+          "acceptedAnswers": ["''"]
+        },
+        {
+          "id": "html-navegacao-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Endereço da imagem",
+          "question": "Complete com o atributo que informa de onde carregar a imagem do mapa.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<img {{blank}}=\"./fixtures/mapa-480.png\" alt=\"Rampa à direita da entrada\" width=\"480\" height=\"300\">",
+          "answer": "src",
+          "expected": [
+            {
+              "label": "Mapa e sua alternativa",
+              "selector": "img",
+              "attributes": {
+                "src": "./fixtures/mapa-480.png",
+                "alt": "Rampa à direita da entrada"
+              }
+            }
+          ],
+          "explanation": "O src aponta para o arquivo. O alt descreve a informação mostrada por ele."
+        },
+        {
+          "id": "html-navegacao-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Entrada do centro cultural",
+          "question": "Adicione um mapa informativo e um ornamento ao trecho de acesso.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Inclua primeiro uma imagem com src “./fixtures/mapa-480.png” e alt “Entrada pela Rua das Flores, com a rampa à direita”.",
+            "Inclua depois a imagem decorativa “./fixtures/ondas.png”, com alt vazio."
+          ],
+          "initialCode": "<h2>Como chegar</h2>",
+          "solutionCode": "<h2>Como chegar</h2>\n<img src=\"./fixtures/mapa-480.png\" alt=\"Entrada pela Rua das Flores, com a rampa à direita\" width=\"480\" height=\"300\">\n<img src=\"./fixtures/ondas.png\" alt=\"\" width=\"120\" height=\"24\">",
+          "tests": [
+            {
+              "label": "Duas imagens",
+              "selector": "img",
+              "count": 2
+            },
+            {
+              "label": "Mapa com alternativa informativa",
+              "selector": "img:first-of-type",
+              "attributes": {
+                "src": "./fixtures/mapa-480.png",
+                "alt": "Entrada pela Rua das Flores, com a rampa à direita"
+              }
+            },
+            {
+              "label": "Ornamento com alt vazio",
+              "selector": "img:nth-of-type(2)",
+              "attributes": {
+                "src": "./fixtures/ondas.png",
+                "alt": ""
+              }
+            }
+          ],
+          "hint": "O alt da primeira imagem comunica uma rota. O da segunda continua presente, com valor vazio.",
+          "explanation": "A imagem informativa tem uma alternativa útil. A decoração fica fora da leitura assistida."
+        }
+      ],
+      "position": 4,
+      "requires": ["html-navegacao-03"]
+    },
+    {
+      "id": "html-navegacao-05",
+      "title": "Figuras e legendas",
+      "objective": "Agrupe uma imagem e sua legenda visível na mesma figura.",
+      "skills": ["figuras", "legendas", "imagens"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "html-navegacao-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Dois textos com funções diferentes",
+          "question": "Onde colocar uma legenda que deve aparecer abaixo do mapa para quem estiver lendo a página?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Em <figcaption>, dentro de <figure>",
+              "value": "Em <figcaption>, dentro de <figure>",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "No atributo alt da imagem",
+              "value": "No atributo alt da imagem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "No atributo src da imagem",
+              "value": "No atributo src da imagem",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Em <title>, dentro de <head>",
+              "value": "Em <title>, dentro de <head>",
+              "correct": false
+            }
+          ],
+          "explanation": "O figcaption é a legenda visível que pertence à figura."
+        },
+        {
+          "id": "html-navegacao-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Grupo da imagem e legenda",
+          "question": "Complete com o nome do elemento que reúne a imagem e o seu figcaption.",
+          "content": "<{{blank}}><img src=\"./fixtures/mapa-480.png\" alt=\"Rampa à direita da entrada\"><figcaption>Mapa da entrada</figcaption></figure>",
+          "answer": "figure",
+          "explanation": "A figura identifica a imagem e a legenda como uma unidade."
+        },
+        {
+          "id": "html-navegacao-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Legenda do caminho",
+          "question": "Abra a legenda da figura com o elemento apropriado.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<figure>\n  <img src=\"./fixtures/mapa-480.png\" alt=\"Rampa à direita da entrada\" width=\"480\" height=\"300\">\n  <{{blank}}>Acesso pela Rua das Flores.</figcaption>\n</figure>",
+          "answer": "figcaption",
+          "expected": [
+            {
+              "label": "Legenda depois da imagem",
+              "selector": "figure > img + figcaption",
+              "text": "Acesso pela Rua das Flores."
+            }
+          ],
+          "explanation": "Dentro de figure, figcaption pode aparecer depois do conteúdo ilustrado."
+        },
+        {
+          "id": "html-navegacao-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Mapa com contexto",
+          "question": "Reúna o mapa da entrada e uma legenda que indique para quem ele foi preparado.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Dentro de <figure>, inclua o mapa “./fixtures/mapa-480.png” com alt “Entrada pela Rua das Flores, com a rampa à direita”.",
+            "Depois da imagem, inclua <figcaption> com “Mapa para visitantes do centro cultural.”."
+          ],
+          "initialCode": "<img src=\"./fixtures/mapa-480.png\" alt=\"Entrada pela Rua das Flores, com a rampa à direita\" width=\"480\" height=\"300\">\nMapa para visitantes do centro cultural.",
+          "solutionCode": "<figure>\n  <img src=\"./fixtures/mapa-480.png\" alt=\"Entrada pela Rua das Flores, com a rampa à direita\" width=\"480\" height=\"300\">\n  <figcaption>Mapa para visitantes do centro cultural.</figcaption>\n</figure>",
+          "tests": [
+            {
+              "label": "Imagem dentro da figura",
+              "selector": "figure > img",
+              "attributes": {
+                "src": "./fixtures/mapa-480.png",
+                "alt": "Entrada pela Rua das Flores, com a rampa à direita"
+              }
+            },
+            {
+              "label": "Legenda visível associada à figura",
+              "selector": "figure > img + figcaption",
+              "text": "Mapa para visitantes do centro cultural."
+            }
+          ],
+          "hint": "Envolva a imagem e a legenda no mesmo <figure>.",
+          "explanation": "A legenda identifica o uso do mapa e o texto alternativo comunica seu conteúdo."
+        }
+      ],
+      "position": 5,
+      "requires": ["html-navegacao-04"]
+    },
+    {
+      "id": "html-navegacao-06",
+      "title": "Desafio do guia de visita",
+      "objective": "Conecte links a seções da própria página e combine listas, figuras e texto alternativo.",
+      "skills": ["navegacao-interna", "identificadores", "listas-ordenadas", "figuras"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "html-navegacao-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Destino na página atual",
+          "question": "Qual href leva ao elemento com id=\"horarios\" no mesmo documento?",
+          "options": [
+            {
+              "id": "a",
+              "label": "./horarios",
+              "value": "./horarios",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "id=horarios",
+              "value": "id=horarios",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "horarios",
+              "value": "horarios",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "#horarios",
+              "value": "#horarios",
+              "correct": true
+            }
+          ],
+          "explanation": "O # inicia o fragmento da URL, que identifica o destino dentro do documento."
+        },
+        {
+          "id": "html-navegacao-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Vínculo entre link e título",
+          "question": "Complete o id do destino para o link funcionar.",
+          "content": "<a href=\"#mapa\">Mapa da entrada</a><h2 id=\"{{blank}}\">Mapa da entrada</h2>",
+          "answer": "mapa",
+          "explanation": "O identificador recebe o texto do fragmento depois do #."
+        },
+        {
+          "id": "html-navegacao-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Atalho para o roteiro",
+          "question": "Complete o destino do link para saltar ao título “Roteiro”.",
+          "language": "html",
+          "parseMode": "fragment",
+          "code": "<a href=\"{{blank}}\">Ver o roteiro</a>\n<h2 id=\"roteiro\">Roteiro</h2>",
+          "answer": "#roteiro",
+          "expected": [
+            {
+              "label": "Link interno para o roteiro",
+              "selector": "a",
+              "attributes": {
+                "href": "#roteiro"
+              }
+            },
+            {
+              "label": "Destino identificado",
+              "selector": "h2#roteiro",
+              "text": "Roteiro"
+            }
+          ],
+          "explanation": "No href, #roteiro aponta para um elemento com id=\"roteiro\"."
+        },
+        {
+          "id": "html-navegacao-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Guia da visita ao centro cultural",
+          "question": "Monte o guia para que visitantes encontrem os passos da visita e o mapa de entrada.",
+          "language": "html",
+          "parseMode": "fragment",
+          "instructions": [
+            "Use “Visita ao centro cultural” como <h1>. Depois, ponha “Ver roteiro” e “Ver mapa” em uma lista <ul>, nessa ordem, com links para #roteiro e #mapa.",
+            "Crie o <h2> “Roteiro” com id “roteiro”, seguido de uma lista ordenada com “Passe pela recepção.” e “Siga até o pátio.”.",
+            "Em seguida, crie o <h2> “Mapa” com id “mapa”, seguido de um <figure> com o mapa “./fixtures/mapa-480.png”, alt “Entrada pela Rua das Flores, com a rampa à direita” e a legenda “Acesso ao centro cultural.”."
+          ],
+          "initialCode": "<h1>Visita ao centro cultural</h1>\n<!-- Crie o índice de links, o roteiro e o mapa. -->",
+          "solutionCode": "<h1>Visita ao centro cultural</h1>\n<ul>\n  <li><a href=\"#roteiro\">Ver roteiro</a></li>\n  <li><a href=\"#mapa\">Ver mapa</a></li>\n</ul>\n<h2 id=\"roteiro\">Roteiro</h2>\n<ol>\n  <li>Passe pela recepção.</li>\n  <li>Siga até o pátio.</li>\n</ol>\n<h2 id=\"mapa\">Mapa</h2>\n<figure>\n  <img src=\"./fixtures/mapa-480.png\" alt=\"Entrada pela Rua das Flores, com a rampa à direita\" width=\"480\" height=\"300\">\n  <figcaption>Acesso ao centro cultural.</figcaption>\n</figure>",
+          "tests": [
+            {
+              "label": "Título do guia",
+              "selector": "h1",
+              "text": "Visita ao centro cultural"
+            },
+            {
+              "label": "Itens do índice em ordem",
+              "selector": "h1 + ul > li",
+              "count": 2,
+              "texts": ["Ver roteiro", "Ver mapa"]
+            },
+            {
+              "label": "Link do roteiro",
+              "selector": "h1 + ul > li:first-child > a",
+              "attributes": {
+                "href": "#roteiro"
+              }
+            },
+            {
+              "label": "Link do mapa",
+              "selector": "h1 + ul > li:nth-child(2) > a",
+              "attributes": {
+                "href": "#mapa"
+              }
+            },
+            {
+              "label": "Destino do roteiro",
+              "selector": "ul + h2#roteiro",
+              "text": "Roteiro"
+            },
+            {
+              "label": "Destino roteiro único",
+              "selector": "#roteiro",
+              "count": 1
+            },
+            {
+              "label": "Passos da visita em sequência",
+              "selector": "h2#roteiro + ol > li",
+              "count": 2,
+              "texts": ["Passe pela recepção.", "Siga até o pátio."]
+            },
+            {
+              "label": "Destino do mapa após o roteiro",
+              "selector": "h2#roteiro + ol + h2#mapa",
+              "text": "Mapa"
+            },
+            {
+              "label": "Destino mapa único",
+              "selector": "#mapa",
+              "count": 1
+            },
+            {
+              "label": "Mapa com texto alternativo",
+              "selector": "h2#mapa + figure > img",
+              "attributes": {
+                "src": "./fixtures/mapa-480.png",
+                "alt": "Entrada pela Rua das Flores, com a rampa à direita"
+              }
+            },
+            {
+              "label": "Legenda da figura",
+              "selector": "h2#mapa + figure > img + figcaption",
+              "text": "Acesso ao centro cultural."
+            }
+          ],
+          "hint": "Faça os links primeiro e use os mesmos nomes em id, sem #, nos títulos de destino.",
+          "explanation": "O índice liga a navegação aos títulos. A lista descreve o percurso e a figura reúne o mapa e sua legenda."
+        }
+      ],
+      "position": 6,
+      "requires": ["html-navegacao-05"]
+    }
+  ]
+}

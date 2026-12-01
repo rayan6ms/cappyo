@@ -1,11 +1,14 @@
 import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import type {
-  CourseManifestSource,
-  ExerciseSource,
-  FixtureRefSource,
-  ModuleSource,
-  SqlCheckSpecSource,
+import * as v from "valibot";
+import {
+  DomCheckSpecSchema,
+  type CourseManifestSource,
+  type DomCheckSpecSource,
+  type ExerciseSource,
+  type FixtureRefSource,
+  type ModuleSource,
+  type SqlCheckSpecSource,
 } from "./schema";
 
 export interface LoadedCourse {
@@ -80,6 +83,18 @@ function validateSqlCheck(
   }
 }
 
+function validateDomChecks(checks: DomCheckSpecSource[], label: string, errors: string[]): void {
+  if (checks.length === 0) {
+    errors.push(`${label}: DOM exercise must define at least one DOM check.`);
+    return;
+  }
+  for (const check of checks) {
+    if (!check.selector && !check.doctype) {
+      errors.push(`${label}: DOM check "${check.label}" must define either selector or doctype.`);
+    }
+  }
+}
+
 function validateExercise(
   exercise: ExerciseSource,
   courseDir: string,
@@ -129,6 +144,15 @@ function validateExercise(
       }
       if (exercise.sqlCheck) {
         validateSqlCheck(exercise.sqlCheck, availableFixtureIds, label, errors);
+      } else if (exercise.parseMode !== undefined) {
+        const parsed = v.safeParse(v.array(DomCheckSpecSchema), exercise.expected);
+        if (!parsed.success) {
+          errors.push(
+            `${label}: DOM code-completion must define expected as an array of DOM checks.`,
+          );
+        } else {
+          validateDomChecks(parsed.output, label, errors);
+        }
       } else if (exercise.expected === undefined) {
         errors.push(`${label}: code-completion must define expected or sqlCheck.`);
       }
@@ -137,14 +161,27 @@ function validateExercise(
     case "code-writing": {
       if (exercise.sqlCheck) {
         validateSqlCheck(exercise.sqlCheck, availableFixtureIds, label, errors);
+      } else if (exercise.parseMode !== undefined) {
+        const parsed = v.safeParse(v.array(DomCheckSpecSchema), exercise.tests);
+        if (!parsed.success) {
+          errors.push(`${label}: DOM code-writing must define tests as an array of DOM checks.`);
+        } else {
+          validateDomChecks(parsed.output, label, errors);
+        }
       } else {
         if (!exercise.functionName || !exercise.tests) {
           errors.push(
-            `${label}: non-SQL code-writing exercise must define functionName and tests.`,
+            `${label}: non-SQL/DOM code-writing exercise must define functionName and tests.`,
           );
           break;
         }
         for (const testCase of exercise.tests) {
+          if (!("args" in testCase)) {
+            errors.push(
+              `${label}: function code-writing test "${testCase.label}" must define args.`,
+            );
+            continue;
+          }
           const hasExpected = testCase.expected !== undefined;
           const hasError = testCase.expectedError !== undefined;
           if (!hasExpected && !hasError) {
