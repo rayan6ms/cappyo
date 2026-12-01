@@ -1535,7 +1535,7 @@ export default function LessonPage() {
                       <a
                         href={next().ref.href}
                         data-testid="lesson-next-link"
-                        class="inline-flex min-h-12 flex-col justify-center rounded-2xl border-2 border-(--cappy-violet) bg-(--cappy-violet-light) px-4 py-2.5 text-end text-sm no-underline hover:brightness-98"
+                        class="inline-flex min-h-12 flex-col justify-center rounded-2xl border-2 border-(--cappy-violet) bg-(--cappy-violet-light) px-4 py-2.5 text-end text-sm no-underline hover:bg-[#ede9fe]"
                       >
                         <span class="text-xs font-extrabold text-(--cappy-violet-hover)">
                           {next().crossesModule
