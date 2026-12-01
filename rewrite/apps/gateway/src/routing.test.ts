@@ -1,4 +1,10 @@
 import { describe, expect, test } from "vitest";
+import {
+  API_TOKEN_AUDIENCE,
+  API_TOKEN_ISSUER,
+  API_TOKEN_TTL_SECONDS,
+  mintSignedApiToken,
+} from "./apiToken";
 import { handleGatewayRequest, type GatewayEnv, type GatewayFetcher } from "./routing";
 
 function makeFetcher(handler: (request: Request) => Response | Promise<Response>): {
@@ -16,8 +22,14 @@ function makeFetcher(handler: (request: Request) => Response | Promise<Response>
   return { fetcher, calls };
 }
 
+function decodeBase64UrlJson(part: string): unknown {
+  const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  return JSON.parse(atob(padded));
+}
+
 describe("public gateway Worker routing and boundary enforcement", () => {
-  test("forwards allowlisted public API routes to API_SERVICE and strips spoofed internal headers", async () => {
+  test("forwards allowlisted public API routes (/api/v1/health and /api/v1/me), preserves Authorization, and strips spoofed internal headers", async () => {
     const assets = makeFetcher(() => new Response("asset-html"));
     const api = makeFetcher(
       () =>
@@ -29,9 +41,10 @@ describe("public gateway Worker routing and boundary enforcement", () => {
     const env: GatewayEnv = { ASSETS: assets.fetcher, API_SERVICE: api.fetcher };
 
     const response = await handleGatewayRequest(
-      new Request("https://cappyo.example/api/v1/health", {
+      new Request("https://cappyo.example/api/v1/me", {
         method: "GET",
         headers: {
+          authorization: "Bearer signed-jwt-token",
           "x-cappyo-internal": "1",
           "x-cappyo-verified-user": "spoofed-user",
           "x-cappyo-actor-id": "spoofed-actor",
@@ -46,6 +59,7 @@ describe("public gateway Worker routing and boundary enforcement", () => {
     expect(api.calls).toHaveLength(1);
     expect(assets.calls).toHaveLength(0);
     const forwarded = api.calls[0];
+    expect(forwarded?.headers.get("authorization")).toBe("Bearer signed-jwt-token");
     expect(forwarded?.headers.get("x-cappyo-internal")).toBeNull();
     expect(forwarded?.headers.get("x-cappyo-verified-user")).toBeNull();
     expect(forwarded?.headers.get("x-cappyo-actor-id")).toBeNull();
@@ -76,19 +90,28 @@ describe("public gateway Worker routing and boundary enforcement", () => {
     expect(assets.calls).toHaveLength(0);
   });
 
-  test("keeps /api/auth/* isolated from the Rust API service binding", async () => {
+  test("keeps /api/auth/* isolated from the Rust API service binding and reports unconfigured auth cleanly", async () => {
     const assets = makeFetcher(() => new Response("asset-html"));
     const api = makeFetcher(() => new Response("should-not-run", { status: 200 }));
     const env: GatewayEnv = { ASSETS: assets.fetcher, API_SERVICE: api.fetcher };
 
-    const response = await handleGatewayRequest(
+    const providersRes = await handleGatewayRequest(
+      new Request("https://cappyo.example/api/auth/providers", { method: "GET" }),
+      env,
+    );
+    expect(providersRes.status).toBe(200);
+    expect(await providersRes.json()).toEqual({
+      authConfigured: false,
+      googleEnabled: false,
+      apiTokenConfigured: false,
+    });
+
+    const callbackRes = await handleGatewayRequest(
       new Request("https://cappyo.example/api/auth/callback/google", { method: "GET" }),
       env,
     );
-
-    expect(response.status).toBe(501);
-    const body: unknown = await response.json();
-    expect(body).toMatchObject({ code: "auth_not_configured" });
+    expect(callbackRes.status).toBe(503);
+    expect(await callbackRes.json()).toMatchObject({ code: "auth_not_configured" });
     expect(api.calls).toHaveLength(0);
   });
 
@@ -129,5 +152,44 @@ describe("public gateway Worker routing and boundary enforcement", () => {
     );
     expect(lessonResponse.status).toBe(200);
     expect(assets.calls).toHaveLength(1);
+  });
+
+  test("mints 5-minute HS256 signed API tokens with issuer, audience, subject, session, and expiry", async () => {
+    const secret = "test-signing-secret-must-be-at-least-32-chars-long";
+    const now = 1_796_120_000;
+    const minted = await mintSignedApiToken(
+      {
+        userId: "user-123",
+        sessionId: "session-456",
+        email: "learner@example.com",
+        name: "Ana Costa",
+      },
+      secret,
+      now,
+    );
+
+    expect(minted.expiresInSeconds).toBe(API_TOKEN_TTL_SECONDS);
+    expect(minted.expiresAt).toBe(new Date((now + 300) * 1000).toISOString());
+
+    const parts = minted.token.split(".");
+    expect(parts).toHaveLength(3);
+    const header = decodeBase64UrlJson(parts[0] ?? "");
+    const payload = decodeBase64UrlJson(parts[1] ?? "");
+
+    expect(header).toEqual({ alg: "HS256", typ: "JWT" });
+    expect(payload).toEqual({
+      iss: API_TOKEN_ISSUER,
+      aud: API_TOKEN_AUDIENCE,
+      sub: "user-123",
+      sid: "session-456",
+      iat: now,
+      exp: now + 300,
+      email: "learner@example.com",
+      name: "Ana Costa",
+    });
+
+    await expect(
+      mintSignedApiToken({ userId: "user-123", sessionId: "session-456" }, "too-short"),
+    ).rejects.toThrow(/at least 32 characters/);
   });
 });

@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local Wrangler development (never commit .dev.vars)
+# Must match apps/gateway API_TOKEN_SIGNING_SECRET.
+API_TOKEN_SIGNING_SECRET="replace-with-shared-at-least-32-random-characters"

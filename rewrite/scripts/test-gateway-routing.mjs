@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { createHmac } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +17,25 @@ const EXPECTED_TABLES = [
   "submission_receipts",
   "xp_awards",
 ];
+
+const TEST_BETTER_AUTH_SECRET = "local-better-auth-test-secret-with-at-least-32-chars";
+const TEST_API_TOKEN_SECRET = "local-api-token-signing-secret-with-at-least-32-chars";
+const TEST_GOOGLE_CLIENT_ID = "local-test-google-client-id";
+const TEST_GOOGLE_CLIENT_SECRET = "local-test-google-client-secret";
+
+function signBetterAuthCookie(token, secret) {
+  const sig = createHmac("sha256", secret).update(token).digest("base64");
+  return encodeURIComponent(`${token}.${sig}`);
+}
+
+function signHs256Jwt(payload, secret) {
+  const headerB64 = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sigB64 = createHmac("sha256", secret)
+    .update(`${headerB64}.${payloadB64}`)
+    .digest("base64url");
+  return `${headerB64}.${payloadB64}.${sigB64}`;
+}
 
 function startWrangler(args, port) {
   const child = spawn(
@@ -83,7 +103,28 @@ function startWrangler(args, port) {
 const persistDir = mkdtempSync(resolve(tmpdir(), "cappyo-wrangler-routing-"));
 
 try {
-  // 1. Apply local D1 migration cleanly to the Rust API Worker's LEARNING_DB
+  // 1. Apply BOTH separate D1 migrations (IDENTITY_DB + LEARNING_DB)
+  execFileSync(
+    process.execPath,
+    [
+      wranglerCli,
+      "d1",
+      "migrations",
+      "apply",
+      "IDENTITY_DB",
+      "--local",
+      "-c",
+      "apps/gateway/wrangler.jsonc",
+      "--persist-to",
+      persistDir,
+    ],
+    {
+      cwd: rewriteRoot,
+      env: { ...process.env, CI: "true" },
+      stdio: ["ignore", "inherit", "inherit"],
+    },
+  );
+
   execFileSync(
     process.execPath,
     [
@@ -105,15 +146,106 @@ try {
     },
   );
 
-  // 2. Start public gateway + private Rust API Worker together via service binding
+  // Seed one active session and one expired session in IDENTITY_DB for Better Auth verification
+  const nowIso = new Date().toISOString();
+  const futureIso = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const pastIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const activeSessionToken = "active-session-token-1234567890";
+  const expiredSessionToken = "expired-session-token-1234567890";
+
+  const seedSqlPath = resolve(persistDir, "seed-identity.sql");
+  writeFileSync(
+    seedSqlPath,
+    `
+INSERT INTO user (id, name, email, emailVerified, image, createdAt, updatedAt)
+VALUES ('learner-1', 'Ana Teste', 'ana@example.com', 1, NULL, '${nowIso}', '${nowIso}');
+
+INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, ipAddress, userAgent, userId)
+VALUES
+  ('sess-active-1', '${futureIso}', '${activeSessionToken}', '${nowIso}', '${nowIso}', '127.0.0.1', 'cappyo-test', 'learner-1'),
+  ('sess-expired-1', '${pastIso}', '${expiredSessionToken}', '${nowIso}', '${nowIso}', '127.0.0.1', 'cappyo-test', 'learner-1');
+`,
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      wranglerCli,
+      "d1",
+      "execute",
+      "IDENTITY_DB",
+      "--local",
+      "-c",
+      "apps/gateway/wrangler.jsonc",
+      "--persist-to",
+      persistDir,
+      "--file",
+      seedSqlPath,
+    ],
+    {
+      cwd: rewriteRoot,
+      env: { ...process.env, CI: "true" },
+      stdio: ["ignore", "inherit", "inherit"],
+    },
+  );
+
+  // Build the Rust API Worker once so the temporary test config can bind the exact built shim
+  execFileSync("worker-build", ["--release"], {
+    cwd: resolve(rewriteRoot, "workers/api"),
+    stdio: "inherit",
+  });
+
+  const envFilePath = resolve(persistDir, "test.env");
+  writeFileSync(
+    envFilePath,
+    [
+      `BETTER_AUTH_SECRET=${TEST_BETTER_AUTH_SECRET}`,
+      `API_TOKEN_SIGNING_SECRET=${TEST_API_TOKEN_SECRET}`,
+      `BETTER_AUTH_URL=http://127.0.0.1:8791`,
+      `GOOGLE_CLIENT_ID=${TEST_GOOGLE_CLIENT_ID}`,
+      `GOOGLE_CLIENT_SECRET=${TEST_GOOGLE_CLIENT_SECRET}`,
+    ].join("\n") + "\n",
+  );
+
+  // Ephemeral secondary config in tmpdir injects the test signing secret into cappyo-api without touching repo files
+  const tempApiConfigPath = resolve(persistDir, "api.wrangler.json");
+  writeFileSync(
+    tempApiConfigPath,
+    JSON.stringify(
+      {
+        name: "cappyo-api",
+        main: resolve(rewriteRoot, "workers/api/build/worker/shim.mjs"),
+        compatibility_date: "2026-12-01",
+        workers_dev: false,
+        preview_urls: false,
+        vars: {
+          API_TOKEN_SIGNING_SECRET: TEST_API_TOKEN_SECRET,
+        },
+        d1_databases: [
+          {
+            binding: "LEARNING_DB",
+            database_name: "cappyo-learning-local",
+            database_id: "00000000-0000-0000-0000-000000000001",
+            migrations_dir: resolve(rewriteRoot, "db/learning/migrations"),
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  );
+
+  // 2. Start public gateway (Better Auth + IDENTITY_DB) + private Rust API Worker (LEARNING_DB)
   const fullStack = startWrangler(
     [
       "-c",
       "apps/gateway/wrangler.jsonc",
       "-c",
-      "workers/api/wrangler.jsonc",
+      tempApiConfigPath,
       "--persist-to",
       persistDir,
+      "--env-file",
+      envFilePath,
     ],
     8791,
   );
@@ -127,6 +259,7 @@ try {
       "/",
       "/cursos/javascript/licoes/js-fundamentos-01",
       "/cursos/sql/licoes/sql-intro-01",
+      "/conta",
       "/sobre",
     ]) {
       const res = await fetch(`${base}${route}`);
@@ -158,6 +291,8 @@ try {
     });
     assert.equal(healthRes.status, 200);
     assert.equal(healthRes.headers.get("cache-control"), "no-store");
+    assert.equal(healthRes.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(healthRes.headers.get("cross-origin-resource-policy"), "same-origin");
     const health = await healthRes.json();
     assert.equal(health.status, "ok");
     assert.equal(health.service, "cappyo-api");
@@ -166,35 +301,169 @@ try {
     assert.deepEqual(health.presentTables, EXPECTED_TABLES);
     assert.deepEqual(health.missingTables, []);
 
-    // Method boundary on allowlisted route
+    // Route & method boundaries
     const postHealth = await fetch(`${base}/api/v1/health`, { method: "POST" });
     assert.equal(postHealth.status, 405);
     assert.equal((await postHealth.json()).code, "method_not_allowed");
 
-    // Internal routes must NOT be reachable through the public gateway
     const blockedInternalApi = await fetch(`${base}/api/internal/maintenance/status`);
     assert.equal(blockedInternalApi.status, 404);
     assert.equal((await blockedInternalApi.json()).code, "route_not_found");
 
     const directInternalPath = await fetch(`${base}/internal/maintenance/status`);
     assert.equal(directInternalPath.status, 200);
-    assert.match(
-      directInternalPath.headers.get("content-type") ?? "",
-      /text\/html/,
-      "Non-/api internal path must fall back to SPA HTML, never reaching Rust internal JSON handler",
-    );
+    assert.match(directInternalPath.headers.get("content-type") ?? "", /text\/html/);
 
-    // Auth boundary must stay isolated from Rust
-    const authRes = await fetch(`${base}/api/auth/callback/google`);
-    assert.equal(authRes.status, 501);
-    assert.equal((await authRes.json()).code, "auth_not_configured");
-
-    // Unknown /api/* route rejected cleanly
     const unknownApi = await fetch(`${base}/api/v1/unknown`);
     assert.equal(unknownApi.status, 404);
     assert.equal((await unknownApi.json()).code, "route_not_found");
 
-    console.log("Multi-Worker local routing, D1 migration, and boundary assertions passed.");
+    // Better Auth provider discovery & Google OAuth redirect URI on app origin
+    const providersRes = await fetch(`${base}/api/auth/providers`);
+    assert.equal(providersRes.status, 200);
+    assert.deepEqual(await providersRes.json(), {
+      authConfigured: true,
+      googleEnabled: true,
+      apiTokenConfigured: true,
+    });
+
+    const googleInitRes = await fetch(`${base}/api/auth/sign-in/social`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: base,
+      },
+      body: JSON.stringify({ provider: "google", callbackURL: "/conta" }),
+    });
+    assert.equal(googleInitRes.status, 200);
+    const googleInitBody = await googleInitRes.json();
+    assert.equal(typeof googleInitBody.url, "string");
+    const oauthUrl = new URL(googleInitBody.url);
+    assert.equal(oauthUrl.hostname, "accounts.google.com");
+    assert.equal(oauthUrl.searchParams.get("redirect_uri"), `${base}/api/auth/callback/google`);
+
+    // Denied requests to Rust /api/v1/me (missing, spoofed header, tampered JWT, expired JWT)
+    const unauthMe = await fetch(`${base}/api/v1/me`, {
+      headers: { "x-cappyo-verified-user": "learner-1" },
+    });
+    assert.equal(unauthMe.status, 401);
+    assert.equal((await unauthMe.json()).code, "missing_auth_token");
+
+    const invalidMe = await fetch(`${base}/api/v1/me`, {
+      headers: { authorization: "Bearer invalid.jwt.value" },
+    });
+    assert.equal(invalidMe.status, 401);
+    assert.equal((await invalidMe.json()).code, "invalid_auth_token");
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const expiredJwt = signHs256Jwt(
+      {
+        iss: "cappyo-auth",
+        aud: "cappyo-api",
+        sub: "learner-1",
+        sid: "sess-active-1",
+        iat: nowSec - 360,
+        exp: nowSec - 60,
+      },
+      TEST_API_TOKEN_SECRET,
+    );
+    const expiredMe = await fetch(`${base}/api/v1/me`, {
+      headers: { authorization: `Bearer ${expiredJwt}` },
+    });
+    assert.equal(expiredMe.status, 401);
+    assert.equal((await expiredMe.json()).code, "expired_auth_token");
+
+    // Cross-site Fetch Metadata defense on token minting
+    const activeCookieHeader = `better-auth.session_token=${signBetterAuthCookie(activeSessionToken, TEST_BETTER_AUTH_SECRET)}`;
+    const crossSiteTokenRes = await fetch(`${base}/api/auth/api-token`, {
+      method: "POST",
+      headers: {
+        cookie: activeCookieHeader,
+        "sec-fetch-site": "cross-site",
+      },
+    });
+    assert.equal(crossSiteTokenRes.status, 403);
+    assert.equal((await crossSiteTokenRes.json()).code, "cross_site_forbidden");
+
+    // Expired Better Auth session is rejected at get-session and cannot mint an API token
+    const expiredCookieHeader = `better-auth.session_token=${signBetterAuthCookie(expiredSessionToken, TEST_BETTER_AUTH_SECRET)}`;
+    const expiredSessionRes = await fetch(`${base}/api/auth/get-session`, {
+      headers: { cookie: expiredCookieHeader },
+    });
+    assert.equal(expiredSessionRes.status, 200);
+    assert.equal(await expiredSessionRes.json(), null);
+
+    const expiredTokenMintRes = await fetch(`${base}/api/auth/api-token`, {
+      method: "POST",
+      headers: { cookie: expiredCookieHeader },
+    });
+    assert.equal(expiredTokenMintRes.status, 401);
+    assert.equal((await expiredTokenMintRes.json()).code, "session_required");
+
+    // Active Better Auth session mints 5-minute signed JWT and authorizes Rust /api/v1/me
+    const activeSessionRes = await fetch(`${base}/api/auth/get-session`, {
+      headers: { cookie: activeCookieHeader },
+    });
+    assert.equal(activeSessionRes.status, 200);
+    const activeSessionBody = await activeSessionRes.json();
+    assert.equal(activeSessionBody.user.id, "learner-1");
+    assert.equal(activeSessionBody.session.id, "sess-active-1");
+
+    const mintedRes = await fetch(`${base}/api/auth/api-token`, {
+      method: "POST",
+      headers: {
+        cookie: activeCookieHeader,
+        "sec-fetch-site": "same-origin",
+      },
+    });
+    assert.equal(mintedRes.status, 200);
+    assert.equal(mintedRes.headers.get("cache-control"), "no-store");
+    const minted = await mintedRes.json();
+    assert.equal(minted.expiresInSeconds, 300);
+    assert.equal(minted.user.id, "learner-1");
+
+    const allowedMe = await fetch(`${base}/api/v1/me`, {
+      headers: { authorization: `Bearer ${minted.token}` },
+    });
+    assert.equal(allowedMe.status, 200);
+    const meBody = await allowedMe.json();
+    assert.equal(meBody.userId, "learner-1");
+    assert.equal(meBody.sessionId, "sess-active-1");
+    assert.equal(meBody.email, "ana@example.com");
+    assert.equal(meBody.name, "Ana Teste");
+
+    // Sign-out revokes the Better Auth session so it can no longer mint API tokens
+    const signOutRes = await fetch(`${base}/api/auth/sign-out`, {
+      method: "POST",
+      headers: {
+        cookie: activeCookieHeader,
+        origin: base,
+      },
+    });
+    assert.equal(signOutRes.status, 200);
+
+    const afterSignOutSession = await fetch(`${base}/api/auth/get-session`, {
+      headers: { cookie: activeCookieHeader },
+    });
+    assert.equal(afterSignOutSession.status, 200);
+    assert.equal(await afterSignOutSession.json(), null);
+
+    const afterSignOutMint = await fetch(`${base}/api/auth/api-token`, {
+      method: "POST",
+      headers: { cookie: activeCookieHeader },
+    });
+    assert.equal(afterSignOutMint.status, 401);
+    assert.equal((await afterSignOutMint.json()).code, "session_required");
+
+    // Previously minted short-lived token remains valid for ordinary API reads until its 5-minute exp
+    const existingTokenMe = await fetch(`${base}/api/v1/me`, {
+      headers: { authorization: `Bearer ${minted.token}` },
+    });
+    assert.equal(existingTokenMe.status, 200);
+
+    console.log(
+      "Multi-Worker routing, separate D1 migrations, Better Auth + Google OAuth, signed JWT /api/v1/me, session expiry, and sign-out revocation assertions passed.",
+    );
   } finally {
     await fullStack.stop();
   }

@@ -3,12 +3,21 @@
   "name": "cappyo-web",
   "main": "./src/index.ts",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"],
   },
+  "d1_databases": [
+    {
+      "binding": "IDENTITY_DB",
+      "database_name": "cappyo-identity-local",
+      "database_id": "00000000-0000-0000-0000-000000000002",
+      "migrations_dir": "../../db/identity/migrations",
+    },
+  ],
   "services": [
     {
       "binding": "API_SERVICE",

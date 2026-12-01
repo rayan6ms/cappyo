@@ -1,11 +1,19 @@
+import { handleAuthRequest } from "./auth";
+
 export type GatewayFetcher = Pick<Fetcher, "fetch">;
 
 export interface GatewayEnv {
   ASSETS: GatewayFetcher;
   API_SERVICE?: GatewayFetcher;
+  IDENTITY_DB?: D1Database;
+  BETTER_AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  API_TOKEN_SIGNING_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
-const PUBLIC_API_READ_PATHS = new Set<string>(["/api/v1/health"]);
+const PUBLIC_API_READ_PATHS = new Set<string>(["/api/v1/health", "/api/v1/me"]);
 
 const STRIPPED_INBOUND_HEADERS = [
   "x-cappyo-internal",
@@ -22,6 +30,8 @@ function jsonError(
   const headers = new Headers(extraHeaders);
   headers.set("content-type", "application/json; charset=utf-8");
   headers.set("cache-control", "no-store");
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("cross-origin-resource-policy", "same-origin");
   return new Response(JSON.stringify({ code, message }), { status, headers });
 }
 
@@ -55,11 +65,7 @@ export async function handleGatewayRequest(request: Request, env: GatewayEnv): P
   }
 
   if (isAuthRoute(pathname)) {
-    return jsonError(
-      501,
-      "auth_not_configured",
-      "Autenticação será habilitada na próxima etapa. As lições como visitante continuam disponíveis.",
-    );
+    return handleAuthRequest(request, env);
   }
 
   if (PUBLIC_API_READ_PATHS.has(pathname)) {
@@ -82,6 +88,8 @@ export async function handleGatewayRequest(request: Request, env: GatewayEnv): P
       const response = await env.API_SERVICE.fetch(upstream);
       const headers = new Headers(response.headers);
       headers.set("cache-control", "no-store");
+      headers.set("x-content-type-options", "nosniff");
+      headers.set("cross-origin-resource-policy", "same-origin");
       return new Response(response.body, {
         status: response.status,
         statusText: response.statusText,

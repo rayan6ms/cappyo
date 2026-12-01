@@ -40,6 +40,11 @@ export function ShellLayout(props: ShellLayoutProps) {
                 </a>
               </li>
               <li>
+                <a href={paths.conta} class="nav-link">
+                  Conta
+                </a>
+              </li>
+              <li>
                 <a href={paths.sobre} class="nav-link">
                   Sobre
                 </a>

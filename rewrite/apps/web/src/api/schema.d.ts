@@ -21,6 +21,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Returns the verified learner identity authorized by a short-lived signed API token. */
+    get: operations["get_me"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -46,6 +63,26 @@ export interface components {
       service: string;
       /** @description Service availability indicator ("ok" when D1 schema is ready, "degraded" otherwise). */
       status: string;
+    };
+    AuthenticatedUserResponse: {
+      /** @description Optional learner email claim. */
+      email?: string | null;
+      /** @description Optional learner display name claim. */
+      name?: string | null;
+      /** @description Session identifier that minted the short-lived API token (`sid`). */
+      sessionId: string;
+      /**
+       * Format: int64
+       * @description Token expiry timestamp (Unix seconds, UTC).
+       */
+      tokenExpiresAt: number;
+      /**
+       * Format: int64
+       * @description Token issue timestamp (Unix seconds, UTC).
+       */
+      tokenIssuedAt: number;
+      /** @description Verified learner account ID from the signed identity token (`sub`). */
+      userId: string;
     };
   };
   responses: never;
@@ -75,6 +112,44 @@ export interface operations {
         };
       };
       /** @description Learning database unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+    };
+  };
+  get_me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Verified learner identity */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthenticatedUserResponse"];
+        };
+      };
+      /** @description Missing, invalid, or expired signed API token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponse"];
+        };
+      };
+      /** @description Token signing verification unavailable */
       503: {
         headers: {
           [name: string]: unknown;

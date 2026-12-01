@@ -3,9 +3,9 @@ use std::sync::Arc;
 use serde::Deserialize;
 use tower_service::Service;
 use worker::send::{SendFuture, SendWrapper};
-use worker::{Context, D1Database, Env, HttpRequest, Result, event};
+use worker::{Context, D1Database, Date, Env, HttpRequest, Result, event};
 
-use crate::router::{LearningStore, StoreError, StoreFuture, build_router};
+use crate::router::{AppState, Clock, LearningStore, StoreError, StoreFuture, build_router};
 
 #[derive(Debug, Deserialize)]
 struct TableRow {
@@ -62,6 +62,14 @@ impl LearningStore for D1LearningStore {
     }
 }
 
+struct WorkerClock;
+
+impl Clock for WorkerClock {
+    fn now_unix_seconds(&self) -> i64 {
+        (Date::now().as_millis() / 1000) as i64
+    }
+}
+
 #[event(fetch)]
 async fn fetch(
     req: HttpRequest,
@@ -69,6 +77,16 @@ async fn fetch(
     _ctx: Context,
 ) -> Result<http::Response<axum::body::Body>> {
     let db = env.d1("LEARNING_DB")?;
-    let mut router = build_router(Arc::new(D1LearningStore::new(db)));
+    let signing_secret = env
+        .secret("API_TOKEN_SIGNING_SECRET")
+        .or_else(|_| env.var("API_TOKEN_SIGNING_SECRET"))
+        .ok()
+        .map(|secret| Arc::<str>::from(secret.to_string()));
+    let state = AppState {
+        store: Arc::new(D1LearningStore::new(db)),
+        clock: Arc::new(WorkerClock),
+        signing_secret,
+    };
+    let mut router = build_router(state);
     Ok(router.call(req).await?)
 }

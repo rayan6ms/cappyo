@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createCappyoApiClient, fetchApiHealth } from "./client";
+import { createCappyoApiClient, fetchApiHealth, fetchAuthenticatedUser } from "./client";
 
 describe("generated OpenAPI client", () => {
   test("parses typed 200 health responses", async () => {
@@ -65,5 +65,53 @@ describe("generated OpenAPI client", () => {
     if (!offlineOutcome.ok) {
       expect(offlineOutcome.code).toBe("network_unavailable");
     }
+  });
+
+  test("sends Bearer token to /api/v1/me and handles 200 and 401 responses", async () => {
+    let seenAuthHeader: string | null = null;
+    const okClient = createCappyoApiClient({
+      baseUrl: "https://cappyo.example",
+      fetch: async (request) => {
+        seenAuthHeader = request.headers.get("authorization");
+        return new Response(
+          JSON.stringify({
+            userId: "user-123",
+            sessionId: "session-456",
+            email: "ana@example.com",
+            name: "Ana",
+            tokenIssuedAt: 1_796_120_000,
+            tokenExpiresAt: 1_796_120_300,
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      },
+    });
+
+    const okOutcome = await fetchAuthenticatedUser("signed.jwt.token", okClient);
+    expect(seenAuthHeader).toBe("Bearer signed.jwt.token");
+    expect(okOutcome.ok).toBe(true);
+    if (okOutcome.ok) {
+      expect(okOutcome.data.userId).toBe("user-123");
+      expect(okOutcome.data.sessionId).toBe("session-456");
+    }
+
+    const expiredClient = createCappyoApiClient({
+      baseUrl: "https://cappyo.example",
+      fetch: async () =>
+        new Response(
+          JSON.stringify({
+            code: "expired_auth_token",
+            message: "Token de autenticação expirado.",
+          }),
+          { status: 401, headers: { "content-type": "application/json" } },
+        ),
+    });
+    const expiredOutcome = await fetchAuthenticatedUser("expired.jwt.token", expiredClient);
+    expect(expiredOutcome).toEqual({
+      ok: false,
+      status: 401,
+      code: "expired_auth_token",
+      message: "Token de autenticação expirado.",
+    });
   });
 });

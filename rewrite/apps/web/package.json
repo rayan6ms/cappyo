@@ -22,6 +22,7 @@
     "@solidjs/web": "2.0.4",
     "@ui-sdk/core": "0.1.0-beta.19",
     "@ui-sdk/solid": "0.1.0-beta.19",
+    "better-auth": "1.7.28",
     "idb": "8.0.4",
     "openapi-fetch": "0.17.0",
     "quickjs-emscripten-core": "0.32.0",

@@ -38,6 +38,45 @@
           }
         }
       }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": ["identity"],
+        "summary": "Returns the verified learner identity authorized by a short-lived signed API token.",
+        "operationId": "get_me",
+        "responses": {
+          "200": {
+            "description": "Verified learner identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticatedUserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired signed API token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Token signing verification unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -106,6 +145,38 @@
             "description": "Service availability indicator (\"ok\" when D1 schema is ready, \"degraded\" otherwise)."
           }
         }
+      },
+      "AuthenticatedUserResponse": {
+        "type": "object",
+        "required": ["userId", "sessionId", "tokenIssuedAt", "tokenExpiresAt"],
+        "properties": {
+          "email": {
+            "type": ["string", "null"],
+            "description": "Optional learner email claim."
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "Optional learner display name claim."
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Session identifier that minted the short-lived API token (`sid`)."
+          },
+          "tokenExpiresAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Token expiry timestamp (Unix seconds, UTC)."
+          },
+          "tokenIssuedAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Token issue timestamp (Unix seconds, UTC)."
+          },
+          "userId": {
+            "type": "string",
+            "description": "Verified learner account ID from the signed identity token (`sub`)."
+          }
+        }
       }
     }
   },
@@ -113,6 +184,10 @@
     {
       "name": "health",
       "description": "Service and D1 readiness checks"
+    },
+    {
+      "name": "identity",
+      "description": "Signed identity verification boundary"
     }
   ]
 }

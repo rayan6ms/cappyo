@@ -33,6 +33,23 @@ pub struct ApiHealthResponse {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub struct AuthenticatedUserResponse {
+    /// Verified learner account ID from the signed identity token (`sub`).
+    pub user_id: String,
+    /// Session identifier that minted the short-lived API token (`sid`).
+    pub session_id: String,
+    /// Optional learner email claim.
+    pub email: Option<String>,
+    /// Optional learner display name claim.
+    pub name: Option<String>,
+    /// Token issue timestamp (Unix seconds, UTC).
+    pub token_issued_at: i64,
+    /// Token expiry timestamp (Unix seconds, UTC).
+    pub token_expires_at: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ApiErrorResponse {
     /// Stable machine-readable error code.
     pub code: String,

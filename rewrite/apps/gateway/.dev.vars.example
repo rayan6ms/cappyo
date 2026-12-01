@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local Wrangler development (never commit .dev.vars)
+BETTER_AUTH_SECRET="replace-with-at-least-32-random-characters"
+API_TOKEN_SIGNING_SECRET="replace-with-shared-at-least-32-random-characters"
+BETTER_AUTH_URL="http://127.0.0.1:8791"
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
