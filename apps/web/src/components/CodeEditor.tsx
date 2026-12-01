@@ -14,15 +14,15 @@ import { createEffect, onCleanup } from "solid-js";
 const cappyoHighlightStyle = HighlightStyle.define([
   {
     tag: [t.keyword, t.controlKeyword, t.operatorKeyword],
-    color: "var(--syntax-keyword)",
-    fontWeight: "600",
+    color: "#cba6f7",
+    fontWeight: "700",
   },
-  { tag: [t.tagName, t.angleBracket], color: "var(--syntax-tag)", fontWeight: "600" },
-  { tag: [t.attributeName, t.propertyName], color: "var(--syntax-attr)" },
-  { tag: [t.string, t.attributeValue], color: "var(--syntax-string)" },
-  { tag: [t.number, t.bool, t.atom], color: "var(--syntax-number)" },
-  { tag: [t.comment, t.meta], color: "var(--syntax-comment)", fontStyle: "italic" },
-  { tag: [t.function(t.variableName), t.definition(t.variableName)], color: "var(--syntax-fn)" },
+  { tag: [t.tagName, t.angleBracket], color: "#a6e3a1", fontWeight: "700" },
+  { tag: [t.attributeName, t.propertyName], color: "#89b4fa" },
+  { tag: [t.string, t.attributeValue], color: "#fab387" },
+  { tag: [t.number, t.bool, t.atom], color: "#94e2d5" },
+  { tag: [t.comment, t.meta], color: "#9399b2", fontStyle: "italic" },
+  { tag: [t.function(t.variableName), t.definition(t.variableName)], color: "#89dceb" },
 ]);
 
 interface CodeEditorProps {
@@ -33,41 +33,51 @@ interface CodeEditorProps {
   readOnly?: boolean;
 }
 
-const editorTheme = EditorView.theme({
-  "&": {
-    backgroundColor: "var(--surface-subtle)",
-    color: "var(--ink-primary)",
-    borderRadius: "0.75rem",
-    border: "1px solid var(--border-subtle)",
-    fontSize: "0.9375rem",
-    minBlockSize: "11rem",
+const editorTheme = EditorView.theme(
+  {
+    "&": {
+      backgroundColor: "#1e1e2e",
+      color: "#cdd6f4",
+      borderRadius: "0 0 14px 14px",
+      fontSize: "0.9375rem",
+      minBlockSize: "11rem",
+    },
+    "&.cm-focused": {
+      outline: "3px solid #7c3aed",
+      outlineOffset: "2px",
+    },
+    ".cm-scroller": {
+      fontFamily: "var(--font-mono)",
+      lineHeight: "1.6",
+      overflowX: "auto",
+    },
+    ".cm-content": {
+      paddingBlock: "0.875rem",
+      paddingInline: "0.625rem",
+      caretColor: "#cdd6f4",
+    },
+    ".cm-cursor, .cm-dropCursor": {
+      borderLeftColor: "#f5e0dc",
+    },
+    ".cm-gutters": {
+      backgroundColor: "#181825",
+      color: "#9399b2",
+      borderInlineEnd: "1px solid #313244",
+      borderEndStartRadius: "14px",
+    },
+    ".cm-activeLine": {
+      backgroundColor: "rgba(137, 180, 250, 0.08)",
+    },
+    ".cm-activeLineGutter": {
+      backgroundColor: "#242437",
+      color: "#cdd6f4",
+    },
+    ".cm-selectionBackground, ::selection": {
+      backgroundColor: "rgba(124, 58, 237, 0.35) !important",
+    },
   },
-  "&.cm-focused": {
-    outline: "3px solid var(--brand-accent)",
-    outlineOffset: "2px",
-  },
-  ".cm-scroller": {
-    fontFamily:
-      'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-    lineHeight: "1.55",
-    overflowX: "auto",
-  },
-  ".cm-content": {
-    paddingBlock: "0.75rem",
-    paddingInline: "0.5rem",
-    caretColor: "var(--ink-primary)",
-  },
-  ".cm-gutters": {
-    backgroundColor: "var(--surface-card)",
-    color: "var(--ink-muted)",
-    borderInlineEnd: "1px solid var(--border-subtle)",
-    borderStartStartRadius: "0.75rem",
-    borderEndStartRadius: "0.75rem",
-  },
-  ".cm-activeLine": {
-    backgroundColor: "color-mix(in srgb, var(--brand-accent) 8%, transparent)",
-  },
-});
+  { dark: true },
+);
 
 async function loadLanguageExtension(language: string): Promise<Extension> {
   const normalized = language.trim().toLowerCase();
@@ -175,12 +185,22 @@ export default function CodeEditor(props: CodeEditorProps) {
   });
 
   return (
-    <div
-      ref={(el) => {
-        hostRef = el;
-      }}
-      data-testid="code-editor"
-      class="min-w-0"
-    />
+    <div class="cappy-code-window min-w-0">
+      <div class="cappy-code-window-bar">
+        <div class="cappy-window-dots" aria-hidden="true">
+          <span class="cappy-window-dot bg-[#f38ba8]" />
+          <span class="cappy-window-dot bg-[#f9e2af]" />
+          <span class="cappy-window-dot bg-[#a6e3a1]" />
+        </div>
+        <span class="cappy-code-window-lang">{props.language.toUpperCase()}</span>
+      </div>
+      <div
+        ref={(el) => {
+          hostRef = el;
+        }}
+        data-testid="code-editor"
+        class="min-w-0"
+      />
+    </div>
   );
 }

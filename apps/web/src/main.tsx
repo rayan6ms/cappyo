@@ -1,3 +1,4 @@
+import "@fontsource-variable/nunito/index.css";
 import { render } from "@solidjs/web";
 import { ShellLayout } from "./components/ShellLayout";
 import { Router } from "./router";

@@ -177,13 +177,13 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
     <section
       aria-labelledby="html-preview-heading"
       data-testid="html-preview-section"
-      class="space-y-3 rounded-xl border border-(--border-subtle) bg-(--surface-subtle) p-4"
+      class="space-y-3 rounded-2xl border-2 border-(--border-subtle) bg-(--surface-card) p-4"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h4 id="html-preview-heading" class="text-sm font-semibold text-(--ink-primary)">
+        <h4 id="html-preview-heading" class="text-sm font-extrabold text-(--ink-primary)">
           Prévia isolada
         </h4>
-        <span class="text-xs text-(--ink-muted)">
+        <span class="rounded-full bg-(--surface-subtle) px-2.5 py-0.5 text-xs font-bold text-(--ink-muted)">
           {playgroundOrigin
             ? "Origem separada · rede bloqueada por CSP"
             : "Origem isolada não configurada"}
@@ -202,7 +202,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
             role="group"
             aria-label="Largura da prévia"
           >
-            <span class="font-semibold text-(--ink-muted)">Largura:</span>
+            <span class="font-extrabold text-(--ink-muted)">Largura:</span>
             {(
               [
                 { id: "auto", label: "Auto" },
@@ -216,10 +216,10 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
                 onClick={() => {
                   setWidthPreset(option.id);
                 }}
-                class={`min-h-9 rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                class={`min-h-9 rounded-xl border-2 px-3 py-1 font-extrabold transition-colors ${
                   widthPreset() === option.id
-                    ? "border-(--brand-accent) bg-(--brand-accent) text-(--brand-accent-ink)"
-                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary)"
+                    ? "border-(--cappy-violet) bg-(--cappy-violet) text-white"
+                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary) hover:bg-(--surface-subtle)"
                 }`}
               >
                 {option.label}
@@ -228,7 +228,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
           </div>
 
           <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Tema da prévia">
-            <span class="font-semibold text-(--ink-muted)">Tema:</span>
+            <span class="font-extrabold text-(--ink-muted)">Tema:</span>
             {(
               [
                 { id: "light", label: "Claro" },
@@ -241,10 +241,10 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
                 onClick={() => {
                   setColorScheme(option.id);
                 }}
-                class={`min-h-9 rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                class={`min-h-9 rounded-xl border-2 px-3 py-1 font-extrabold transition-colors ${
                   colorScheme() === option.id
-                    ? "border-(--brand-accent) bg-(--brand-accent) text-(--brand-accent-ink)"
-                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary)"
+                    ? "border-(--cappy-violet) bg-(--cappy-violet) text-white"
+                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary) hover:bg-(--surface-subtle)"
                 }`}
               >
                 {option.label}
@@ -257,7 +257,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
             role="group"
             aria-label="Preferência de movimento da prévia"
           >
-            <span class="font-semibold text-(--ink-muted)">Movimento:</span>
+            <span class="font-extrabold text-(--ink-muted)">Movimento:</span>
             {(
               [
                 { id: "no-preference", label: "Normal" },
@@ -270,10 +270,10 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
                 onClick={() => {
                   setReducedMotion(option.id);
                 }}
-                class={`min-h-9 rounded-md border px-2.5 py-1 font-medium transition-colors ${
+                class={`min-h-9 rounded-xl border-2 px-3 py-1 font-extrabold transition-colors ${
                   reducedMotion() === option.id
-                    ? "border-(--brand-accent) bg-(--brand-accent) text-(--brand-accent-ink)"
-                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary)"
+                    ? "border-(--cappy-violet) bg-(--cappy-violet) text-white"
+                    : "border-(--border-subtle) bg-(--surface-canvas) text-(--ink-primary) hover:bg-(--surface-subtle)"
                 }`}
               >
                 {option.label}
@@ -288,7 +288,7 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
         fallback={
           <p
             role="alert"
-            class="rounded-lg border border-(--status-warn-border) bg-(--status-warn-bg) p-3 text-xs text-(--status-warn-ink)"
+            class="rounded-xl border-2 border-(--status-warn-border) bg-(--status-warn-bg) p-3 text-xs font-bold text-(--status-warn-ink)"
           >
             A prévia isolada exige uma origem separada do aplicativo. Configure{" "}
             <code>VITE_PLAYGROUND_ORIGIN</code> ou inicie o servidor da prévia local.
@@ -306,15 +306,15 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
             src={`${origin()}/sandbox.html`}
             sandbox="allow-scripts allow-same-origin allow-forms"
             referrerpolicy="no-referrer"
-            class={`${isCssMode() ? "h-72" : "h-64"} w-full rounded-lg border border-(--border-subtle) bg-white`}
+            class={`${isCssMode() ? "h-72" : "h-64"} w-full rounded-xl border-2 border-(--border-subtle) bg-white`}
           />
         )}
       </Show>
 
       <Show when={isCssMode() && props.cssFixture}>
         {(fixture) => (
-          <details class="rounded-lg border border-(--border-subtle) bg-(--surface-canvas) p-3 text-xs">
-            <summary class="cursor-pointer font-semibold text-(--ink-primary)">
+          <details class="rounded-xl border-2 border-(--border-subtle) bg-(--surface-canvas) p-3 text-xs">
+            <summary class="cursor-pointer font-extrabold text-(--ink-primary)">
               Ver HTML base usado na prévia
             </summary>
             <div class="mt-2 space-y-2">
@@ -322,19 +322,19 @@ export default function HtmlPreviewFrame(props: HtmlPreviewFrameProps) {
                 tabindex="0"
                 role="region"
                 aria-label="HTML base usado na prévia"
-                class="overflow-x-auto rounded-md border border-(--border-subtle) bg-(--surface-subtle) p-2.5 font-mono text-xs text-(--ink-primary)"
+                class="overflow-x-auto rounded-lg border border-(--border-subtle) bg-[#1e1e2e] p-3 font-mono text-xs text-[#cdd6f4]"
               >
                 <code>{fixture().html}</code>
               </pre>
               <Show when={fixture().css}>
                 {(fixtureCss) => (
                   <div class="space-y-1">
-                    <p class="font-semibold text-(--ink-muted)">CSS base do exercício:</p>
+                    <p class="font-extrabold text-(--ink-muted)">CSS base do exercício:</p>
                     <pre
                       tabindex="0"
                       role="region"
                       aria-label="CSS base do exercício"
-                      class="overflow-x-auto rounded-md border border-(--border-subtle) bg-(--surface-subtle) p-2.5 font-mono text-xs text-(--ink-primary)"
+                      class="overflow-x-auto rounded-lg border border-(--border-subtle) bg-[#1e1e2e] p-3 font-mono text-xs text-[#cdd6f4]"
                     >
                       <code>{fixtureCss()}</code>
                     </pre>

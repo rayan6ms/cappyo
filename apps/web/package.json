@@ -20,6 +20,7 @@
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
+    "@fontsource-variable/nunito": "5.2.6",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@lezer/highlight": "1.2.5",
     "@solidjs/router": "2.0.1",

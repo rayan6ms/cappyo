@@ -7,6 +7,7 @@ import {
   type CompletionOperation,
   type ResumePosition,
 } from "../api/client";
+import { setVerifiedXpBonus } from "../lib/learnerStats";
 import {
   clearAccountLocalData,
   enqueueAccountSave,
@@ -45,7 +46,15 @@ const DEFAULT_SYNC_STATE: AccountSyncState = {
 let sessionGeneration = 0;
 let activeAccountId: string | undefined;
 
-const [syncState, setSyncState] = createSignal<AccountSyncState>(DEFAULT_SYNC_STATE);
+const [syncState, setSyncStateRaw] = createSignal<AccountSyncState>(DEFAULT_SYNC_STATE);
+
+function setSyncState(
+  next: AccountSyncState | ((prev: AccountSyncState) => AccountSyncState),
+): AccountSyncState {
+  const resolved = typeof next === "function" ? setSyncStateRaw(next) : setSyncStateRaw(next);
+  setVerifiedXpBonus(resolved.verifiedXpTotal);
+  return resolved;
+}
 
 export function getAccountSyncState(): AccountSyncState {
   return syncState();

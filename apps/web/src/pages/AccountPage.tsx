@@ -15,6 +15,7 @@ import {
   signOutAccount,
   type AuthProviderAvailability,
 } from "../auth/sessionStore";
+import { LogOutIcon } from "../components/Icons";
 import { loadAllLessonProgress } from "../storage/guestStore";
 
 function syncedLessonsList() {
@@ -140,25 +141,34 @@ export default function AccountPage() {
   }
 
   return (
-    <div class="space-y-6">
-      <section class="space-y-3">
-        <p class="text-sm font-semibold tracking-wide text-(--brand-accent) uppercase">
-          Conta e sessão
-        </p>
+    <div class="mx-auto flex w-full max-w-[540px] flex-col items-center gap-6 px-4 py-10">
+      <div class="flex flex-col items-center text-center">
+        <picture class="mb-3 w-28 select-none">
+          <source srcset="/cappy/cappy-joinha.webp" type="image/webp" />
+          <img
+            src="/cappy/cappy-joinha.png"
+            alt=""
+            width="120"
+            height="120"
+            draggable={false}
+            decoding="async"
+            class="block h-auto w-full"
+          />
+        </picture>
         <h1 id="conteudo-principal" tabindex="-1" class="page-title">
           Sua conta Cappyo
         </h1>
-        <p class="text-(--ink-muted)">
-          As lições funcionam normalmente como visitante sem login. Entre com Google quando quiser
-          sincronizar progresso pessoal entre dispositivos.
+        <p class="mt-1.5 mb-0 text-sm font-semibold text-(--ink-muted)">
+          Entre com Google para guardar XP, sequência e progresso entre dispositivos, ou continue
+          praticando como visitante neste navegador.
         </p>
-      </section>
+      </div>
 
       <Show when={getAuthState().errorMessage}>
         {(message) => (
           <p
             role="alert"
-            class="rounded-xl border border-(--status-error-border) bg-(--status-error-bg) p-4 text-sm text-(--status-error-ink)"
+            class="w-full rounded-2xl border-2 border-(--status-error-border) bg-(--status-error-bg) p-4 text-sm font-bold text-(--status-error-ink)"
           >
             {message()}
           </p>
@@ -170,7 +180,7 @@ export default function AccountPage() {
           <p
             role="status"
             aria-live="polite"
-            class="rounded-xl border border-(--border-subtle) bg-(--surface-card) p-4 text-sm text-(--ink-primary)"
+            class="w-full rounded-2xl border-2 border-(--cappy-violet-border) bg-(--cappy-violet-light) p-4 text-sm font-bold text-(--cappy-violet-ink)"
           >
             {message()}
           </p>
@@ -182,23 +192,25 @@ export default function AccountPage() {
         fallback={
           <section
             aria-labelledby="entrar-heading"
-            class="space-y-4 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-5 sm:p-6"
+            class="cappy-card flex w-full flex-col items-center gap-4 text-center"
           >
-            <h2 id="entrar-heading" class="text-lg font-semibold">
+            <h2 id="entrar-heading" class="m-0 text-xl font-black text-(--ink-primary)">
               Modo visitante ativo
             </h2>
-            <p class="text-sm text-(--ink-muted)">
+            <p class="m-0 text-sm font-semibold text-(--ink-muted)">
               Seus rascunhos e conclusões continuam salvos localmente neste navegador (
-              {String(guestLessonCount())} lição(ões) com progresso local). O token de API de conta
-              fica apenas em memória por 5 minutos quando você faz login.
+              {String(guestLessonCount())} lição(ões) com progresso local).
             </p>
 
             <Show
               when={providers()?.googleEnabled}
               fallback={
-                <p role="status" class="text-sm text-(--ink-muted)">
+                <p
+                  role="status"
+                  class="m-0 w-full rounded-2xl border-2 border-(--status-warn-border) bg-(--status-warn-bg) p-3.5 text-sm font-bold text-(--status-warn-ink)"
+                >
                   {providers()
-                    ? "Login com Google não está configurado neste ambiente local. As lições como visitante continuam totalmente disponíveis."
+                    ? "O login com Google está desativado neste ambiente local. Você pode usar o Cappyo sem conta e o progresso fica salvo neste navegador."
                     : "Verificando provedores de autenticação disponíveis…"}
                 </p>
               }
@@ -209,65 +221,68 @@ export default function AccountPage() {
                 onClick={() => {
                   void handleGoogleSignIn();
                 }}
-                class="inline-flex min-h-11 items-center rounded-lg bg-(--brand-accent) px-4 py-2.5 text-sm font-semibold text-(--brand-accent-ink) disabled:opacity-60"
+                class="btn-3d btn-3d-violet w-full"
               >
                 {busy() ? "Redirecionando…" : "Entrar com Google"}
               </button>
             </Show>
+
+            <a href="/" class="btn-3d btn-3d-outline w-full">
+              Continuar sem conta
+            </a>
           </section>
         }
       >
         {(user) => (
-          <div class="space-y-5">
-            <section
-              aria-labelledby="sessao-ativa-heading"
-              class="space-y-4 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-5 sm:p-6"
-            >
-              <h2 id="sessao-ativa-heading" class="text-lg font-semibold">
-                Sessão verificada
+          <div class="flex w-full flex-col gap-5">
+            <section aria-labelledby="sessao-ativa-heading" class="cappy-card space-y-4">
+              <h2 id="sessao-ativa-heading" class="m-0 text-lg font-black text-(--ink-primary)">
+                Olá, {user().name ?? user().email?.split("@")[0] ?? "Aprendiz"}!
               </h2>
-              <dl class="grid gap-2 text-sm">
+
+              <dl class="m-0 grid gap-2.5 text-sm">
                 <div>
-                  <dt class="font-semibold text-(--ink-muted)">Nome</dt>
-                  <dd>{user().name ?? "Aprendiz Cappyo"}</dd>
+                  <dt class="font-extrabold text-(--ink-muted)">E-mail</dt>
+                  <dd class="m-0 font-bold text-(--ink-primary)">
+                    {user().email ?? "Não informado"}
+                  </dd>
                 </div>
                 <div>
-                  <dt class="font-semibold text-(--ink-muted)">E-mail</dt>
-                  <dd>{user().email ?? "Não informado"}</dd>
+                  <dt class="font-extrabold text-(--ink-muted)">ID verificado pela API Rust</dt>
+                  <dd class="m-0 font-mono text-xs text-(--ink-primary)">{user().userId}</dd>
                 </div>
                 <div>
-                  <dt class="font-semibold text-(--ink-muted)">ID verificado pela API Rust</dt>
-                  <dd class="font-mono text-xs">{user().userId}</dd>
-                </div>
-                <div>
-                  <dt class="font-semibold text-(--ink-muted)">XP verificado</dt>
-                  <dd>
+                  <dt class="font-extrabold text-(--ink-muted)">XP verificado</dt>
+                  <dd class="m-0 font-bold text-(--cappy-violet-hover)">
                     {String(getAccountSyncState().verifiedXpTotal)} XP (conquistas verificadas pelo
-                    servidor, separado do progresso pessoal)
+                    servidor)
                   </dd>
                 </div>
                 <Show when={getAuthState().tokenExpiresAt}>
                   {(expiresAt) => (
                     <div>
-                      <dt class="font-semibold text-(--ink-muted)">
+                      <dt class="font-extrabold text-(--ink-muted)">
                         Expiração do token de API em memória
                       </dt>
-                      <dd class="font-mono text-xs">{expiresAt()}</dd>
+                      <dd class="m-0 font-mono text-xs text-(--ink-muted)">{expiresAt()}</dd>
                     </div>
                   )}
                 </Show>
               </dl>
 
               <div class="flex flex-wrap gap-3">
+                <a href="/" class="btn-3d btn-3d-violet flex-1">
+                  Continuar aprendendo
+                </a>
                 <button
                   type="button"
                   disabled={busy()}
                   onClick={() => {
                     void handleRefreshToken();
                   }}
-                  class="inline-flex min-h-11 items-center rounded-lg border border-(--border-subtle) bg-(--surface-subtle) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) disabled:opacity-60"
+                  class="btn-3d btn-3d-outline"
                 >
-                  Renovar token da API
+                  Renovar token
                 </button>
                 <Show when={getAccountSyncState().pendingCount > 0}>
                   <button
@@ -276,9 +291,9 @@ export default function AccountPage() {
                     onClick={() => {
                       void handleRetrySync();
                     }}
-                    class="inline-flex min-h-11 items-center rounded-lg border border-(--border-subtle) bg-(--surface-subtle) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) disabled:opacity-60"
+                    class="btn-3d btn-3d-warning"
                   >
-                    Tentar sincronizar ({String(getAccountSyncState().pendingCount)} pendente(s))
+                    Sincronizar ({String(getAccountSyncState().pendingCount)})
                   </button>
                 </Show>
                 <button
@@ -287,23 +302,21 @@ export default function AccountPage() {
                   onClick={() => {
                     void handleSignOut();
                   }}
-                  class="inline-flex min-h-11 items-center rounded-lg border border-(--border-subtle) bg-(--surface-subtle) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) disabled:opacity-60"
+                  class="btn-3d btn-3d-outline w-full"
                 >
-                  Sair
+                  <LogOutIcon size={17} />
+                  Sair da conta
                 </button>
               </div>
             </section>
 
-            <section
-              aria-labelledby="progresso-conta-heading"
-              class="space-y-4 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-5 sm:p-6"
-            >
-              <h2 id="progresso-conta-heading" class="text-lg font-semibold">
-                Progresso sincronizado e importação de visitante
+            <section aria-labelledby="progresso-conta-heading" class="cappy-card space-y-4">
+              <h2 id="progresso-conta-heading" class="m-0 text-lg font-black text-(--ink-primary)">
+                Progresso sincronizado e importação
               </h2>
               <Show when={getAccountSyncState().message}>
                 {(msg) => (
-                  <p role="status" class="text-sm text-(--ink-muted)">
+                  <p role="status" class="m-0 text-sm font-bold text-(--ink-muted)">
                     {msg()}
                   </p>
                 )}
@@ -312,23 +325,23 @@ export default function AccountPage() {
               <Show
                 when={syncedLessonsList().length > 0}
                 fallback={
-                  <p class="text-sm text-(--ink-muted)">
+                  <p class="m-0 text-sm font-semibold text-(--ink-muted)">
                     Nenhuma lição sincronizada nesta conta ainda.
                   </p>
                 }
               >
-                <ul class="space-y-2 text-sm">
+                <ul class="m-0 list-none space-y-2 p-0 text-sm">
                   <For each={syncedLessonsList()}>
                     {(item) => (
-                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--border-subtle) bg-(--surface-subtle) px-3 py-2">
-                        <span class="font-medium">
+                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-(--border-subtle) bg-(--surface-canvas) px-3.5 py-2">
+                        <span class="font-extrabold text-(--ink-primary)">
                           {item.courseId} / {item.lessonId}
                         </span>
-                        <span class="text-xs text-(--ink-muted)">
+                        <span class="text-xs font-bold text-(--ink-muted)">
                           {String(item.completedExerciseIds.length)} atividade(s) ·{" "}
                           {item.progressSource === "imported_guest"
-                            ? "Importado (pessoal, sem XP verificado)"
-                            : "Prática sincronizada"}
+                            ? "Importado (pessoal)"
+                            : "Sincronizada"}
                         </span>
                       </li>
                     )}
@@ -337,11 +350,10 @@ export default function AccountPage() {
               </Show>
 
               <Show when={guestLessonCount() > 0}>
-                <div class="space-y-2 border-t border-(--border-subtle) pt-4">
-                  <p class="text-sm text-(--ink-muted)">
+                <div class="space-y-3 border-t-2 border-(--border-subtle) pt-4">
+                  <p class="m-0 text-sm font-semibold text-(--ink-muted)">
                     Encontramos progresso local de visitante em {String(guestLessonCount())}{" "}
-                    lição(ões). A importação é opcional, mantém o progresso como pessoal e não gera
-                    XP verificado.
+                    lição(ões). A importação é opcional e mantém o progresso como pessoal.
                   </p>
                   <button
                     type="button"
@@ -349,7 +361,7 @@ export default function AccountPage() {
                     onClick={() => {
                       void handleImportGuest();
                     }}
-                    class="inline-flex min-h-11 items-center rounded-lg bg-(--brand-accent) px-4 py-2.5 text-sm font-semibold text-(--brand-accent-ink) disabled:opacity-60"
+                    class="btn-3d btn-3d-primary w-full"
                   >
                     Importar progresso de visitante
                   </button>
@@ -359,12 +371,15 @@ export default function AccountPage() {
 
             <section
               aria-labelledby="exclusao-conta-heading"
-              class="space-y-3 rounded-2xl border border-(--status-error-border) bg-(--surface-card) p-5 sm:p-6"
+              class="space-y-3 rounded-2xl border-2 border-(--status-error-border) bg-(--surface-card) p-5"
             >
-              <h2 id="exclusao-conta-heading" class="text-lg font-semibold">
+              <h2
+                id="exclusao-conta-heading"
+                class="m-0 text-lg font-black text-(--status-error-ink)"
+              >
                 Excluir conta
               </h2>
-              <p class="text-sm text-(--ink-muted)">
+              <p class="m-0 text-sm font-semibold text-(--ink-muted)">
                 Revoga sua sessão ativa e remove os dados desta conta nos bancos de identidade e
                 aprendizagem. Os rascunhos locais de visitante permanecem separados.
               </p>
@@ -375,8 +390,10 @@ export default function AccountPage() {
                   <button
                     type="button"
                     disabled={busy()}
-                    onClick={() => setConfirmDelete(true)}
-                    class="inline-flex min-h-11 items-center rounded-lg border border-(--status-error-border) bg-(--status-error-bg) px-4 py-2.5 text-sm font-semibold text-(--status-error-ink) disabled:opacity-60"
+                    onClick={() => {
+                      setConfirmDelete(true);
+                    }}
+                    class="btn-3d btn-3d-danger"
                   >
                     Excluir minha conta
                   </button>
@@ -389,15 +406,17 @@ export default function AccountPage() {
                     onClick={() => {
                       void handleDeleteAccount();
                     }}
-                    class="inline-flex min-h-11 items-center rounded-lg border border-(--status-error-border) bg-(--status-error-bg) px-4 py-2.5 text-sm font-semibold text-(--status-error-ink) disabled:opacity-60"
+                    class="btn-3d btn-3d-danger"
                   >
                     {busy() ? "Excluindo…" : "Confirmar exclusão permanente"}
                   </button>
                   <button
                     type="button"
                     disabled={busy()}
-                    onClick={() => setConfirmDelete(false)}
-                    class="inline-flex min-h-11 items-center rounded-lg border border-(--border-subtle) bg-(--surface-subtle) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) disabled:opacity-60"
+                    onClick={() => {
+                      setConfirmDelete(false);
+                    }}
+                    class="btn-3d btn-3d-outline"
                   >
                     Cancelar
                   </button>
@@ -407,15 +426,6 @@ export default function AccountPage() {
           </div>
         )}
       </Show>
-
-      <div>
-        <a
-          href="/"
-          class="inline-flex min-h-11 items-center rounded-lg border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) no-underline"
-        >
-          Voltar para os cursos
-        </a>
-      </div>
     </div>
   );
 }
