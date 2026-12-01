@@ -1,3 +1,0 @@
-{
-  "ignorePatterns": ["**/dist/**", "**/.wrangler/**", "bun.lock"]
-}

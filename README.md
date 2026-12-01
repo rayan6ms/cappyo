@@ -1,173 +1,68 @@
-<div align="center">
+# Cappyo
 
-![React](https://img.shields.io/badge/react-19-61dafb)
-![TypeScript](https://img.shields.io/badge/typescript-5-3178c6)
-![Supabase](https://img.shields.io/badge/supabase-postgres-3ecf8e)
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
+Plataforma web aberta para aprender programação em português brasileiro (`pt-BR`) com lições curtas, exemplos resolvidos, feedback imediato e progresso retomável — projetada para **Cloudflare Free ($0)** com prática completa no navegador mesmo sem conta ou quando as APIs estiverem indisponíveis.
 
-</div>
+## Trilhas disponíveis
 
-<h1 align="center">
-  <img src="apps/web/public/logo.png" alt="Cappyo" width="200">
-</h1>
+| Curso                            | Módulos | Lições |                      Exercícios | Ambiente no navegador                                             |
+| -------------------------------- | ------: | -----: | ------------------------------: | ----------------------------------------------------------------- |
+| **JavaScript do zero à prática** |       5 |     29 | 116 (+1 checkpoint no servidor) | `quickjs-emscripten` em Web Worker (sob demanda)                  |
+| **SQL do zero à prática**        |       5 |     29 |                             116 | `sql.js` / SQLite WASM em Web Worker (sob demanda)                |
+| **HTML do zero à prática**       |       5 |     29 |                             116 | Prévia isolada em origem separada + validação DOM                 |
+| **CSS do zero à prática**        |       5 |     29 |                             116 | Prévia isolada + avaliação de estilo computado e layout           |
+| **Python do zero à prática**     |       5 |     29 |                             116 | Pyodide `314.0.8` (Python 3.14.2) em Web Worker na origem isolada |
 
-<h4 align="center">Cappyo: Recurso Educacional Aberto para aprender SQL jogando</h4>
+## Arquitetura
 
-<p align="center">
-  <a href="https://github.com/nguysutf/cappyo">Home</a> •
-  <a href="#funcionalidades">Funcionalidades</a> •
-  <a href="#dependências">Dependências</a> •
-  <a href="#instalação">Instalação</a> •
-  <a href="#como-usar">Como usar</a>
-</p>
+- **Web (`apps/web`)**: Solid 2 (`@solidjs/web`), Solid Router 2 (`createRouter`), Vite 8, Tailwind CSS v4, Vercel UI SDK (`@ui-sdk/solid`), CodeMirror 6 (carregado sob demanda por linguagem) e IndexedDB (`idb`, separando rascunhos de convidado e de conta).
+- **Build de conteúdo (`packages/content-build`)**: Valibot + Shiki + Marked validando e gerando `catalog.json`, 145 lições versionadas e fixtures públicos separados dos pacotes privados de correção (`.generated/private-grading/`).
+- **Playground isolado (`apps/playground`)**: Worker Cloudflare em origem separada com CSP restritiva por rota (`connect-src 'none'` na prévia HTML/CSS; `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'` no Web Worker do Pyodide; `/api/*` bloqueado).
+- **Gateway público e identidade (`apps/gateway`)**: Workers Static Assets (`run_worker_first: ["/api/*"]`), Better Auth + Google OAuth com D1 `IDENTITY_DB` (`db/identity/`), emissão de JWT HS256 de 5 minutos, limite de corpo de 64 KiB antes do D1 e Cron Trigger para retomada de exclusão de conta.
+- **API privada em Rust (`workers/api`)**: Axum + `workers-rs` + `utoipa` (OpenAPI 3.1 em `openapi/cappyo-api.openapi.json`) com D1 `LEARNING_DB` (`db/learning/`), acessível apenas via service binding `API_SERVICE`.
 
-<h1 align="center"></h1>
+## Pré-requisitos
 
-## Resumo
+- **Bun** `1.4.5`
+- **Node.js** `>= 22.12.0` (usado pelo Wrangler CLI, Playwright e Lighthouse CI)
+- **Rust** estável com target `wasm32-unknown-unknown`, `worker-build` (`0.9.0`), `cargo-nextest` e `cargo-audit`
+- **Chromium** (via Playwright ou navegador do sistema) para E2E e Lighthouse CI
 
-O Cappyo é um Recurso Educacional Aberto (REA) para o ensino introdutório de
-Structured Query Language (SQL). A proposta é apresentar conceitos de banco de
-dados de forma simples, progressiva e lúdica, para que pessoas sem experiência
-prévia na área consigam entender os conceitos e escrever comandos SQL desde o
-primeiro acesso.
-
-O conteúdo segue o tripé do REA: textos teóricos dentro da plataforma,
-videoaulas com legenda e o código-fonte aberto neste repositório. Ele está
-organizado em cinco módulos — SQL Básico, Manipulação de Dados, WHERE Avançado,
-Gerenciamento de Tabelas e JOIN — e cada módulo combina teoria, videoaula e uma
-trilha de exercícios.
-
-Os exercícios rodam um banco SQLite real, compilado para WebAssembly, direto no
-navegador. A correção é automática: a consulta do aluno e o gabarito são
-executados no mesmo banco e os resultados são comparados. A experiência é
-gamificada com XP, níveis, vidas, sequência de dias e meta diária, e o progresso
-pode ser salvo em uma conta (Supabase) ou apenas no navegador.
-
-Projeto desenvolvido na disciplina Certificadora de Competência Comum da
-Universidade Tecnológica Federal do Paraná (UTFPR).
-
-## Autores
-
-* Caelayne Aparecida Ribeiro Soares, Iandê de Freitas Richalski, João Vitor de Oliveira Pinho, Luiz Felipe Fernandes Ramos e Pedro Lucas Sales Larini.
-
-## Funcionalidades
-
-- **Trilha progressiva:** 5 módulos e 29 lições liberadas em sequência, cada módulo terminando com um desafio.
-- **Teoria por módulo:** textos curtos com exemplos de SQL executáveis, dicas e resumo.
-- **5 tipos de exercício:** alternativas, completar texto, completar código, ordenar trechos de código e escrever consultas completas.
-- **Correção automática:** compara o resultado da consulta do aluno com o do gabarito, aceitando formas diferentes de chegar à mesma resposta.
-- **Laboratório de SQL:** ambiente livre com três bancos de exemplo (Loja, Biblioteca e Escola).
-- **Videoaulas:** uma por módulo, com legenda ativada por padrão.
-- **Gamificação:** XP, níveis, vidas por lição, sequência de dias, missões do dia e o Cappy, mascote que reage aos acertos e erros.
-- **Conta e progresso:** cadastro com e-mail e senha; sem conta, o progresso fica no navegador.
-- **Acessibilidade:** navegação por teclado, descrições para leitores de tela, layout responsivo e widget de acessibilidade.
-
-## Dependências
-
-- Node.js (>= 20.19.0)
-- Yarn 1 (via `corepack`)
-- React 19 e React Router
-- TypeScript
-- Vite
-- SCSS Modules
-- sql.js (SQLite em WebAssembly)
-- Monaco Editor
-- Supabase (opcional: autenticação e persistência)
-
-## Instalação
-
-Considera-se que o Node.js já está instalado. Caso contrário, acesse [nodejs.org](https://nodejs.org/).
+## Instalação e desenvolvimento local
 
 ```sh
-$ git clone https://github.com/nguysutf/cappyo.git
-
-$ cd cappyo
-
-$ corepack enable          # opcional; sem ele, use "corepack yarn" nos comandos
-
-$ corepack yarn install
+bun install --frozen-lockfile
+bun run build
 ```
 
-## Executar a aplicação
+Principais comandos na raiz do repositório:
 
-```sh
-$ cd apps/web
+| Comando                                | Descrição                                                                                                             |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                          | Inicia o frontend Solid + Vite localmente                                                                             |
+| `bun run dev:playground`               | Inicia o Worker da prévia isolada em `http://127.0.0.1:8791`                                                          |
+| `bun run dev:stack`                    | Inicia o gateway público + API privada em Rust via Wrangler                                                           |
+| `bun run d1:migrate:local`             | Aplica as migrações locais de `IDENTITY_DB` e `LEARNING_DB`                                                           |
+| `bun run build`                        | Compila conteúdo, playground isolado e bundle web de produção                                                         |
+| `bun run verify`                       | Formatação (`oxfmt`), lint (`oxlint --type-aware`), tipos (`bun check`), conteúdo, OpenAPI, `knip` e testes unitários |
+| `bun run types:fast`                   | Verificação rápida de tipos via `tsrs --fast`                                                                         |
+| `bun run test:e2e`                     | Suite Playwright + axe contra Wrangler local (app + playground isolado)                                               |
+| `bun run test:routing`                 | Testes multi-Worker de roteamento, D1, Better Auth, JWT, sync e exclusão                                              |
+| `bun run check:performance`            | Auditoria móvel de desempenho e acessibilidade via Lighthouse CI                                                      |
+| `bun run check:budget`                 | Mede limites do Cloudflare Free (arquivos estáticos, bundle inicial, WASM e dry-run dos 3 Workers)                    |
+| `bun run audit` / `bun run audit:rust` | Auditorias de segurança das dependências JS/TS e Rust                                                                 |
 
-$ corepack yarn dev
-```
+## Deploy no Cloudflare Free
 
-A aplicação fica disponível em `http://localhost:5173`.
+Consulte [`.env.example`](.env.example) e [`docs/stack-decisions.md`](docs/stack-decisions.md) para os segredos necessários antes do deploy em produção (`D-006` e `D-007`):
 
-Outros comandos, dentro de `apps/web`:
+1. Provisione os bancos D1 separados (`IDENTITY_DB` e `LEARNING_DB`) e aplique `bun run d1:migrate:remote`.
+2. Configure os segredos via `wrangler secret put` em `workers/api` (`API_TOKEN_SIGNING_SECRET`) e `apps/gateway` (`BETTER_AUTH_SECRET`, `API_TOKEN_SIGNING_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+3. Publique o Worker privado (`bun run deploy:api`), o playground isolado em subdomínio dedicado (`bun run deploy:playground`) e o gateway + assets (`VITE_PLAYGROUND_ORIGIN=https://<subdominio-playground> bun run deploy:gateway`).
 
-| Comando | Descrição |
-| --- | --- |
-| `corepack yarn build` | Verifica os tipos e gera a versão de produção em `dist/` |
-| `corepack yarn preview` | Serve a versão de produção localmente |
-| `corepack yarn lint` | Executa o ESLint |
+## Licença e atribuição
 
-### Modo convidado
+Este projeto é distribuído sob a licença **MIT** ([`LICENSE`](LICENSE)).
 
-Sem as chaves do Supabase, a aplicação funciona em modo convidado: todas as
-páginas e exercícios ficam disponíveis, o conteúdo vem do próprio código e o
-progresso é salvo no navegador. Apenas o login fica desativado.
+O Cappyo nasceu originalmente como um Recurso Educacional Aberto (REA) desenvolvido na disciplina Certificadora de Competência Comum da Universidade Tecnológica Federal do Paraná (UTFPR) por:
 
-### Configurar o Supabase
-
-1. No painel do projeto no [Supabase](https://supabase.com/dashboard), copie a URL e a chave pública `anon` em **Project Settings → API**.
-2. Crie o arquivo de variáveis e preencha os valores:
-
-```sh
-$ cp .env.example apps/web/.env.local
-```
-
-```env
-VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-VITE_SUPABASE_ANON_KEY=sua-chave-anon
-```
-
-3. Aplique as tabelas, políticas RLS e triggers de `supabase/migrations/`:
-
-```sh
-$ corepack yarn supabase login
-$ corepack yarn supabase link --project-ref SEU_PROJECT_REF
-$ corepack yarn supabase:push
-```
-
-As migrations já criam os 5 módulos, as 29 lições e os exercícios. Não é necessário iniciar o Docker nem executar um seed separado.
-
-O arquivo `.env.local` não é versionado.
-
-## Como usar
-
-O Cappyo é organizado em páginas acessíveis pelo menu superior.
-
-**Minha trilha** mostra os cinco módulos e suas lições. Cada lição é liberada
-depois da anterior, e as lições de um módulo ficam douradas quando ele é
-concluído. No topo, um atalho leva à próxima lição; ao lado ficam a sequência,
-as missões do dia e uma dica de SQL que muda diariamente. Em cada módulo há
-atalhos para a teoria e para a videoaula.
-
-**Teoria** apresenta o conteúdo do módulo em seções curtas. Os exemplos de SQL
-são executados de verdade e o resultado aparece logo abaixo de cada um. Ao
-final, um resumo e o botão para os exercícios.
-
-**Lição** apresenta os exercícios em sequência. O aluno começa com cinco vidas
-e perde uma a cada erro. Cada acerto vale 10 XP, com bônus de 20 XP ao acertar
-todos os exercícios. Nos exercícios de escrita, a consulta pode ser executada
-com o botão ou com `Ctrl + Enter` antes de verificar.
-
-**Cursos** reúne as videoaulas dos cinco módulos, com legenda, e leva à teoria e aos exercícios de cada um.
-
-**Laboratório** permite escrever e executar qualquer comando SQL em um dos
-bancos de exemplo, sem nota e sem vidas. Alterações como `INSERT` e
-`CREATE TABLE` permanecem até o banco ser restaurado, e a lista de tabelas é
-atualizada a cada comando.
-
-**Progresso** exibe nível, XP, meta diária, sequência de dias e lições
-concluídas por módulo.
-
-## Licença
-
-Distribuído sob a licença MIT.
+- Caelayne Aparecida Ribeiro Soares, Iandê de Freitas Richalski, João Vitor de Oliveira Pinho, Luiz Felipe Fernandes Ramos e Pedro Lucas Sales Larini.

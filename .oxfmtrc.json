@@ -1,0 +1,11 @@
+{
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.wrangler/**",
+    "workers/api/target/**",
+    "workers/api/build/**",
+    "docs/stack/**",
+    "AGENTS.md",
+    "bun.lock"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["docs/stack/**"],
+  "workspaces": {
+    ".": {
+      "ignoreBinaries": ["worker-build"],
+      "ignoreDependencies": ["@lhci/cli", "openapi-typescript"]
+    },
+    "apps/gateway": {
+      "project": ["src/**/*.ts"]
+    },
+    "apps/playground": {
+      "entry": ["src/sandbox.ts", "src/python-bridge.ts", "src/python.worker.ts"],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["pyodide"]
+    },
+    "apps/web": {
+      "project": ["src/**/*.{ts,tsx,css}"]
+    },
+    "packages/content-build": {
+      "project": ["src/**/*.ts"]
+    }
+  }
+}

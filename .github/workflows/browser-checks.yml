@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - rewrite
+      - main
   workflow_dispatch:
 
 permissions:
@@ -14,9 +15,6 @@ jobs:
   browser-and-lighthouse:
     name: Playwright E2E, axe, and Lighthouse CI
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: rewrite
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,7 +35,7 @@ jobs:
       - name: Install Chromium for Playwright and Lighthouse CI
         run: node ./node_modules/@playwright/test/cli.js install --with-deps chromium
 
-      - name: Build production web assets
+      - name: Build production web and playground assets
         run: bun run build
 
       - name: Run Playwright and axe checks against local Wrangler
@@ -51,5 +49,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports
-          path: rewrite/.lighthouseci/reports
+          path: .lighthouseci/reports
           retention-days: 14

@@ -1,17 +1,11 @@
-import '@fontsource-variable/nunito'
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { render } from "@solidjs/web";
+import { ShellLayout } from "./components/ShellLayout";
+import { Router } from "./router";
+import "./styles/app.css";
 
-import { AppRoutes } from './routes.tsx'
+const root = document.getElementById("app");
+if (!root) {
+  throw new Error("Elemento raiz #app não encontrado.");
+}
 
-import '@/styles/globals.scss'
-import '@/styles/_reset.scss'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
-  </StrictMode>,
-)
+render(() => <Router>{(props) => <ShellLayout>{props.children}</ShellLayout>}</Router>, root);
