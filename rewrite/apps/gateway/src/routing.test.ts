@@ -5,6 +5,7 @@ import {
   API_TOKEN_TTL_SECONDS,
   mintSignedApiToken,
 } from "./apiToken";
+import { runPendingAccountDeletionSweep, type IdentityDbClient } from "./deletion";
 import { handleGatewayRequest, type GatewayEnv, type GatewayFetcher } from "./routing";
 
 function makeFetcher(handler: (request: Request) => Response | Promise<Response>): {
@@ -191,5 +192,126 @@ describe("public gateway Worker routing and boundary enforcement", () => {
     await expect(
       mintSignedApiToken({ userId: "user-123", sessionId: "session-456" }, "too-short"),
     ).rejects.toThrow(/at least 32 characters/);
+  });
+
+  test("rejects oversized POST bodies on /api/v1/progress/sync before invoking API_SERVICE", async () => {
+    const assets = makeFetcher(() => new Response("asset-html"));
+    const api = makeFetcher(() => new Response("should-not-run", { status: 200 }));
+    const env: GatewayEnv = { ASSETS: assets.fetcher, API_SERVICE: api.fetcher };
+
+    const oversizedPayload = "x".repeat(70_000);
+    const response = await handleGatewayRequest(
+      new Request("https://cappyo.example/api/v1/progress/sync", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: oversizedPayload,
+      }),
+      env,
+    );
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ code: "payload_too_large" });
+    expect(api.calls).toHaveLength(0);
+  });
+
+  test("resumes interrupted account deletion across Cron Trigger retries without an active session", async () => {
+    const assets = makeFetcher(() => new Response("asset-html"));
+    let jobStatus = "pending";
+    let learningCleaned = false;
+    let identityCleaned = false;
+    let failNextIdentityBatch = true;
+
+    const api = makeFetcher(async (req) => {
+      const path = new URL(req.url).pathname;
+      if (path === "/internal/account-deletion/pending") {
+        return new Response(
+          JSON.stringify({
+            jobs:
+              jobStatus === "completed"
+                ? []
+                : [
+                    {
+                      userId: "user-del-1",
+                      status: jobStatus,
+                      learningCleanedAt: learningCleaned ? "2026-12-01T10:00:00Z" : null,
+                      identityCleanedAt: identityCleaned ? "2026-12-01T10:00:00Z" : null,
+                    },
+                  ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (path === "/internal/account-deletion/cleanup-learning") {
+        learningCleaned = true;
+        jobStatus = identityCleaned ? "completed" : "learning_cleaned";
+        return new Response(
+          JSON.stringify({
+            userId: "user-del-1",
+            status: jobStatus,
+            learningCleanedAt: "2026-12-01T10:00:00Z",
+            identityCleanedAt: null,
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (path === "/internal/account-deletion/confirm-identity") {
+        identityCleaned = true;
+        jobStatus = learningCleaned ? "completed" : "pending";
+        return new Response(
+          JSON.stringify({
+            userId: "user-del-1",
+            status: jobStatus,
+            learningCleanedAt: "2026-12-01T10:00:00Z",
+            identityCleanedAt: "2026-12-01T10:01:00Z",
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response(null, { status: 404 });
+    });
+
+    const mockStatement = {
+      bind() {
+        return mockStatement;
+      },
+      async run() {
+        return { success: true };
+      },
+    };
+    const mockIdentityDb: IdentityDbClient = {
+      prepare() {
+        return mockStatement;
+      },
+      async batch() {
+        if (failNextIdentityBatch) {
+          failNextIdentityBatch = false;
+          throw new Error("transient identity D1 failure");
+        }
+        return [];
+      },
+    };
+
+    const env: GatewayEnv = {
+      ASSETS: assets.fetcher,
+      API_SERVICE: api.fetcher,
+      IDENTITY_DB: mockIdentityDb,
+    };
+
+    // First Cron tick: learning cleanup succeeds, identity cleanup throws -> job stays incomplete
+    const firstPass = await runPendingAccountDeletionSweep(env);
+    expect(firstPass).toHaveLength(1);
+    expect(firstPass[0]?.completed).toBe(false);
+    expect(jobStatus).toBe("learning_cleaned");
+
+    // Second Cron tick: idempotent rerun completes both DBs and marks job completed
+    const secondPass = await runPendingAccountDeletionSweep(env);
+    expect(secondPass).toHaveLength(1);
+    expect(secondPass[0]).toEqual({
+      userId: "user-del-1",
+      learningCleaned: true,
+      identityCleaned: true,
+      completed: true,
+    });
+    expect(jobStatus).toBe("completed");
   });
 });

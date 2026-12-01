@@ -1,10 +1,11 @@
-import { createAuthClient } from "better-auth/client";
 import { createSignal } from "solid-js";
 import {
   createCappyoApiClient,
   fetchAuthenticatedUser,
   type AuthenticatedUserResponse,
 } from "../api/client";
+import { clearAccountLocalData } from "../storage/accountStore";
+import { hydrateAccountProgressAndReplay, resetAccountSyncContext } from "./progressSync";
 
 const SESSION_HINT_COOKIE = "cappyo_session_hint";
 
@@ -81,6 +82,7 @@ export function getInMemoryApiToken(nowMs = Date.now()): string | undefined {
 
 export function clearInMemorySession(): void {
   inMemoryToken = undefined;
+  resetAccountSyncContext(undefined);
   setAuthState({
     status: "guest",
     user: undefined,
@@ -153,6 +155,7 @@ export async function refreshSignedInSession(
     const meOutcome = await fetchAuthenticatedUser(body.token, apiClient);
     if (!meOutcome.ok) {
       inMemoryToken = undefined;
+      resetAccountSyncContext(undefined);
       setAuthState({
         status: "guest",
         user: undefined,
@@ -162,15 +165,20 @@ export async function refreshSignedInSession(
       return false;
     }
 
+    resetAccountSyncContext(meOutcome.data.userId);
     setAuthState({
       status: "authenticated",
       user: meOutcome.data,
       tokenExpiresAt: body.expiresAt,
       errorMessage: undefined,
     });
+
+    // Load signed-in learner's drafts/queue ONLY after identity is verified by Rust /api/v1/me
+    void hydrateAccountProgressAndReplay(meOutcome.data.userId, body.token, fetchImpl);
     return true;
   } catch {
     inMemoryToken = undefined;
+    resetAccountSyncContext(undefined);
     setAuthState({
       status: "guest",
       user: undefined,
@@ -197,6 +205,7 @@ export async function signInWithGoogle(): Promise<void> {
     errorMessage: undefined,
   }));
 
+  const { createAuthClient } = await import("better-auth/client");
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const authClient = createAuthClient({
     baseURL: origin,
@@ -230,5 +239,42 @@ export async function signOutAccount(
     });
   } catch {
     // In-memory state is already cleared; server session revocation will retry on next load if offline.
+  }
+}
+
+export async function deleteSignedInAccount(
+  fetchImpl: typeof globalThis.fetch = globalThis.fetch,
+): Promise<{ ok: boolean; message: string }> {
+  const currentUserId = authState().user?.userId;
+  try {
+    const response = await fetchImpl("/api/auth/delete-account", {
+      method: "POST",
+      credentials: "same-origin",
+    });
+    const body: unknown = await response.json().catch(() => null);
+    const message =
+      typeof body === "object" &&
+      body !== null &&
+      "message" in body &&
+      typeof body.message === "string"
+        ? body.message
+        : response.ok
+          ? "Exclusão de conta processada."
+          : "Não foi possível excluir a conta agora.";
+
+    if (!response.ok) {
+      return { ok: false, message };
+    }
+
+    if (currentUserId) {
+      await clearAccountLocalData(currentUserId);
+    }
+    clearInMemorySession();
+    return { ok: true, message };
+  } catch {
+    return {
+      ok: false,
+      message: "Sem conexão com o servidor para excluir a conta agora.",
+    };
   }
 }

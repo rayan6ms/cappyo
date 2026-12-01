@@ -1,5 +1,10 @@
 import { betterAuth } from "better-auth";
 import { mintSignedApiToken } from "./apiToken";
+import {
+  processAccountDeletionJob,
+  revokeIdentitySessions,
+  startInternalDeletionJob,
+} from "./deletion";
 import type { GatewayEnv } from "./routing";
 
 const MIN_SECRET_LENGTH = 32;
@@ -49,9 +54,13 @@ function isGoogleConfigured(env: GatewayEnv): boolean {
   return Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim());
 }
 
+function isFullD1Database(db: GatewayEnv["IDENTITY_DB"]): db is D1Database {
+  return typeof db === "object" && db !== null && "exec" in db;
+}
+
 function createGatewayAuth(env: GatewayEnv, requestOrigin: string) {
   if (
-    !env.IDENTITY_DB ||
+    !isFullD1Database(env.IDENTITY_DB) ||
     !env.BETTER_AUTH_SECRET ||
     env.BETTER_AUTH_SECRET.length < MIN_SECRET_LENGTH
   ) {
@@ -179,6 +188,89 @@ export async function handleAuthRequest(request: Request, env: GatewayEnv): Prom
           name: sessionResult.user.name,
           image: sessionResult.user.image ?? null,
         },
+      },
+      headers,
+    );
+  }
+
+  if (pathname === "/api/auth/delete-account") {
+    if (isDisallowedCrossSiteApiRequest(request)) {
+      return jsonResponse(403, {
+        code: "cross_site_forbidden",
+        message: "Requisição cross-site bloqueada para exclusão de conta.",
+      });
+    }
+
+    if (request.method !== "POST") {
+      return jsonResponse(
+        405,
+        { code: "method_not_allowed", message: "Use POST para solicitar exclusão da conta." },
+        { allow: "POST" },
+      );
+    }
+
+    if (!env.API_SERVICE || !env.IDENTITY_DB) {
+      return jsonResponse(503, {
+        code: "account_deletion_unavailable",
+        message: "Serviço de exclusão indisponível no momento.",
+      });
+    }
+
+    // Security-sensitive action requires a LIVE Better Auth session (never just a cached API token)
+    const sessionResult = await auth.api.getSession({ headers: request.headers });
+    if (!sessionResult?.session || !sessionResult.user) {
+      const headers = new Headers();
+      headers.append("set-cookie", buildHintCookieHeader(isSecure, false));
+      return jsonResponse(
+        401,
+        {
+          code: "session_required",
+          message: "Sessão ativa necessária para excluir a conta.",
+        },
+        headers,
+      );
+    }
+
+    const userId = sessionResult.user.id;
+    try {
+      await startInternalDeletionJob(userId, env);
+    } catch {
+      return jsonResponse(503, {
+        code: "account_deletion_unavailable",
+        message: "Não foi possível iniciar a exclusão da conta agora. Tente novamente.",
+      });
+    }
+
+    // Immediately revoke all sessions so no new tokens can be minted for this account
+    await revokeIdentitySessions(env.IDENTITY_DB, userId);
+
+    // Best-effort immediate cleanup; if interrupted or transient failure occurs, Cron Trigger resumes it
+    let completed = false;
+    try {
+      const step = await processAccountDeletionJob(userId, env);
+      completed = step.completed;
+    } catch {
+      completed = false;
+    }
+
+    const headers = new Headers();
+    const sessionCookieName = isSecure
+      ? "__Secure-better-auth.session_token"
+      : "better-auth.session_token";
+    headers.append(
+      "set-cookie",
+      `${sessionCookieName}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isSecure ? "; Secure" : ""}`,
+    );
+    headers.append("set-cookie", buildHintCookieHeader(isSecure, false));
+
+    return jsonResponse(
+      completed ? 200 : 202,
+      {
+        deleted: true,
+        status: completed ? "completed" : "pending",
+        message: completed
+          ? "Conta excluída com sucesso."
+          : "Exclusão iniciada. Os dados restantes serão removidos automaticamente em segundo plano.",
       },
       headers,
     );

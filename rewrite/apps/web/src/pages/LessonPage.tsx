@@ -12,12 +12,19 @@ import {
   Show,
   Switch,
 } from "solid-js";
+import { recordSignedInCompletion } from "../auth/progressSync";
+import { getAuthState, getInMemoryApiToken } from "../auth/sessionStore";
 import { LessonHintDisclosure } from "../components/LessonHintDisclosure";
 import { SqlResultTable } from "../components/SqlResultTable";
 import { fetchFixtureText, fetchLessonByIds } from "../lib/contentClient";
 import { evaluatePracticeExercise, type ExerciseFeedback } from "../lib/exerciseGrader";
 import { createPracticeRunner } from "../runners/createPracticeRunner";
 import type { PracticeRunner } from "../runners/types";
+import {
+  loadAccountDrafts,
+  loadAccountLessonProgress,
+  saveAccountDraft,
+} from "../storage/accountStore";
 import {
   loadLessonDrafts,
   loadLessonProgress,
@@ -56,6 +63,21 @@ function feedbackClasses(status: ExerciseFeedback["status"]): string {
   return "border-(--status-error-border) bg-(--status-error-bg) text-(--status-error-ink)";
 }
 
+function persistDraftForActiveActor(input: {
+  courseId: string;
+  lessonId: string;
+  exerciseId: string;
+  exerciseVersion: number;
+  value: string;
+}): Promise<void> {
+  const auth = getAuthState();
+  const accountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
+  if (accountId) {
+    return saveAccountDraft(accountId, input);
+  }
+  return saveExerciseDraft(input);
+}
+
 export default function LessonPage() {
   const params = useParams();
   let runner: PracticeRunner | undefined;
@@ -86,7 +108,11 @@ export default function LessonPage() {
   });
 
   createEffect(
-    () => `${params.courseId ?? ""}/${params.lessonId ?? ""}`,
+    () => {
+      const auth = getAuthState();
+      const uid = auth.status === "authenticated" ? (auth.user?.userId ?? "") : "";
+      return `${uid}:${params.courseId ?? ""}/${params.lessonId ?? ""}`;
+    },
     () => {
       const courseId = params.courseId ?? "";
       const lessonId = params.lessonId ?? "";
@@ -94,6 +120,8 @@ export default function LessonPage() {
         return undefined;
       }
 
+      const auth = getAuthState();
+      const signedInAccountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
       let cancelled = false;
       runner?.dispose();
       runner = undefined;
@@ -104,8 +132,12 @@ export default function LessonPage() {
 
       void Promise.all([
         fetchLessonByIds(courseId, lessonId),
-        loadLessonDrafts(courseId, lessonId),
-        loadLessonProgress(courseId, lessonId),
+        signedInAccountId
+          ? loadAccountDrafts(signedInAccountId, courseId, lessonId)
+          : loadLessonDrafts(courseId, lessonId),
+        signedInAccountId
+          ? loadAccountLessonProgress(signedInAccountId, courseId, lessonId)
+          : loadLessonProgress(courseId, lessonId),
       ])
         .then(([loadedLesson, savedDrafts, savedProgress]) => {
           if (cancelled) {
@@ -180,6 +212,23 @@ export default function LessonPage() {
     if (!currentLesson) {
       return;
     }
+    const auth = getAuthState();
+    const accountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
+    if (accountId) {
+      void recordSignedInCompletion({
+        accountId,
+        bearerToken: getInMemoryApiToken(),
+        operation: {
+          courseId: currentLesson.courseId,
+          lessonId: currentLesson.id,
+          lessonVersion: currentLesson.version,
+          completedExerciseIds: nextCompleted,
+          lastExerciseIndex: nextIndex,
+          totalExercises: currentLesson.exercises.length,
+        },
+      });
+      return;
+    }
     void saveLessonProgress({
       courseId: currentLesson.courseId,
       lessonId: currentLesson.id,
@@ -211,7 +260,7 @@ export default function LessonPage() {
       return;
     }
     draftTimer = setTimeout(() => {
-      void saveExerciseDraft({
+      void persistDraftForActiveActor({
         courseId: currentLesson.courseId,
         lessonId: currentLesson.id,
         exerciseId: exercise.id,
@@ -232,7 +281,7 @@ export default function LessonPage() {
     if (!currentLesson) {
       return;
     }
-    void saveExerciseDraft({
+    void persistDraftForActiveActor({
       courseId: currentLesson.courseId,
       lessonId: currentLesson.id,
       exerciseId: exercise.id,

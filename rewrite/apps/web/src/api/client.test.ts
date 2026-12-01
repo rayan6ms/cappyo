@@ -50,6 +50,7 @@ describe("generated OpenAPI client", () => {
     const errorOutcome = await fetchApiHealth(errorClient);
     expect(errorOutcome).toEqual({
       ok: false,
+      status: 503,
       code: "learning_db_unavailable",
       message: "Serviço de dados de aprendizagem indisponível no momento.",
     });

@@ -77,6 +77,193 @@
           }
         }
       }
+    },
+    "/api/v1/progress": {
+      "get": {
+        "tags": ["progress"],
+        "summary": "Returns the signed-in learner's personal progress snapshot, resume position, and verified XP total.",
+        "operationId": "get_progress",
+        "responses": {
+          "200": {
+            "description": "Signed-in progress snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressSnapshotResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Account is being deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Learning database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress/import-guest": {
+      "post": {
+        "tags": ["progress"],
+        "summary": "Explicitly imports local guest practice progress into the authenticated account without granting verified XP.",
+        "operationId": "import_guest_progress",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Guest progress imported as personal progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or oversized import payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Account is being deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Learning database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress/sync": {
+      "post": {
+        "tags": ["progress"],
+        "summary": "Monotonically merges completion operations across devices and applies a revision-checked resume update.",
+        "operationId": "sync_progress",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Merged progress and resume state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressSyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or oversized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Account is being deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Learning database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -177,6 +364,244 @@
             "description": "Verified learner account ID from the signed identity token (`sub`)."
           }
         }
+      },
+      "CompletionOperation": {
+        "type": "object",
+        "required": [
+          "courseId",
+          "lessonId",
+          "lessonVersion",
+          "completedExerciseIds",
+          "lastExerciseIndex",
+          "totalExercises"
+        ],
+        "properties": {
+          "completedExerciseIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "lastExerciseIndex": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lessonId": {
+            "type": "string"
+          },
+          "lessonVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalExercises": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GuestImportRequest": {
+        "type": "object",
+        "required": ["lessons"],
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletionOperation"
+            }
+          }
+        }
+      },
+      "GuestImportResponse": {
+        "type": "object",
+        "required": ["importedCount", "lessons", "resume", "verifiedXpAwarded", "verifiedXpTotal"],
+        "properties": {
+          "importedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonProgressItem"
+            }
+          },
+          "resume": {
+            "$ref": "#/components/schemas/ResumePosition"
+          },
+          "verifiedXpAwarded": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Always 0: imported guest practice stays personal and never awards verified XP."
+          },
+          "verifiedXpTotal": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "LessonProgressItem": {
+        "type": "object",
+        "required": [
+          "courseId",
+          "lessonId",
+          "lessonVersion",
+          "completedExerciseIds",
+          "lastExerciseIndex",
+          "revision",
+          "progressSource",
+          "verifiedCompleted",
+          "updatedAt"
+        ],
+        "properties": {
+          "completedAt": {
+            "type": ["string", "null"]
+          },
+          "completedExerciseIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "lastExerciseIndex": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lessonId": {
+            "type": "string"
+          },
+          "lessonVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "progressSource": {
+            "$ref": "#/components/schemas/ProgressSource"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "verifiedCompleted": {
+            "type": "boolean",
+            "description": "Distinct from personal completion: only server-verified checkpoints set this true."
+          }
+        }
+      },
+      "ProgressSnapshotResponse": {
+        "type": "object",
+        "required": ["lessons", "resume", "verifiedXpTotal"],
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonProgressItem"
+            }
+          },
+          "resume": {
+            "$ref": "#/components/schemas/ResumePosition"
+          },
+          "verifiedXpTotal": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total verified XP from `xp_awards` (imported guest progress never increments this)."
+          }
+        }
+      },
+      "ProgressSource": {
+        "type": "string",
+        "enum": ["practice", "imported_guest"]
+      },
+      "ProgressSyncRequest": {
+        "type": "object",
+        "required": ["operations"],
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletionOperation"
+            }
+          },
+          "resumeUpdate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ResumePositionUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ProgressSyncResponse": {
+        "type": "object",
+        "required": ["lessons", "resume", "resumeConflict", "verifiedXpTotal"],
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonProgressItem"
+            }
+          },
+          "resume": {
+            "$ref": "#/components/schemas/ResumePosition"
+          },
+          "resumeConflict": {
+            "type": "boolean"
+          },
+          "verifiedXpTotal": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ResumePosition": {
+        "type": "object",
+        "required": ["exerciseIndex", "revision"],
+        "properties": {
+          "courseId": {
+            "type": ["string", "null"]
+          },
+          "exerciseIndex": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lessonId": {
+            "type": ["string", "null"]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ResumePositionUpdate": {
+        "type": "object",
+        "required": ["courseId", "lessonId", "exerciseIndex", "expectedRevision"],
+        "properties": {
+          "courseId": {
+            "type": "string"
+          },
+          "exerciseIndex": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lessonId": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -188,6 +613,10 @@
     {
       "name": "identity",
       "description": "Signed identity verification boundary"
+    },
+    {
+      "name": "progress",
+      "description": "Monotonic progress sync and explicit guest import"
     }
   ]
 }

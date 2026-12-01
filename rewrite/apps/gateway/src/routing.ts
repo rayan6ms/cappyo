@@ -1,11 +1,12 @@
 import { handleAuthRequest } from "./auth";
+import type { IdentityDbClient } from "./deletion";
 
 export type GatewayFetcher = Pick<Fetcher, "fetch">;
 
 export interface GatewayEnv {
   ASSETS: GatewayFetcher;
   API_SERVICE?: GatewayFetcher;
-  IDENTITY_DB?: D1Database;
+  IDENTITY_DB?: D1Database | IdentityDbClient;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
   API_TOKEN_SIGNING_SECRET?: string;
@@ -13,7 +14,15 @@ export interface GatewayEnv {
   GOOGLE_CLIENT_SECRET?: string;
 }
 
-const PUBLIC_API_READ_PATHS = new Set<string>(["/api/v1/health", "/api/v1/me"]);
+const PUBLIC_API_ROUTE_METHODS = new Map<string, readonly string[]>([
+  ["/api/v1/health", ["GET", "HEAD"]],
+  ["/api/v1/me", ["GET", "HEAD"]],
+  ["/api/v1/progress", ["GET", "HEAD"]],
+  ["/api/v1/progress/sync", ["POST"]],
+  ["/api/v1/progress/import-guest", ["POST"]],
+]);
+
+const MAX_PUBLIC_API_BODY_BYTES = 65_536;
 
 const STRIPPED_INBOUND_HEADERS = [
   "x-cappyo-internal",
@@ -43,7 +52,27 @@ function isApiRoute(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/");
 }
 
-function sanitizeForwardedRequest(request: Request): Request {
+async function readBoundedBody(request: Request): Promise<ArrayBuffer | null | "too_large"> {
+  if (request.method === "GET" || request.method === "HEAD") {
+    return null;
+  }
+
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const declared = Number(contentLengthHeader);
+    if (Number.isFinite(declared) && declared > MAX_PUBLIC_API_BODY_BYTES) {
+      return "too_large";
+    }
+  }
+
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength > MAX_PUBLIC_API_BODY_BYTES) {
+    return "too_large";
+  }
+  return bytes;
+}
+
+function sanitizeForwardedRequest(request: Request, body: ArrayBuffer | null): Request {
   const headers = new Headers(request.headers);
   for (const headerName of STRIPPED_INBOUND_HEADERS) {
     headers.delete(headerName);
@@ -51,7 +80,7 @@ function sanitizeForwardedRequest(request: Request): Request {
   return new Request(request.url, {
     method: request.method,
     headers,
-    body: request.method === "GET" || request.method === "HEAD" ? null : request.body,
+    body,
     redirect: "manual",
   });
 }
@@ -68,11 +97,21 @@ export async function handleGatewayRequest(request: Request, env: GatewayEnv): P
     return handleAuthRequest(request, env);
   }
 
-  if (PUBLIC_API_READ_PATHS.has(pathname)) {
-    if (request.method !== "GET" && request.method !== "HEAD") {
+  const allowedMethods = PUBLIC_API_ROUTE_METHODS.get(pathname);
+  if (allowedMethods) {
+    if (!allowedMethods.includes(request.method)) {
       return jsonError(405, "method_not_allowed", "Método HTTP não permitido para esta rota.", {
-        allow: "GET, HEAD",
+        allow: allowedMethods.join(", "),
       });
+    }
+
+    const body = await readBoundedBody(request);
+    if (body === "too_large") {
+      return jsonError(
+        413,
+        "payload_too_large",
+        "Corpo da requisição excede o limite permitido pela API.",
+      );
     }
 
     if (!env.API_SERVICE) {
@@ -84,7 +123,7 @@ export async function handleGatewayRequest(request: Request, env: GatewayEnv): P
     }
 
     try {
-      const upstream = sanitizeForwardedRequest(request);
+      const upstream = sanitizeForwardedRequest(request, body);
       const response = await env.API_SERVICE.fetch(upstream);
       const headers = new Headers(response.headers);
       headers.set("cache-control", "no-store");

@@ -108,11 +108,16 @@ describe("SQL grading contract", () => {
     const SQL = await initSqlJs({ wasmBinary });
     const db = new SQL.Database();
     try {
-      const migrationSql = readFileSync(
+      const migration0001 = readFileSync(
         resolve(rewriteRoot, "db/learning/migrations/0001_initial_learning.sql"),
         "utf8",
       );
-      db.exec(migrationSql);
+      const migration0002 = readFileSync(
+        resolve(rewriteRoot, "db/learning/migrations/0002_progress_sync_and_deletion.sql"),
+        "utf8",
+      );
+      db.exec(migration0001);
+      db.exec(migration0002);
 
       const [tables] = db.exec("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
       expect(tables?.values.map((row) => row[0])).toEqual([

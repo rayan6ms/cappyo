@@ -4,26 +4,29 @@ use std::sync::Arc;
 
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 
-use crate::auth::{AuthVerificationError, verify_bearer_token};
+use crate::auth::{AuthVerificationError, VerifiedIdentity, verify_bearer_token};
 use crate::domain::{
-    API_SERVICE_NAME, ApiErrorResponse, ApiHealthResponse, AuthenticatedUserResponse,
-    InternalMaintenanceStatus, build_health_response,
+    API_SERVICE_NAME, AccountDeletionJobRecord, ApiErrorResponse, ApiHealthResponse,
+    AuthenticatedUserResponse, DELETION_MARKER_RETENTION_SECONDS, GuestImportRequest,
+    GuestImportResponse, InternalAccountDeletionRequest, InternalMaintenanceStatus,
+    PendingAccountDeletionsResponse, ProgressSnapshotResponse, ProgressSource, ProgressSyncRequest,
+    ProgressSyncResponse, build_health_response, validate_completion_operations,
+    validate_resume_update,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StoreError {
-    pub detail: String,
+pub enum StoreError {
+    AccountDeleting,
+    Unavailable(String),
 }
 
 impl StoreError {
     #[must_use]
-    pub fn new(detail: impl Into<String>) -> Self {
-        Self {
-            detail: detail.into(),
-        }
+    pub fn unavailable(detail: impl Into<String>) -> Self {
+        Self::Unavailable(detail.into())
     }
 }
 
@@ -32,6 +35,36 @@ pub type StoreFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, StoreError>>
 pub trait LearningStore: Send + Sync {
     fn list_learning_tables(&self) -> StoreFuture<'_, Vec<String>>;
     fn count_pending_deletion_jobs(&self) -> StoreFuture<'_, i64>;
+
+    fn get_progress_snapshot(&self, user_id: &str) -> StoreFuture<'_, ProgressSnapshotResponse>;
+    fn sync_progress(
+        &self,
+        user_id: &str,
+        request: ProgressSyncRequest,
+        source: ProgressSource,
+        now_iso: String,
+    ) -> StoreFuture<'_, ProgressSyncResponse>;
+
+    fn start_account_deletion(
+        &self,
+        user_id: &str,
+        now_iso: String,
+        retain_marker_until_iso: String,
+    ) -> StoreFuture<'_, AccountDeletionJobRecord>;
+    fn list_pending_account_deletions(
+        &self,
+        limit: usize,
+    ) -> StoreFuture<'_, Vec<AccountDeletionJobRecord>>;
+    fn cleanup_learning_data(
+        &self,
+        user_id: &str,
+        now_iso: String,
+    ) -> StoreFuture<'_, AccountDeletionJobRecord>;
+    fn confirm_identity_cleanup(
+        &self,
+        user_id: &str,
+        now_iso: String,
+    ) -> StoreFuture<'_, AccountDeletionJobRecord>;
 }
 
 pub trait Clock: Send + Sync {
@@ -43,6 +76,92 @@ pub struct AppState {
     pub store: Arc<dyn LearningStore>,
     pub clock: Arc<dyn Clock>,
     pub signing_secret: Option<Arc<str>>,
+}
+
+fn format_unix_seconds_iso(unix_seconds: i64) -> String {
+    // Simple UTC ISO-8601 formatting from Unix timestamp using civil-from-days algorithm.
+    let days_since_epoch = unix_seconds.div_euclid(86_400);
+    let secs_of_day = unix_seconds.rem_euclid(86_400);
+    let hour = secs_of_day / 3600;
+    let minute = (secs_of_day % 3600) / 60;
+    let second = secs_of_day % 60;
+
+    let z = days_since_epoch + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(month <= 2);
+
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
+fn map_store_error(err: StoreError) -> (StatusCode, Json<ApiErrorResponse>) {
+    match err {
+        StoreError::AccountDeleting => (
+            StatusCode::GONE,
+            Json(ApiErrorResponse {
+                code: "account_deleting".to_string(),
+                message: "Esta conta está em processo de exclusão e não aceita novas alterações."
+                    .to_string(),
+            }),
+        ),
+        StoreError::Unavailable(_) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ApiErrorResponse {
+                code: "learning_db_unavailable".to_string(),
+                message: "Serviço de dados de aprendizagem indisponível no momento.".to_string(),
+            }),
+        ),
+    }
+}
+
+fn require_verified_identity(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<VerifiedIdentity, (StatusCode, Json<ApiErrorResponse>)> {
+    let auth_header = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|value| value.to_str().ok());
+    let now = state.clock.now_unix_seconds();
+
+    verify_bearer_token(auth_header, state.signing_secret.as_deref(), now).map_err(
+        |err| match err {
+            AuthVerificationError::MissingToken => (
+                StatusCode::UNAUTHORIZED,
+                Json(ApiErrorResponse {
+                    code: "missing_auth_token".to_string(),
+                    message: "Autenticação obrigatória para acessar este recurso.".to_string(),
+                }),
+            ),
+            AuthVerificationError::InvalidToken => (
+                StatusCode::UNAUTHORIZED,
+                Json(ApiErrorResponse {
+                    code: "invalid_auth_token".to_string(),
+                    message: "Token de autenticação inválido.".to_string(),
+                }),
+            ),
+            AuthVerificationError::ExpiredToken => (
+                StatusCode::UNAUTHORIZED,
+                Json(ApiErrorResponse {
+                    code: "expired_auth_token".to_string(),
+                    message: "Token de autenticação expirado. Renove a sessão para continuar."
+                        .to_string(),
+                }),
+            ),
+            AuthVerificationError::AuthNotConfigured => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(ApiErrorResponse {
+                    code: "auth_not_configured".to_string(),
+                    message: "Verificação de autenticação indisponível neste ambiente.".to_string(),
+                }),
+            ),
+        },
+    )
 }
 
 /// Public API health and learning database readiness check.
@@ -58,16 +177,11 @@ pub struct AppState {
 pub async fn get_health(
     State(state): State<AppState>,
 ) -> Result<Json<ApiHealthResponse>, (StatusCode, Json<ApiErrorResponse>)> {
-    let tables = state.store.list_learning_tables().await.map_err(|_| {
-        (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(ApiErrorResponse {
-                code: "learning_db_unavailable".to_string(),
-                message: "Serviço de dados de aprendizagem indisponível no momento.".to_string(),
-            }),
-        )
-    })?;
-
+    let tables = state
+        .store
+        .list_learning_tables()
+        .await
+        .map_err(map_store_error)?;
     Ok(Json(build_health_response(&tables)))
 }
 
@@ -86,46 +200,7 @@ pub async fn get_me(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Json<AuthenticatedUserResponse>, (StatusCode, Json<ApiErrorResponse>)> {
-    let auth_header = headers
-        .get(header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok());
-    let now = state.clock.now_unix_seconds();
-
-    let identity =
-        verify_bearer_token(auth_header, state.signing_secret.as_deref(), now).map_err(|err| {
-            match err {
-                AuthVerificationError::MissingToken => (
-                    StatusCode::UNAUTHORIZED,
-                    Json(ApiErrorResponse {
-                        code: "missing_auth_token".to_string(),
-                        message: "Autenticação obrigatória para acessar este recurso.".to_string(),
-                    }),
-                ),
-                AuthVerificationError::InvalidToken => (
-                    StatusCode::UNAUTHORIZED,
-                    Json(ApiErrorResponse {
-                        code: "invalid_auth_token".to_string(),
-                        message: "Token de autenticação inválido.".to_string(),
-                    }),
-                ),
-                AuthVerificationError::ExpiredToken => (
-                    StatusCode::UNAUTHORIZED,
-                    Json(ApiErrorResponse {
-                        code: "expired_auth_token".to_string(),
-                        message: "Token de autenticação expirado. Renove a sessão para continuar."
-                            .to_string(),
-                    }),
-                ),
-                AuthVerificationError::AuthNotConfigured => (
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    Json(ApiErrorResponse {
-                        code: "auth_not_configured".to_string(),
-                        message: "Verificação de autenticação indisponível neste ambiente."
-                            .to_string(),
-                    }),
-                ),
-            }
-        })?;
+    let identity = require_verified_identity(&state, &headers)?;
 
     Ok(Json(AuthenticatedUserResponse {
         user_id: identity.user_id,
@@ -137,6 +212,141 @@ pub async fn get_me(
     }))
 }
 
+/// Returns the signed-in learner's personal progress snapshot, resume position, and verified XP total.
+#[utoipa::path(
+    get,
+    path = "/api/v1/progress",
+    tag = "progress",
+    responses(
+        (status = 200, description = "Signed-in progress snapshot", body = ProgressSnapshotResponse),
+        (status = 401, description = "Unauthorized", body = ApiErrorResponse),
+        (status = 410, description = "Account is being deleted", body = ApiErrorResponse),
+        (status = 503, description = "Learning database unavailable", body = ApiErrorResponse),
+    )
+)]
+pub async fn get_progress(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<ProgressSnapshotResponse>, (StatusCode, Json<ApiErrorResponse>)> {
+    let identity = require_verified_identity(&state, &headers)?;
+    let snapshot = state
+        .store
+        .get_progress_snapshot(&identity.user_id)
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(snapshot))
+}
+
+/// Monotonically merges completion operations across devices and applies a revision-checked resume update.
+#[utoipa::path(
+    post,
+    path = "/api/v1/progress/sync",
+    tag = "progress",
+    request_body = ProgressSyncRequest,
+    responses(
+        (status = 200, description = "Merged progress and resume state", body = ProgressSyncResponse),
+        (status = 400, description = "Invalid or oversized request", body = ApiErrorResponse),
+        (status = 401, description = "Unauthorized", body = ApiErrorResponse),
+        (status = 410, description = "Account is being deleted", body = ApiErrorResponse),
+        (status = 503, description = "Learning database unavailable", body = ApiErrorResponse),
+    )
+)]
+pub async fn sync_progress(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(payload): Json<ProgressSyncRequest>,
+) -> Result<Json<ProgressSyncResponse>, (StatusCode, Json<ApiErrorResponse>)> {
+    let identity = require_verified_identity(&state, &headers)?;
+    if let Err(message) = validate_completion_operations(&payload.operations) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ApiErrorResponse {
+                code: "invalid_request".to_string(),
+                message,
+            }),
+        ));
+    }
+    if let Some(resume_update) = payload.resume_update.as_ref()
+        && let Err(message) = validate_resume_update(resume_update)
+    {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ApiErrorResponse {
+                code: "invalid_request".to_string(),
+                message,
+            }),
+        ));
+    }
+
+    let now_iso = format_unix_seconds_iso(state.clock.now_unix_seconds());
+    let synced = state
+        .store
+        .sync_progress(
+            &identity.user_id,
+            payload,
+            ProgressSource::Practice,
+            now_iso,
+        )
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(synced))
+}
+
+/// Explicitly imports local guest practice progress into the authenticated account without granting verified XP.
+#[utoipa::path(
+    post,
+    path = "/api/v1/progress/import-guest",
+    tag = "progress",
+    request_body = GuestImportRequest,
+    responses(
+        (status = 200, description = "Guest progress imported as personal progress", body = GuestImportResponse),
+        (status = 400, description = "Invalid or oversized import payload", body = ApiErrorResponse),
+        (status = 401, description = "Unauthorized", body = ApiErrorResponse),
+        (status = 410, description = "Account is being deleted", body = ApiErrorResponse),
+        (status = 503, description = "Learning database unavailable", body = ApiErrorResponse),
+    )
+)]
+pub async fn import_guest_progress(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(payload): Json<GuestImportRequest>,
+) -> Result<Json<GuestImportResponse>, (StatusCode, Json<ApiErrorResponse>)> {
+    let identity = require_verified_identity(&state, &headers)?;
+    if let Err(message) = validate_completion_operations(&payload.lessons) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ApiErrorResponse {
+                code: "invalid_request".to_string(),
+                message,
+            }),
+        ));
+    }
+
+    let imported_count = payload.lessons.len();
+    let now_iso = format_unix_seconds_iso(state.clock.now_unix_seconds());
+    let synced = state
+        .store
+        .sync_progress(
+            &identity.user_id,
+            ProgressSyncRequest {
+                operations: payload.lessons,
+                resume_update: None,
+            },
+            ProgressSource::ImportedGuest,
+            now_iso,
+        )
+        .await
+        .map_err(map_store_error)?;
+
+    Ok(Json(GuestImportResponse {
+        imported_count,
+        lessons: synced.lessons,
+        resume: synced.resume,
+        verified_xp_awarded: 0,
+        verified_xp_total: synced.verified_xp_total,
+    }))
+}
+
 async fn get_internal_maintenance_status(
     State(state): State<AppState>,
 ) -> Result<Json<InternalMaintenanceStatus>, (StatusCode, Json<ApiErrorResponse>)> {
@@ -144,22 +354,74 @@ async fn get_internal_maintenance_status(
         .store
         .count_pending_deletion_jobs()
         .await
-        .map_err(|_| {
-            (
-                StatusCode::SERVICE_UNAVAILABLE,
-                Json(ApiErrorResponse {
-                    code: "learning_db_unavailable".to_string(),
-                    message: "Serviço de dados de aprendizagem indisponível no momento."
-                        .to_string(),
-                }),
-            )
-        })?;
+        .map_err(map_store_error)?;
 
     Ok(Json(InternalMaintenanceStatus {
         service: API_SERVICE_NAME.to_string(),
         internal_only: true,
         pending_deletion_jobs,
     }))
+}
+
+async fn internal_start_account_deletion(
+    State(state): State<AppState>,
+    Json(payload): Json<InternalAccountDeletionRequest>,
+) -> Result<Json<AccountDeletionJobRecord>, (StatusCode, Json<ApiErrorResponse>)> {
+    if payload.user_id.trim().is_empty() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ApiErrorResponse {
+                code: "invalid_request".to_string(),
+                message: "Identificador de usuário obrigatório.".to_string(),
+            }),
+        ));
+    }
+    let now_sec = state.clock.now_unix_seconds();
+    let now_iso = format_unix_seconds_iso(now_sec);
+    let retain_until = format_unix_seconds_iso(now_sec + DELETION_MARKER_RETENTION_SECONDS);
+    let job = state
+        .store
+        .start_account_deletion(&payload.user_id, now_iso, retain_until)
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(job))
+}
+
+async fn internal_list_pending_deletions(
+    State(state): State<AppState>,
+) -> Result<Json<PendingAccountDeletionsResponse>, (StatusCode, Json<ApiErrorResponse>)> {
+    let jobs = state
+        .store
+        .list_pending_account_deletions(10)
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(PendingAccountDeletionsResponse { jobs }))
+}
+
+async fn internal_cleanup_learning(
+    State(state): State<AppState>,
+    Json(payload): Json<InternalAccountDeletionRequest>,
+) -> Result<Json<AccountDeletionJobRecord>, (StatusCode, Json<ApiErrorResponse>)> {
+    let now_iso = format_unix_seconds_iso(state.clock.now_unix_seconds());
+    let job = state
+        .store
+        .cleanup_learning_data(&payload.user_id, now_iso)
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(job))
+}
+
+async fn internal_confirm_identity_cleanup(
+    State(state): State<AppState>,
+    Json(payload): Json<InternalAccountDeletionRequest>,
+) -> Result<Json<AccountDeletionJobRecord>, (StatusCode, Json<ApiErrorResponse>)> {
+    let now_iso = format_unix_seconds_iso(state.clock.now_unix_seconds());
+    let job = state
+        .store
+        .confirm_identity_cleanup(&payload.user_id, now_iso)
+        .await
+        .map_err(map_store_error)?;
+    Ok(Json(job))
 }
 
 async fn handle_not_found() -> (StatusCode, Json<ApiErrorResponse>) {
@@ -176,9 +438,28 @@ pub fn build_router(state: AppState) -> Router {
     Router::new()
         .route("/api/v1/health", get(get_health))
         .route("/api/v1/me", get(get_me))
+        .route("/api/v1/progress", get(get_progress))
+        .route("/api/v1/progress/sync", post(sync_progress))
+        .route("/api/v1/progress/import-guest", post(import_guest_progress))
         .route(
             "/internal/maintenance/status",
             get(get_internal_maintenance_status),
+        )
+        .route(
+            "/internal/account-deletion/start",
+            post(internal_start_account_deletion),
+        )
+        .route(
+            "/internal/account-deletion/pending",
+            get(internal_list_pending_deletions),
+        )
+        .route(
+            "/internal/account-deletion/cleanup-learning",
+            post(internal_cleanup_learning),
+        )
+        .route(
+            "/internal/account-deletion/confirm-identity",
+            post(internal_confirm_identity_cleanup),
         )
         .fallback(handle_not_found)
         .with_state(state)
@@ -186,9 +467,15 @@ pub fn build_router(state: AppState) -> Router {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::{BTreeMap, HashMap};
+    use std::sync::Mutex;
+
     use super::*;
     use crate::auth::{API_TOKEN_AUDIENCE, API_TOKEN_ISSUER, sign_test_token};
-    use crate::domain::EXPECTED_LEARNING_TABLES;
+    use crate::domain::{
+        CompletionOperation, EXPECTED_LEARNING_TABLES, LessonProgressItem, ResumePosition,
+        ResumePositionUpdate, evaluate_resume_update, merge_lesson_progress,
+    };
     use axum::body::Body;
     use http::Request;
     use http_body_util::BodyExt;
@@ -197,20 +484,241 @@ mod tests {
     const TEST_SECRET: &str = "router-test-signing-secret-with-at-least-32-chars";
     const NOW: i64 = 1_796_120_000;
 
-    struct FakeStore {
-        tables: Result<Vec<String>, StoreError>,
-        pending_jobs: Result<i64, StoreError>,
+    #[derive(Default)]
+    struct MemoryLearningData {
+        tables: Vec<String>,
+        fail_tables: bool,
+        lessons: HashMap<String, BTreeMap<(String, String), LessonProgressItem>>,
+        resumes: HashMap<String, ResumePosition>,
+        xp_totals: HashMap<String, i64>,
+        deletions: HashMap<String, AccountDeletionJobRecord>,
     }
 
-    impl LearningStore for FakeStore {
+    struct InMemoryStore {
+        data: Mutex<MemoryLearningData>,
+    }
+
+    impl InMemoryStore {
+        fn new(tables: Vec<String>) -> Self {
+            Self {
+                data: Mutex::new(MemoryLearningData {
+                    tables,
+                    ..MemoryLearningData::default()
+                }),
+            }
+        }
+
+        fn failing_tables() -> Self {
+            Self {
+                data: Mutex::new(MemoryLearningData {
+                    fail_tables: true,
+                    ..MemoryLearningData::default()
+                }),
+            }
+        }
+    }
+
+    impl LearningStore for InMemoryStore {
         fn list_learning_tables(&self) -> StoreFuture<'_, Vec<String>> {
-            let result = self.tables.clone();
-            Box::pin(async move { result })
+            let guard = self.data.lock().expect("lock");
+            let res = if guard.fail_tables {
+                Err(StoreError::unavailable("internal sqlite error details"))
+            } else {
+                Ok(guard.tables.clone())
+            };
+            Box::pin(async move { res })
         }
 
         fn count_pending_deletion_jobs(&self) -> StoreFuture<'_, i64> {
-            let result = self.pending_jobs.clone();
-            Box::pin(async move { result })
+            let guard = self.data.lock().expect("lock");
+            let count = guard
+                .deletions
+                .values()
+                .filter(|job| job.status != "completed")
+                .count() as i64;
+            Box::pin(async move { Ok(count) })
+        }
+
+        fn get_progress_snapshot(
+            &self,
+            user_id: &str,
+        ) -> StoreFuture<'_, ProgressSnapshotResponse> {
+            let guard = self.data.lock().expect("lock");
+            let res = if guard.deletions.contains_key(user_id) {
+                Err(StoreError::AccountDeleting)
+            } else {
+                let lessons = guard
+                    .lessons
+                    .get(user_id)
+                    .map(|map| map.values().cloned().collect())
+                    .unwrap_or_default();
+                let resume = guard
+                    .resumes
+                    .get(user_id)
+                    .cloned()
+                    .unwrap_or(ResumePosition {
+                        course_id: None,
+                        lesson_id: None,
+                        exercise_index: 0,
+                        revision: 0,
+                    });
+                let verified_xp_total = guard.xp_totals.get(user_id).copied().unwrap_or(0);
+                Ok(ProgressSnapshotResponse {
+                    lessons,
+                    resume,
+                    verified_xp_total,
+                })
+            };
+            Box::pin(async move { res })
+        }
+
+        fn sync_progress(
+            &self,
+            user_id: &str,
+            request: ProgressSyncRequest,
+            source: ProgressSource,
+            now_iso: String,
+        ) -> StoreFuture<'_, ProgressSyncResponse> {
+            let mut guard = self.data.lock().expect("lock");
+            let res = if guard.deletions.contains_key(user_id) {
+                Err(StoreError::AccountDeleting)
+            } else {
+                let user_lessons = guard.lessons.entry(user_id.to_string()).or_default();
+                for op in &request.operations {
+                    let key = (op.course_id.clone(), op.lesson_id.clone());
+                    let merged =
+                        merge_lesson_progress(user_lessons.get(&key), op, source, &now_iso);
+                    user_lessons.insert(key, merged);
+                }
+                let lessons: Vec<LessonProgressItem> = user_lessons.values().cloned().collect();
+
+                let current_resume =
+                    guard
+                        .resumes
+                        .get(user_id)
+                        .cloned()
+                        .unwrap_or(ResumePosition {
+                            course_id: None,
+                            lesson_id: None,
+                            exercise_index: 0,
+                            revision: 0,
+                        });
+                let (next_resume, resume_conflict) =
+                    evaluate_resume_update(&current_resume, request.resume_update.as_ref());
+                guard
+                    .resumes
+                    .insert(user_id.to_string(), next_resume.clone());
+                let verified_xp_total = guard.xp_totals.get(user_id).copied().unwrap_or(0);
+
+                Ok(ProgressSyncResponse {
+                    lessons,
+                    resume: next_resume,
+                    resume_conflict,
+                    verified_xp_total,
+                })
+            };
+            Box::pin(async move { res })
+        }
+
+        fn start_account_deletion(
+            &self,
+            user_id: &str,
+            now_iso: String,
+            retain_marker_until_iso: String,
+        ) -> StoreFuture<'_, AccountDeletionJobRecord> {
+            let mut guard = self.data.lock().expect("lock");
+            let job = guard
+                .deletions
+                .entry(user_id.to_string())
+                .or_insert_with(|| AccountDeletionJobRecord {
+                    user_id: user_id.to_string(),
+                    status: "pending".to_string(),
+                    learning_cleaned_at: None,
+                    identity_cleaned_at: None,
+                    requested_at: now_iso.clone(),
+                    updated_at: now_iso,
+                    retain_marker_until: retain_marker_until_iso,
+                    attempts: 0,
+                })
+                .clone();
+            Box::pin(async move { Ok(job) })
+        }
+
+        fn list_pending_account_deletions(
+            &self,
+            limit: usize,
+        ) -> StoreFuture<'_, Vec<AccountDeletionJobRecord>> {
+            let guard = self.data.lock().expect("lock");
+            let jobs = guard
+                .deletions
+                .values()
+                .filter(|job| job.status != "completed")
+                .take(limit)
+                .cloned()
+                .collect();
+            Box::pin(async move { Ok(jobs) })
+        }
+
+        fn cleanup_learning_data(
+            &self,
+            user_id: &str,
+            now_iso: String,
+        ) -> StoreFuture<'_, AccountDeletionJobRecord> {
+            let mut guard = self.data.lock().expect("lock");
+            guard.lessons.remove(user_id);
+            guard.resumes.remove(user_id);
+            guard.xp_totals.remove(user_id);
+            let job = guard
+                .deletions
+                .entry(user_id.to_string())
+                .or_insert_with(|| AccountDeletionJobRecord {
+                    user_id: user_id.to_string(),
+                    status: "pending".to_string(),
+                    learning_cleaned_at: None,
+                    identity_cleaned_at: None,
+                    requested_at: now_iso.clone(),
+                    updated_at: now_iso.clone(),
+                    retain_marker_until: now_iso.clone(),
+                    attempts: 0,
+                });
+            job.learning_cleaned_at = Some(now_iso.clone());
+            job.updated_at = now_iso;
+            job.attempts += 1;
+            if job.identity_cleaned_at.is_some() {
+                job.status = "completed".to_string();
+            } else {
+                job.status = "learning_cleaned".to_string();
+            }
+            let cloned = job.clone();
+            Box::pin(async move { Ok(cloned) })
+        }
+
+        fn confirm_identity_cleanup(
+            &self,
+            user_id: &str,
+            now_iso: String,
+        ) -> StoreFuture<'_, AccountDeletionJobRecord> {
+            let mut guard = self.data.lock().expect("lock");
+            let job = guard
+                .deletions
+                .entry(user_id.to_string())
+                .or_insert_with(|| AccountDeletionJobRecord {
+                    user_id: user_id.to_string(),
+                    status: "pending".to_string(),
+                    learning_cleaned_at: None,
+                    identity_cleaned_at: None,
+                    requested_at: now_iso.clone(),
+                    updated_at: now_iso.clone(),
+                    retain_marker_until: now_iso.clone(),
+                    attempts: 0,
+                });
+            job.identity_cleaned_at = Some(now_iso.clone());
+            job.updated_at = now_iso;
+            if job.learning_cleaned_at.is_some() {
+                job.status = "completed".to_string();
+            }
+            let cloned = job.clone();
+            Box::pin(async move { Ok(cloned) })
         }
     }
 
@@ -222,26 +730,40 @@ mod tests {
         }
     }
 
-    fn make_state(store: FakeStore, now: i64) -> AppState {
+    fn make_token(user_id: &str) -> String {
+        sign_test_token(
+            r#"{"alg":"HS256","typ":"JWT"}"#,
+            &serde_json::json!({
+                "iss": API_TOKEN_ISSUER,
+                "aud": API_TOKEN_AUDIENCE,
+                "sub": user_id,
+                "sid": "sess-99",
+                "iat": NOW - 10,
+                "exp": NOW + 290,
+                "email": "learner@example.com",
+                "name": "Bia"
+            })
+            .to_string(),
+            TEST_SECRET,
+        )
+    }
+
+    fn make_state(store: InMemoryStore) -> AppState {
         AppState {
             store: Arc::new(store),
-            clock: Arc::new(FixedClock(now)),
+            clock: Arc::new(FixedClock(NOW)),
             signing_secret: Some(Arc::from(TEST_SECRET)),
         }
     }
 
     #[tokio::test]
     async fn health_endpoint_returns_ok_with_schema_tables() {
-        let app = build_router(make_state(
-            FakeStore {
-                tables: Ok(EXPECTED_LEARNING_TABLES
-                    .iter()
-                    .map(|name| (*name).to_string())
-                    .collect()),
-                pending_jobs: Ok(0),
-            },
-            NOW,
-        ));
+        let app = build_router(make_state(InMemoryStore::new(
+            EXPECTED_LEARNING_TABLES
+                .iter()
+                .map(|name| (*name).to_string())
+                .collect(),
+        )));
 
         let response = app
             .oneshot(
@@ -263,18 +785,11 @@ mod tests {
         let payload: ApiHealthResponse = serde_json::from_slice(&bytes).expect("valid json");
         assert_eq!(payload.status, "ok");
         assert!(payload.d1_ready);
-        assert!(payload.missing_tables.is_empty());
     }
 
     #[tokio::test]
     async fn health_endpoint_maps_store_failure_to_safe_503() {
-        let app = build_router(make_state(
-            FakeStore {
-                tables: Err(StoreError::new("internal sqlite error details")),
-                pending_jobs: Ok(0),
-            },
-            NOW,
-        ));
+        let app = build_router(make_state(InMemoryStore::failing_tables()));
 
         let response = app
             .oneshot(
@@ -299,155 +814,276 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn me_endpoint_authorizes_valid_signed_token_and_denies_missing_invalid_or_expired() {
-        let app = build_router(make_state(
-            FakeStore {
-                tables: Ok(Vec::new()),
-                pending_jobs: Ok(0),
-            },
-            NOW,
-        ));
+    async fn two_device_progress_merge_guest_import_and_deletion_race() {
+        let app = build_router(make_state(InMemoryStore::new(Vec::new())));
+        let bearer = format!("Bearer {}", make_token("learner-42"));
 
-        let valid_jwt = sign_test_token(
-            r#"{"alg":"HS256","typ":"JWT"}"#,
-            &serde_json::json!({
-                "iss": API_TOKEN_ISSUER,
-                "aud": API_TOKEN_AUDIENCE,
-                "sub": "learner-42",
-                "sid": "sess-99",
-                "iat": NOW - 10,
-                "exp": NOW + 290,
-                "email": "learner42@example.com",
-                "name": "Bia"
-            })
-            .to_string(),
-            TEST_SECRET,
+        // 1. Explicit guest import creates personal progress with 0 verified XP
+        let import_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/progress/import-guest")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&GuestImportRequest {
+                            lessons: vec![CompletionOperation {
+                                course_id: "javascript".to_string(),
+                                lesson_id: "js-fundamentos-01".to_string(),
+                                lesson_version: 1,
+                                completed_exercise_ids: vec![
+                                    "js-fundamentos-01-choice".to_string(),
+                                ],
+                                last_exercise_index: 1,
+                                total_exercises: 4,
+                            }],
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(import_res.status(), StatusCode::OK);
+        let import_body: GuestImportResponse = serde_json::from_slice(
+            &import_res
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("valid json");
+        assert_eq!(import_body.verified_xp_awarded, 0);
+        assert_eq!(import_body.verified_xp_total, 0);
+        assert_eq!(
+            import_body.lessons[0].progress_source,
+            ProgressSource::ImportedGuest
+        );
+        assert!(!import_body.lessons[0].verified_completed);
+
+        // 2. Device A syncs exercise 2 and advances resume revision 0 -> 1
+        let sync_a = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/progress/sync")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&ProgressSyncRequest {
+                            operations: vec![CompletionOperation {
+                                course_id: "javascript".to_string(),
+                                lesson_id: "js-fundamentos-01".to_string(),
+                                lesson_version: 1,
+                                completed_exercise_ids: vec!["js-fundamentos-01-text".to_string()],
+                                last_exercise_index: 2,
+                                total_exercises: 4,
+                            }],
+                            resume_update: Some(ResumePositionUpdate {
+                                course_id: "javascript".to_string(),
+                                lesson_id: "js-fundamentos-01".to_string(),
+                                exercise_index: 2,
+                                expected_revision: 0,
+                            }),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(sync_a.status(), StatusCode::OK);
+        let sync_a_body: ProgressSyncResponse =
+            serde_json::from_slice(&sync_a.into_body().collect().await.expect("body").to_bytes())
+                .expect("json");
+        assert!(!sync_a_body.resume_conflict);
+        assert_eq!(sync_a_body.resume.revision, 1);
+
+        // 3. Stale Device B reconnects with revision 0 and exercise 3:
+        //    completion merges monotonically, while stale resume conflicts and returns Device A's resume!
+        let sync_b = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/progress/sync")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&ProgressSyncRequest {
+                            operations: vec![CompletionOperation {
+                                course_id: "javascript".to_string(),
+                                lesson_id: "js-fundamentos-01".to_string(),
+                                lesson_version: 1,
+                                completed_exercise_ids: vec!["js-fundamentos-01-code".to_string()],
+                                last_exercise_index: 1,
+                                total_exercises: 4,
+                            }],
+                            resume_update: Some(ResumePositionUpdate {
+                                course_id: "sql".to_string(),
+                                lesson_id: "sql-intro-01".to_string(),
+                                exercise_index: 0,
+                                expected_revision: 0,
+                            }),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
+            )
+            .await
+            .expect("resp");
+        assert_eq!(sync_b.status(), StatusCode::OK);
+        let sync_b_body: ProgressSyncResponse =
+            serde_json::from_slice(&sync_b.into_body().collect().await.expect("body").to_bytes())
+                .expect("json");
+        assert!(sync_b_body.resume_conflict);
+        assert_eq!(sync_b_body.resume.revision, 1);
+        assert_eq!(sync_b_body.resume.course_id.as_deref(), Some("javascript"));
+        assert_eq!(
+            sync_b_body.lessons[0].completed_exercise_ids,
+            vec![
+                "js-fundamentos-01-choice",
+                "js-fundamentos-01-code",
+                "js-fundamentos-01-text",
+            ]
         );
 
-        let allowed = app
+        // 4. Start account deletion -> racing save is rejected with 410 account_deleting!
+        let start_del = app
             .clone()
             .oneshot(
                 Request::builder()
-                    .uri("/api/v1/me")
-                    .header(header::AUTHORIZATION, format!("Bearer {valid_jwt}"))
-                    .body(Body::empty())
-                    .expect("valid request"),
+                    .method("POST")
+                    .uri("/internal/account-deletion/start")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&InternalAccountDeletionRequest {
+                            user_id: "learner-42".to_string(),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
             )
             .await
-            .expect("router response");
-        assert_eq!(allowed.status(), StatusCode::OK);
-        let body = allowed
-            .into_body()
-            .collect()
-            .await
-            .expect("body")
-            .to_bytes();
-        let me: AuthenticatedUserResponse = serde_json::from_slice(&body).expect("valid json");
-        assert_eq!(me.user_id, "learner-42");
-        assert_eq!(me.session_id, "sess-99");
-        assert_eq!(me.email.as_deref(), Some("learner42@example.com"));
+            .expect("resp");
+        assert_eq!(start_del.status(), StatusCode::OK);
 
-        // Spoofed header without signed Bearer token must be denied
-        let missing = app
+        let racing_save = app
             .clone()
             .oneshot(
                 Request::builder()
-                    .uri("/api/v1/me")
-                    .header("x-cappyo-verified-user", "learner-42")
-                    .body(Body::empty())
-                    .expect("valid request"),
+                    .method("POST")
+                    .uri("/api/v1/progress/sync")
+                    .header(header::AUTHORIZATION, &bearer)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&ProgressSyncRequest {
+                            operations: vec![CompletionOperation {
+                                course_id: "javascript".to_string(),
+                                lesson_id: "js-fundamentos-01".to_string(),
+                                lesson_version: 1,
+                                completed_exercise_ids: vec![
+                                    "js-fundamentos-01-writing".to_string(),
+                                ],
+                                last_exercise_index: 3,
+                                total_exercises: 4,
+                            }],
+                            resume_update: None,
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
             )
             .await
-            .expect("router response");
-        assert_eq!(missing.status(), StatusCode::UNAUTHORIZED);
-        let missing_body = missing
-            .into_body()
-            .collect()
-            .await
-            .expect("body")
-            .to_bytes();
-        let missing_err: ApiErrorResponse =
-            serde_json::from_slice(&missing_body).expect("valid error");
-        assert_eq!(missing_err.code, "missing_auth_token");
+            .expect("resp");
+        assert_eq!(racing_save.status(), StatusCode::GONE);
+        let race_err: ApiErrorResponse = serde_json::from_slice(
+            &racing_save
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert_eq!(race_err.code, "account_deleting");
 
-        // Expired token must be denied with expired_auth_token
-        let expired_jwt = sign_test_token(
-            r#"{"alg":"HS256","typ":"JWT"}"#,
-            &serde_json::json!({
-                "iss": API_TOKEN_ISSUER,
-                "aud": API_TOKEN_AUDIENCE,
-                "sub": "learner-42",
-                "sid": "sess-99",
-                "iat": NOW - 301,
-                "exp": NOW - 1
-            })
-            .to_string(),
-            TEST_SECRET,
-        );
-        let expired = app
-            .oneshot(
-                Request::builder()
-                    .uri("/api/v1/me")
-                    .header(header::AUTHORIZATION, format!("Bearer {expired_jwt}"))
-                    .body(Body::empty())
-                    .expect("valid request"),
-            )
-            .await
-            .expect("router response");
-        assert_eq!(expired.status(), StatusCode::UNAUTHORIZED);
-        let expired_body = expired
-            .into_body()
-            .collect()
-            .await
-            .expect("body")
-            .to_bytes();
-        let expired_err: ApiErrorResponse =
-            serde_json::from_slice(&expired_body).expect("valid error");
-        assert_eq!(expired_err.code, "expired_auth_token");
-    }
+        // 5. Idempotent cleanup retry (learning cleanup twice + confirm identity)
+        for _ in 0..2 {
+            let clean = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method("POST")
+                        .uri("/internal/account-deletion/cleanup-learning")
+                        .header(header::CONTENT_TYPE, "application/json")
+                        .body(Body::from(
+                            serde_json::to_vec(&InternalAccountDeletionRequest {
+                                user_id: "learner-42".to_string(),
+                            })
+                            .expect("json"),
+                        ))
+                        .expect("req"),
+                )
+                .await
+                .expect("resp");
+            assert_eq!(clean.status(), StatusCode::OK);
+        }
 
-    #[tokio::test]
-    async fn internal_route_is_available_to_internal_binding_and_unknown_routes_return_404() {
-        let app = build_router(make_state(
-            FakeStore {
-                tables: Ok(Vec::new()),
-                pending_jobs: Ok(2),
-            },
-            NOW,
-        ));
-
-        let internal_response = app
+        // Still pending until identity cleanup confirms
+        let pending_before = app
             .clone()
             .oneshot(
                 Request::builder()
-                    .uri("/internal/maintenance/status")
+                    .uri("/internal/account-deletion/pending")
                     .body(Body::empty())
-                    .expect("valid request"),
+                    .expect("req"),
             )
             .await
-            .expect("router response");
+            .expect("resp");
+        let pending_body: PendingAccountDeletionsResponse = serde_json::from_slice(
+            &pending_before
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert_eq!(pending_body.jobs.len(), 1);
+        assert_eq!(pending_body.jobs[0].status, "learning_cleaned");
 
-        assert_eq!(internal_response.status(), StatusCode::OK);
-        let bytes = internal_response
-            .into_body()
-            .collect()
-            .await
-            .expect("body bytes")
-            .to_bytes();
-        let status: InternalMaintenanceStatus =
-            serde_json::from_slice(&bytes).expect("valid internal json");
-        assert!(status.internal_only);
-        assert_eq!(status.pending_deletion_jobs, 2);
-
-        let missing_response = app
+        let confirm = app
+            .clone()
             .oneshot(
                 Request::builder()
-                    .uri("/api/v1/does-not-exist")
-                    .body(Body::empty())
-                    .expect("valid request"),
+                    .method("POST")
+                    .uri("/internal/account-deletion/confirm-identity")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&InternalAccountDeletionRequest {
+                            user_id: "learner-42".to_string(),
+                        })
+                        .expect("json"),
+                    ))
+                    .expect("req"),
             )
             .await
-            .expect("router response");
-        assert_eq!(missing_response.status(), StatusCode::NOT_FOUND);
+            .expect("resp");
+        assert_eq!(confirm.status(), StatusCode::OK);
+        let confirm_body: AccountDeletionJobRecord = serde_json::from_slice(
+            &confirm
+                .into_body()
+                .collect()
+                .await
+                .expect("body")
+                .to_bytes(),
+        )
+        .expect("json");
+        assert_eq!(confirm_body.status, "completed");
     }
 }

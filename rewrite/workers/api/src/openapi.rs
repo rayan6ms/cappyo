@@ -1,6 +1,11 @@
 use utoipa::OpenApi;
 
-use crate::domain::{ApiErrorResponse, ApiHealthResponse, AuthenticatedUserResponse};
+use crate::domain::{
+    ApiErrorResponse, ApiHealthResponse, AuthenticatedUserResponse, CompletionOperation,
+    GuestImportRequest, GuestImportResponse, LessonProgressItem, ProgressSnapshotResponse,
+    ProgressSource, ProgressSyncRequest, ProgressSyncResponse, ResumePosition,
+    ResumePositionUpdate,
+};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -9,11 +14,32 @@ use crate::domain::{ApiErrorResponse, ApiHealthResponse, AuthenticatedUserRespon
         version = "0.1.0",
         description = "Public application API contract served through the Cappyo gateway service binding."
     ),
-    paths(crate::router::get_health, crate::router::get_me),
-    components(schemas(ApiHealthResponse, AuthenticatedUserResponse, ApiErrorResponse)),
+    paths(
+        crate::router::get_health,
+        crate::router::get_me,
+        crate::router::get_progress,
+        crate::router::sync_progress,
+        crate::router::import_guest_progress
+    ),
+    components(schemas(
+        ApiHealthResponse,
+        AuthenticatedUserResponse,
+        ProgressSource,
+        LessonProgressItem,
+        ResumePosition,
+        ProgressSnapshotResponse,
+        CompletionOperation,
+        ResumePositionUpdate,
+        ProgressSyncRequest,
+        ProgressSyncResponse,
+        GuestImportRequest,
+        GuestImportResponse,
+        ApiErrorResponse
+    )),
     tags(
         (name = "health", description = "Service and D1 readiness checks"),
-        (name = "identity", description = "Signed identity verification boundary")
+        (name = "identity", description = "Signed identity verification boundary"),
+        (name = "progress", description = "Monotonic progress sync and explicit guest import")
     )
 )]
 pub struct ApiDoc;
@@ -29,6 +55,9 @@ mod tests {
             .expect("serializable OpenAPI document");
         assert!(json.contains("\"/api/v1/health\""));
         assert!(json.contains("\"/api/v1/me\""));
+        assert!(json.contains("\"/api/v1/progress\""));
+        assert!(json.contains("\"/api/v1/progress/sync\""));
+        assert!(json.contains("\"/api/v1/progress/import-guest\""));
         assert!(!json.contains("/internal/"));
     }
 }

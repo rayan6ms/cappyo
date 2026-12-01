@@ -152,18 +152,22 @@ try {
   const pastIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const activeSessionToken = "active-session-token-1234567890";
   const expiredSessionToken = "expired-session-token-1234567890";
+  const deleteSessionToken = "delete-session-token-1234567890";
 
   const seedSqlPath = resolve(persistDir, "seed-identity.sql");
   writeFileSync(
     seedSqlPath,
     `
 INSERT INTO user (id, name, email, emailVerified, image, createdAt, updatedAt)
-VALUES ('learner-1', 'Ana Teste', 'ana@example.com', 1, NULL, '${nowIso}', '${nowIso}');
+VALUES
+  ('learner-1', 'Ana Teste', 'ana@example.com', 1, NULL, '${nowIso}', '${nowIso}'),
+  ('learner-delete-me', 'Bruno Delete', 'bruno@example.com', 1, NULL, '${nowIso}', '${nowIso}');
 
 INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, ipAddress, userAgent, userId)
 VALUES
   ('sess-active-1', '${futureIso}', '${activeSessionToken}', '${nowIso}', '${nowIso}', '127.0.0.1', 'cappyo-test', 'learner-1'),
-  ('sess-expired-1', '${pastIso}', '${expiredSessionToken}', '${nowIso}', '${nowIso}', '127.0.0.1', 'cappyo-test', 'learner-1');
+  ('sess-expired-1', '${pastIso}', '${expiredSessionToken}', '${nowIso}', '${nowIso}', '127.0.0.1', 'cappyo-test', 'learner-1'),
+  ('sess-delete-1', '${futureIso}', '${deleteSessionToken}', '${nowIso}', '${nowIso}', '127.0.0.1', 'cappyo-test', 'learner-delete-me');
 `,
   );
 
@@ -431,6 +435,209 @@ VALUES
     assert.equal(meBody.sessionId, "sess-active-1");
     assert.equal(meBody.email, "ana@example.com");
     assert.equal(meBody.name, "Ana Teste");
+
+    // Gateway body-size cap rejects oversized POST before hitting Rust/D1
+    const oversizedSync = await fetch(`${base}/api/v1/progress/sync`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ operations: [], pad: "a".repeat(70_000) }),
+    });
+    assert.equal(oversizedSync.status, 413);
+    assert.equal((await oversizedSync.json()).code, "payload_too_large");
+
+    // Explicit guest import keeps imported progress personal and awards 0 verified XP
+    const importRes = await fetch(`${base}/api/v1/progress/import-guest`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        lessons: [
+          {
+            courseId: "sql",
+            lessonId: "sql-intro-01",
+            lessonVersion: 1,
+            completedExerciseIds: ["sql-intro-01-choice"],
+            lastExerciseIndex: 1,
+            totalExercises: 4,
+          },
+        ],
+      }),
+    });
+    assert.equal(importRes.status, 200);
+    const importBody = await importRes.json();
+    assert.equal(importBody.importedCount, 1);
+    assert.equal(importBody.verifiedXpAwarded, 0);
+    assert.equal(importBody.verifiedXpTotal, 0);
+    assert.equal(importBody.lessons[0].progressSource, "imported_guest");
+    assert.equal(importBody.lessons[0].verifiedCompleted, false);
+
+    // Two-device monotonic merge & separate revision-checked resume position
+    const deviceASync = await fetch(`${base}/api/v1/progress/sync`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        operations: [
+          {
+            courseId: "javascript",
+            lessonId: "js-fundamentos-01",
+            lessonVersion: 1,
+            completedExerciseIds: ["js-fundamentos-01-choice"],
+            lastExerciseIndex: 1,
+            totalExercises: 4,
+          },
+        ],
+        resumeUpdate: {
+          courseId: "javascript",
+          lessonId: "js-fundamentos-01",
+          exerciseIndex: 1,
+          expectedRevision: 0,
+        },
+      }),
+    });
+    assert.equal(deviceASync.status, 200);
+    const deviceABody = await deviceASync.json();
+    assert.equal(deviceABody.resumeConflict, false);
+    assert.equal(deviceABody.resume.revision, 1);
+    assert.equal(deviceABody.resume.courseId, "javascript");
+
+    const staleDeviceBSync = await fetch(`${base}/api/v1/progress/sync`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${minted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        operations: [
+          {
+            courseId: "javascript",
+            lessonId: "js-fundamentos-01",
+            lessonVersion: 1,
+            completedExerciseIds: ["js-fundamentos-01-text"],
+            lastExerciseIndex: 0,
+            totalExercises: 4,
+          },
+        ],
+        resumeUpdate: {
+          courseId: "sql",
+          lessonId: "sql-intro-01",
+          exerciseIndex: 0,
+          expectedRevision: 0,
+        },
+      }),
+    });
+    assert.equal(staleDeviceBSync.status, 200);
+    const deviceBBody = await staleDeviceBSync.json();
+    assert.equal(deviceBBody.resumeConflict, true);
+    assert.equal(deviceBBody.resume.revision, 1);
+    assert.equal(deviceBBody.resume.courseId, "javascript");
+    const mergedJsLesson = deviceBBody.lessons.find(
+      (item) => item.lessonId === "js-fundamentos-01",
+    );
+    assert.deepEqual(mergedJsLesson.completedExerciseIds, [
+      "js-fundamentos-01-choice",
+      "js-fundamentos-01-text",
+    ]);
+
+    // Account deletion lifecycle: requires live Better Auth session, cleans both DBs, rejects racing saves
+    const deleteCookieHeader = `better-auth.session_token=${signBetterAuthCookie(deleteSessionToken, TEST_BETTER_AUTH_SECRET)}`;
+    const deleteMintRes = await fetch(`${base}/api/auth/api-token`, {
+      method: "POST",
+      headers: { cookie: deleteCookieHeader, "sec-fetch-site": "same-origin" },
+    });
+    assert.equal(deleteMintRes.status, 200);
+    const deleteMinted = await deleteMintRes.json();
+
+    // Seed some progress for learner-delete-me before deletion
+    const preDeleteSync = await fetch(`${base}/api/v1/progress/sync`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${deleteMinted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        operations: [
+          {
+            courseId: "sql",
+            lessonId: "sql-intro-01",
+            lessonVersion: 1,
+            completedExerciseIds: ["sql-intro-01-choice"],
+            lastExerciseIndex: 1,
+            totalExercises: 4,
+          },
+        ],
+        resumeUpdate: null,
+      }),
+    });
+    assert.equal(preDeleteSync.status, 200);
+
+    // Bearer token alone (without live session cookie) cannot delete account
+    const unauthDeleteRes = await fetch(`${base}/api/auth/delete-account`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${deleteMinted.token}`,
+        "sec-fetch-site": "same-origin",
+      },
+    });
+    assert.equal(unauthDeleteRes.status, 401);
+    assert.equal((await unauthDeleteRes.json()).code, "session_required");
+
+    // Live session cookie initiates and completes dual-DB account deletion
+    const deleteRes = await fetch(`${base}/api/auth/delete-account`, {
+      method: "POST",
+      headers: {
+        cookie: deleteCookieHeader,
+        "sec-fetch-site": "same-origin",
+      },
+    });
+    assert.equal(deleteRes.status, 200);
+    const deleteBody = await deleteRes.json();
+    assert.equal(deleteBody.deleted, true);
+    assert.equal(deleteBody.status, "completed");
+
+    // Session cookie is immediately revoked and can no longer mint tokens
+    const deletedSessionCheck = await fetch(`${base}/api/auth/api-token`, {
+      method: "POST",
+      headers: { cookie: deleteCookieHeader, "sec-fetch-site": "same-origin" },
+    });
+    assert.equal(deletedSessionCheck.status, 401);
+
+    // Progress save racing with deletion using the still-unexpired 5-minute token is rejected (410)
+    const racingSaveRes = await fetch(`${base}/api/v1/progress/sync`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${deleteMinted.token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        operations: [
+          {
+            courseId: "sql",
+            lessonId: "sql-intro-01",
+            lessonVersion: 1,
+            completedExerciseIds: ["sql-intro-01-text"],
+            lastExerciseIndex: 2,
+            totalExercises: 4,
+          },
+        ],
+        resumeUpdate: null,
+      }),
+    });
+    assert.equal(racingSaveRes.status, 410);
+    assert.equal((await racingSaveRes.json()).code, "account_deleting");
+
+    const racingReadRes = await fetch(`${base}/api/v1/progress`, {
+      headers: { authorization: `Bearer ${deleteMinted.token}` },
+    });
+    assert.equal(racingReadRes.status, 410);
+    assert.equal((await racingReadRes.json()).code, "account_deleting");
 
     // Sign-out revokes the Better Auth session so it can no longer mint API tokens
     const signOutRes = await fetch(`${base}/api/auth/sign-out`, {
