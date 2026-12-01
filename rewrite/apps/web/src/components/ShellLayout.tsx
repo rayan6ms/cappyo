@@ -1,6 +1,6 @@
 import { useRouteMatches } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { createEffect } from "solid-js";
+import { createEffect, Loading } from "solid-js";
 import { paths } from "../router";
 
 interface ShellLayoutProps {
@@ -50,13 +50,21 @@ export function ShellLayout(props: ShellLayoutProps) {
       </header>
 
       <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        {props.children}
+        <Loading
+          fallback={
+            <p role="status" class="text-sm text-(--ink-muted)">
+              Carregando…
+            </p>
+          }
+        >
+          {props.children}
+        </Loading>
       </main>
 
       <footer class="border-t border-(--border-subtle) bg-(--surface-card)">
         <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm text-(--ink-muted) sm:px-6">
           <p class="m-0">Cappyo — Licença MIT</p>
-          <p class="m-0">Fase 1: fundação estática</p>
+          <p class="m-0">Prática local no navegador</p>
         </div>
       </footer>
     </div>

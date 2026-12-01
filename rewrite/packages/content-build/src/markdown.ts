@@ -33,8 +33,9 @@ function normalizeLanguage(lang: string | undefined): SupportedLang | "text" {
   return LANG_ALIASES[key] ?? "text";
 }
 
-function decoratePre(html: string, lang: string): string {
-  const label = lang === "text" ? "Bloco de código" : `Bloco de código em ${lang}`;
+function decoratePre(html: string, lang: string, regionLabel?: string): string {
+  const defaultLabel = lang === "text" ? "Bloco de código" : `Bloco de código em ${lang}`;
+  const label = regionLabel ?? defaultLabel;
   return html.replace(
     "<pre ",
     `<pre role="region" aria-label="${escapeHtml(label)}" tabindex="0" `,
@@ -43,7 +44,7 @@ function decoratePre(html: string, lang: string): string {
 
 export async function createContentHighlighter(): Promise<Highlighter> {
   return createHighlighter({
-    themes: ["github-light", "github-dark"],
+    themes: ["github-light-high-contrast", "github-dark-high-contrast"],
     langs: [...SUPPORTED_LANGS],
   });
 }
@@ -52,26 +53,34 @@ export function highlightCodeSnippet(
   highlighter: Highlighter,
   code: string,
   language?: string,
+  regionLabel?: string,
 ): string {
   const lang = normalizeLanguage(language);
   const rawHtml = highlighter.codeToHtml(code, {
     lang,
     themes: {
-      light: "github-light",
-      dark: "github-dark",
+      light: "github-light-high-contrast",
+      dark: "github-dark-high-contrast",
     },
     defaultColor: false,
   });
-  return decoratePre(rawHtml, lang);
+  return decoratePre(rawHtml, lang, regionLabel);
 }
 
 export function renderLessonMarkdown(markdownSource: string, highlighter: Highlighter): string {
+  let codeBlockCount = 0;
   const instance = new Marked({
     gfm: true,
     breaks: false,
     renderer: {
       code({ text, lang }) {
-        return `${highlightCodeSnippet(highlighter, text, lang)}\n`;
+        codeBlockCount += 1;
+        const normalized = normalizeLanguage(lang);
+        const label =
+          normalized === "text"
+            ? `Exemplo de código ${String(codeBlockCount)}`
+            : `Exemplo de código ${String(codeBlockCount)} em ${normalized}`;
+        return `${highlightCodeSnippet(highlighter, text, lang, label)}\n`;
       },
       heading({ tokens, depth }) {
         // Lesson pages render their own <h1>; keep Markdown headings at <h2> or deeper.

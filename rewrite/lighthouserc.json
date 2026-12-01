@@ -1,0 +1,45 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node ./node_modules/wrangler/bin/wrangler.js dev --config apps/web/wrangler.jsonc --port 8790 --ip 127.0.0.1",
+      "startServerReadyPattern": "Ready on http://127.0.0.1:8790",
+      "startServerReadyTimeout": 30000,
+      "numberOfRuns": 3,
+      "url": [
+        "http://127.0.0.1:8790/",
+        "http://127.0.0.1:8790/cursos/javascript/licoes/js-fundamentos-01"
+      ],
+      "settings": {
+        "chromeFlags": "--headless=new --no-sandbox --disable-dev-shm-usage"
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "^http://127\\.0\\.0\\.1:8790/$",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 150 }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 85000 }],
+            "categories:accessibility": ["error", { "minScore": 0.95 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^http://127\\.0\\.0\\.1:8790/cursos/javascript/licoes/js-fundamentos-01$",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2400 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+            "total-blocking-time": ["error", { "maxNumericValue": 150 }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 95000 }],
+            "categories:accessibility": ["error", { "minScore": 0.95 }]
+          }
+        }
+      ]
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/reports"
+    }
+  }
+}

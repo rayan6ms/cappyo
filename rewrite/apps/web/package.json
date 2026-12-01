@@ -10,10 +10,19 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cappyo/content-build": "workspace:*",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.4",
     "@ui-sdk/core": "0.1.0-beta.19",
     "@ui-sdk/solid": "0.1.0-beta.19",
+    "idb": "8.0.4",
+    "quickjs-emscripten-core": "0.32.0",
     "solid-js": "2.0.4"
   },
   "devDependencies": {

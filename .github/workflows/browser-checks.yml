@@ -1,0 +1,55 @@
+name: Browser and performance checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - rewrite
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-and-lighthouse:
+    name: Playwright E2E, axe, and Lighthouse CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rewrite
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pinned Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup pinned Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install from frozen lockfile
+        run: bun install --frozen-lockfile
+
+      - name: Install Chromium for Playwright and Lighthouse CI
+        run: node ./node_modules/@playwright/test/cli.js install --with-deps chromium
+
+      - name: Build production web assets
+        run: bun run build
+
+      - name: Run Playwright and axe checks against local Wrangler
+        run: bun run test:e2e
+
+      - name: Run Lighthouse CI performance checks
+        run: bun run check:performance
+
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: rewrite/.lighthouseci/reports
+          retention-days: 14

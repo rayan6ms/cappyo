@@ -4,6 +4,7 @@
 
 :root {
   color-scheme: light dark;
+  --target-size: 24px;
 
   --surface-canvas-light: #f8fafc;
   --surface-canvas-dark: #0f172a;
@@ -25,6 +26,27 @@
   --brand-accent-ink-light: #ffffff;
   --brand-accent-ink-dark: #042f2e;
 
+  --status-success-bg-light: #ecfdf5;
+  --status-success-bg-dark: #052e16;
+  --status-success-border-light: #047857;
+  --status-success-border-dark: #34d399;
+  --status-success-ink-light: #065f46;
+  --status-success-ink-dark: #a7f3d0;
+
+  --status-error-bg-light: #fef2f2;
+  --status-error-bg-dark: #450a0a;
+  --status-error-border-light: #b91c1c;
+  --status-error-border-dark: #f87171;
+  --status-error-ink-light: #991b1b;
+  --status-error-ink-dark: #fecaca;
+
+  --status-warn-bg-light: #fffbeb;
+  --status-warn-bg-dark: #451a03;
+  --status-warn-border-light: #b45309;
+  --status-warn-border-dark: #fbbf24;
+  --status-warn-ink-light: #92400e;
+  --status-warn-ink-dark: #fde68a;
+
   --surface-canvas: var(--surface-canvas-light);
   --surface-card: var(--surface-card-light);
   --surface-subtle: var(--surface-subtle-light);
@@ -33,6 +55,15 @@
   --border-subtle: var(--border-subtle-light);
   --brand-accent: var(--brand-accent-light);
   --brand-accent-ink: var(--brand-accent-ink-light);
+  --status-success-bg: var(--status-success-bg-light);
+  --status-success-border: var(--status-success-border-light);
+  --status-success-ink: var(--status-success-ink-light);
+  --status-error-bg: var(--status-error-bg-light);
+  --status-error-border: var(--status-error-border-light);
+  --status-error-ink: var(--status-error-ink-light);
+  --status-warn-bg: var(--status-warn-bg-light);
+  --status-warn-border: var(--status-warn-border-light);
+  --status-warn-ink: var(--status-warn-ink-light);
 
   @media (prefers-color-scheme: dark) {
     --surface-canvas: var(--surface-canvas-dark);
@@ -43,6 +74,15 @@
     --border-subtle: var(--border-subtle-dark);
     --brand-accent: var(--brand-accent-dark);
     --brand-accent-ink: var(--brand-accent-ink-dark);
+    --status-success-bg: var(--status-success-bg-dark);
+    --status-success-border: var(--status-success-border-dark);
+    --status-success-ink: var(--status-success-ink-dark);
+    --status-error-bg: var(--status-error-bg-dark);
+    --status-error-border: var(--status-error-border-dark);
+    --status-error-ink: var(--status-error-ink-dark);
+    --status-warn-bg: var(--status-warn-bg-dark);
+    --status-warn-border: var(--status-warn-border-dark);
+    --status-warn-ink: var(--status-warn-ink-dark);
   }
 
   @supports (color: light-dark(white, black)) {
@@ -54,9 +94,36 @@
     --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
     --brand-accent: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
     --brand-accent-ink: light-dark(var(--brand-accent-ink-light), var(--brand-accent-ink-dark));
+    --status-success-bg: light-dark(var(--status-success-bg-light), var(--status-success-bg-dark));
+    --status-success-border: light-dark(
+      var(--status-success-border-light),
+      var(--status-success-border-dark)
+    );
+    --status-success-ink: light-dark(
+      var(--status-success-ink-light),
+      var(--status-success-ink-dark)
+    );
+    --status-error-bg: light-dark(var(--status-error-bg-light), var(--status-error-bg-dark));
+    --status-error-border: light-dark(
+      var(--status-error-border-light),
+      var(--status-error-border-dark)
+    );
+    --status-error-ink: light-dark(var(--status-error-ink-light), var(--status-error-ink-dark));
+    --status-warn-bg: light-dark(var(--status-warn-bg-light), var(--status-warn-bg-dark));
+    --status-warn-border: light-dark(
+      var(--status-warn-border-light),
+      var(--status-warn-border-dark)
+    );
+    --status-warn-ink: light-dark(var(--status-warn-ink-light), var(--status-warn-ink-dark));
   }
 
   accent-color: var(--brand-accent);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 
 @layer base {
@@ -77,12 +144,32 @@
     text-wrap: balance;
   }
 
-  p {
+  p,
+  li {
     text-wrap: pretty;
+  }
+
+  p {
     max-inline-size: 65ch;
   }
 
-  :where(a:any-link, button, [tabindex="-1"]):focus-visible {
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(
+    button,
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea,
+    nav a,
+    label:has(input[type="radio"])
+  ) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+  }
+
+  :where(a:any-link, button, input, [tabindex="-1"], pre[tabindex="0"]):focus-visible {
     outline: 3px solid var(--brand-accent);
     outline-offset: 3px;
   }
@@ -133,6 +220,65 @@
   font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.75rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+.lesson-prose {
+  display: grid;
+  gap: 0.875rem;
+  min-inline-size: 0;
+}
+
+.lesson-prose h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-block-start: 0.5rem;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.lesson-prose ul {
+  list-style: disc;
+}
+
+.lesson-prose :not(pre) > code {
+  border-radius: 0.375rem;
+  background-color: var(--surface-subtle);
+  padding: 0.125rem 0.375rem;
+  font-size: 0.9em;
+}
+
+.lesson-prose pre.shiki,
+.code-snippet pre.shiki {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  background-color: var(--shiki-light-bg, var(--surface-card));
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .lesson-prose pre.shiki,
+  .code-snippet pre.shiki {
+    background-color: var(--shiki-dark-bg, var(--surface-subtle));
+  }
+
+  .shiki,
+  .shiki span {
+    color: var(--shiki-dark);
+  }
 }
 
 [data-slot="collapsible-panel"] {

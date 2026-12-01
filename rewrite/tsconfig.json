@@ -6,6 +6,9 @@
     },
     {
       "path": "./packages/content-build"
+    },
+    {
+      "path": "./tsconfig.e2e.json"
     }
   ]
 }

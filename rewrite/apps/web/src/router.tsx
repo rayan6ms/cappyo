@@ -1,4 +1,5 @@
 import { createRouter, defineRoutes } from "@solidjs/router";
+import { lazy } from "solid-js";
 import { AboutPage } from "./pages/AboutPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -9,11 +10,18 @@ declare module "@solidjs/router" {
   }
 }
 
+const LessonPage = lazy(() => import("./pages/LessonPage"));
+
 export const appRoutes = defineRoutes([
   {
     path: "/",
     component: HomePage,
     info: { title: "Início | Cappyo" },
+  },
+  {
+    path: "/cursos/:courseId/licoes/:lessonId",
+    component: LessonPage,
+    info: { title: "Lição | Cappyo" },
   },
   {
     path: "/sobre",

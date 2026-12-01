@@ -4,6 +4,9 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [tailwindcss(), solid()],
+  worker: {
+    format: "es",
+  },
   optimizeDeps: {
     exclude: ["@ui-sdk/core"],
   },
