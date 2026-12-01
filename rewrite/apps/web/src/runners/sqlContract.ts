@@ -1,4 +1,4 @@
-import type { SqlExpectedResult } from "@cappyo/content-build/types";
+import type { SqlExpectedResult, SqlOrderSpec } from "@cappyo/content-build/types";
 import type { RunnerTableResult } from "./types";
 
 export interface SqlTableSnapshot {
@@ -94,6 +94,13 @@ export function hasExplicitCommittedTransaction(sql: string): boolean {
   return depth === 0 && committedWriteTx;
 }
 
+function normalizeNumeric(value: number): number {
+  if (!Number.isFinite(value)) {
+    return value;
+  }
+  return Math.round(value * 1_000_000) / 1_000_000;
+}
+
 function normalizeSqlCell(value: unknown, isBooleanColumn: boolean): unknown {
   if (value === undefined) {
     return null;
@@ -109,7 +116,58 @@ function normalizeSqlCell(value: unknown, isBooleanColumn: boolean): unknown {
   if (typeof value === "boolean") {
     return value ? 1 : 0;
   }
+  if (typeof value === "number") {
+    return normalizeNumeric(value);
+  }
   return value;
+}
+
+function cellToString(value: unknown): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return JSON.stringify(value);
+}
+
+function compareCellValues(a: unknown, b: unknown): number {
+  if (a === b) {
+    return 0;
+  }
+  if (a === null || a === undefined) {
+    return -1;
+  }
+  if (b === null || b === undefined) {
+    return 1;
+  }
+  if (typeof a === "number" && typeof b === "number") {
+    return a - b;
+  }
+  return cellToString(a).localeCompare(cellToString(b));
+}
+
+function isOrderedBySpecs(rows: unknown[][], specs: SqlOrderSpec[]): boolean {
+  for (let i = 1; i < rows.length; i += 1) {
+    const prev = rows[i - 1];
+    const curr = rows[i];
+    if (!prev || !curr) {
+      continue;
+    }
+    for (const spec of specs) {
+      const cmp = compareCellValues(prev[spec.columnIndex], curr[spec.columnIndex]);
+      if (cmp === 0) {
+        continue;
+      }
+      const ok = spec.direction === "DESC" ? cmp > 0 : cmp < 0;
+      if (!ok) {
+        return false;
+      }
+      break;
+    }
+  }
+  return true;
 }
 
 export function compareSqlResult(
@@ -144,15 +202,36 @@ export function compareSqlResult(
   }
 
   const boolSet = new Set(booleanColumns.map((col) => col.toLowerCase()));
-  const normalizeRows = (columns: string[], rows: unknown[][]): string[] =>
+  const normalizeTuples = (columns: string[], rows: unknown[][]): unknown[][] =>
     rows.map((row) =>
-      JSON.stringify(
-        columns.map((col, idx) => normalizeSqlCell(row[idx], boolSet.has(col.toLowerCase()))),
-      ),
+      columns.map((col, idx) => normalizeSqlCell(row[idx], boolSet.has(col.toLowerCase()))),
     );
 
-  const actualKeys = normalizeRows(actual.columns, actual.rows);
-  const expectedKeys = normalizeRows(expected.columns, expected.rows);
+  const actualTuples = normalizeTuples(actual.columns, actual.rows);
+  const expectedTuples = normalizeTuples(expected.columns, expected.rows);
+  const actualKeys = actualTuples.map((tuple) => JSON.stringify(tuple));
+  const expectedKeys = expectedTuples.map((tuple) => JSON.stringify(tuple));
+
+  if (expected.orderBy && expected.orderBy.length > 0) {
+    const sortedActual = actualKeys.toSorted();
+    const sortedExpected = expectedKeys.toSorted();
+    for (let i = 0; i < sortedExpected.length; i += 1) {
+      if (sortedActual[i] !== sortedExpected[i]) {
+        return {
+          passed: false,
+          reason:
+            "Os dados retornados diferem do resultado esperado. Verifique filtros, valores e duplicatas.",
+        };
+      }
+    }
+    if (!isOrderedBySpecs(actualTuples, expected.orderBy)) {
+      return {
+        passed: false,
+        reason: "As linhas retornadas não estão na ordem esperada pelo ORDER BY.",
+      };
+    }
+    return { passed: true };
+  }
 
   if (expected.orderMatters === true) {
     for (let i = 0; i < expectedKeys.length; i += 1) {
@@ -180,13 +259,18 @@ export function compareSqlResult(
   return { passed: true };
 }
 
+function normalizeColumnType(type: string): string {
+  const upper = type.trim().toUpperCase();
+  return upper === "INT" ? "INTEGER" : upper;
+}
+
 function normalizeSnapshotTable(table: SqlTableSnapshot) {
   return {
     name: table.name.toLowerCase(),
     columns: table.columns
       .map((column) => ({
         name: column.name.toLowerCase(),
-        type: column.type.toUpperCase(),
+        type: normalizeColumnType(column.type),
         notNull: column.notNull,
         defaultValue: column.defaultValue?.trim() ?? null,
         primaryKey: column.primaryKey,
@@ -206,7 +290,13 @@ function normalizeSnapshotTable(table: SqlTableSnapshot) {
         columns: idx.columns.map((col) => col.toLowerCase()),
       }))
       .toSorted((a, b) => a.name.localeCompare(b.name)),
-    rows: table.rows.map((row) => JSON.stringify(row)).toSorted(),
+    rows: table.rows
+      .map((row) =>
+        JSON.stringify(
+          row.map((cell) => (typeof cell === "number" ? normalizeNumeric(cell) : cell)),
+        ),
+      )
+      .toSorted(),
   };
 }
 

@@ -114,10 +114,38 @@ describe("Cappyo content build pipeline", () => {
 
     expect(sqlCourse?.id).toBe("sql");
     expect(sqlCourse?.runner.id).toBe("sqljs");
+    expect(sqlCourse?.modules).toHaveLength(5);
+    expect(sqlCourse?.modules.reduce((sum, mod) => sum + mod.lessonCount, 0)).toBe(29);
+    expect(sqlCourse?.modules.reduce((sum, mod) => sum + mod.exerciseCount, 0)).toBe(116);
     expect(sqlCourse?.modules[0]?.lessons[0]?.id).toBe("sql-intro-01");
+    expect(sqlCourse?.modules[1]?.lessons[0]?.id).toBe("dml-01");
+    expect(sqlCourse?.modules[1]?.lessons[0]?.requires).toEqual(["sql-intro-05"]);
     expect(existsSync(join(publicOutDir, "courses/sql/fixtures/practice-db-practice-db.sql"))).toBe(
       true,
     );
+    expect(
+      existsSync(
+        join(publicOutDir, "courses/sql/fixtures/empty-stock-products-empty-stock-products.sql"),
+      ),
+    ).toBe(true);
+
+    const txLesson = result.lessonFiles.find((entry) => entry.document.id === "dml-04")?.document;
+    const txWriting = txLesson?.exercises.find((ex) => ex.id === "dml-04-writing");
+    expect(
+      txWriting?.type === "code-writing" &&
+        txWriting.sqlCheck?.compareDatabaseState === true &&
+        txWriting.sqlCheck?.requireExplicitTransaction === true,
+    ).toBe(true);
+
+    const joinLesson = result.lessonFiles.find(
+      (entry) => entry.document.id === "join-04",
+    )?.document;
+    const joinWriting = joinLesson?.exercises.find((ex) => ex.id === "join-04-writing");
+    expect(
+      joinWriting?.type === "code-writing" &&
+        joinWriting.sqlCheck?.expectedResult?.flexibleAliases?.includes("order_count") &&
+        joinWriting.sqlCheck?.expectedResult?.orderBy?.[0]?.direction === "DESC",
+    ).toBe(true);
 
     const lessonEntry = result.lessonFiles.find(
       (entry) => entry.document.id === "js-fundamentos-01",

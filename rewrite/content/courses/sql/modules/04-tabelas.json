@@ -1,0 +1,705 @@
+{
+  "id": "tabelas",
+  "position": 4,
+  "title": "Criação de Tabelas",
+  "level": "iniciante-avancando",
+  "description": "Modele tabelas, tipos de dados, restrições, chaves estrangeiras e índices.",
+  "lessons": [
+    {
+      "id": "ddl-01",
+      "version": 1,
+      "position": 1,
+      "title": "CREATE TABLE",
+      "objective": "Defina tabelas e tipos de dados.",
+      "skills": ["create-table", "tipos"],
+      "kind": "lesson",
+      "requires": ["where-05"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Nova tabela",
+          "question": "Qual comando cria uma tabela?",
+          "options": [
+            {
+              "id": "a",
+              "label": "MAKE TABLE",
+              "value": "MAKE TABLE",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "BUILD TABLE",
+              "value": "BUILD TABLE",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "NEW TABLE",
+              "value": "NEW TABLE",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "CREATE TABLE",
+              "value": "CREATE TABLE",
+              "correct": true
+            }
+          ],
+          "explanation": "CREATE TABLE define uma nova estrutura."
+        },
+        {
+          "id": "ddl-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Tipos numéricos",
+          "question": "Qual tipo representa números inteiros?",
+          "content": "Para IDs sem casas decimais, use {{blank}}.",
+          "answer": "INTEGER",
+          "acceptedAnswers": ["integer", "int"],
+          "caseSensitive": false,
+          "explanation": "INTEGER representa números inteiros."
+        },
+        {
+          "id": "ddl-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Definindo colunas",
+          "question": "Complete o tipo do ID.",
+          "language": "sql",
+          "code": "CREATE TABLE courses (id {{blank}} PRIMARY KEY, title TEXT);",
+          "answer": "INTEGER",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "IDs normalmente usam INTEGER."
+        },
+        {
+          "id": "ddl-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: criar tabela",
+          "question": "Crie lessons_demo com id inteiro obrigatório e title textual obrigatório.",
+          "language": "sql",
+          "instructions": [
+            "Crie lessons_demo.",
+            "Use id INTEGER PRIMARY KEY.",
+            "Use title TEXT NOT NULL."
+          ],
+          "initialCode": "CREATE TABLE IF NOT EXISTS lessons_demo (\n  -- Defina id e title\n);",
+          "solutionCode": "CREATE TABLE IF NOT EXISTS lessons_demo (id INTEGER PRIMARY KEY, title TEXT NOT NULL)",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Uma boa tabela começa com tipos e regras claras."
+        }
+      ]
+    },
+    {
+      "id": "ddl-02",
+      "version": 1,
+      "position": 2,
+      "title": "Chaves primárias",
+      "objective": "Garanta identidade e obrigatoriedade.",
+      "skills": ["primary-key", "not-null"],
+      "kind": "lesson",
+      "requires": ["ddl-01"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Identidade",
+          "question": "Qual restrição identifica unicamente cada linha?",
+          "options": [
+            {
+              "id": "a",
+              "label": "PRIMARY KEY",
+              "value": "PRIMARY KEY",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "FOREIGN KEY",
+              "value": "FOREIGN KEY",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "UNIQUE ROW",
+              "value": "UNIQUE ROW",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "IDENTITY",
+              "value": "IDENTITY",
+              "correct": false
+            }
+          ],
+          "explanation": "PRIMARY KEY identifica cada registro."
+        },
+        {
+          "id": "ddl-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Obrigatoriedade",
+          "question": "Complete a restrição que impede valores ausentes.",
+          "content": "Uma coluna obrigatória recebe {{blank}}.",
+          "answer": "NOT NULL",
+          "acceptedAnswers": ["not null"],
+          "caseSensitive": false,
+          "explanation": "NOT NULL garante que a coluna tenha valor."
+        },
+        {
+          "id": "ddl-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "E-mail obrigatório",
+          "question": "Complete a definição de email.",
+          "language": "sql",
+          "code": "CREATE TABLE contacts (id INTEGER PRIMARY KEY, email TEXT {{blank}});",
+          "answer": "NOT NULL",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "NOT NULL impede cadastros sem e-mail."
+        },
+        {
+          "id": "ddl-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: tabela de matrículas",
+          "question": "Crie enrollments com id como chave, user_id obrigatório e status textual.",
+          "language": "sql",
+          "instructions": [
+            "Defina a chave primária.",
+            "Torne user_id obrigatório.",
+            "Adicione status TEXT."
+          ],
+          "initialCode": "CREATE TABLE enrollments (\n  id INTEGER PRIMARY KEY,\n  -- Adicione user_id obrigatório e status TEXT\n);",
+          "solutionCode": "CREATE TABLE enrollments (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, status TEXT)",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Restrições protegem a qualidade dos dados."
+        }
+      ]
+    },
+    {
+      "id": "ddl-03",
+      "version": 1,
+      "position": 3,
+      "title": "ALTER e DROP",
+      "objective": "Evolua estruturas existentes.",
+      "skills": ["alter-table", "default"],
+      "kind": "lesson",
+      "requires": ["ddl-02"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Evolução",
+          "question": "Qual comando altera a estrutura de uma tabela?",
+          "options": [
+            {
+              "id": "a",
+              "label": "UPDATE TABLE",
+              "value": "UPDATE TABLE",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "CHANGE TABLE",
+              "value": "CHANGE TABLE",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ALTER TABLE",
+              "value": "ALTER TABLE",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "EDIT TABLE",
+              "value": "EDIT TABLE",
+              "correct": false
+            }
+          ],
+          "explanation": "ALTER TABLE evolui a estrutura."
+        },
+        {
+          "id": "ddl-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Nova coluna",
+          "question": "Complete a sintaxe para adicionar uma coluna.",
+          "content": "ALTER TABLE users {{blank}} bio TEXT;",
+          "answer": "ADD COLUMN",
+          "acceptedAnswers": ["add column"],
+          "caseSensitive": false,
+          "explanation": "ADD COLUMN acrescenta um campo."
+        },
+        {
+          "id": "ddl-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Coluna de destaque",
+          "question": "Adicione featured em products.",
+          "language": "sql",
+          "code": "ALTER TABLE products {{blank}} featured INTEGER DEFAULT 0;",
+          "answer": "ADD COLUMN",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "A coluna recebe um valor padrão."
+        },
+        {
+          "id": "ddl-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: alterar tabela",
+          "question": "Adicione featured em products com valor padrão 0.",
+          "language": "sql",
+          "instructions": ["Use ALTER TABLE.", "Adicione featured INTEGER.", "Defina DEFAULT 0."],
+          "initialCode": "ALTER TABLE products\n",
+          "solutionCode": "ALTER TABLE products ADD COLUMN featured INTEGER DEFAULT 0",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "ALTER TABLE permite evoluir sem recriar a tabela."
+        }
+      ]
+    },
+    {
+      "id": "ddl-04",
+      "version": 1,
+      "position": 4,
+      "title": "Relacionamentos",
+      "objective": "Conecte tabelas com foreign keys.",
+      "skills": ["foreign-key", "references"],
+      "kind": "lesson",
+      "requires": ["ddl-03"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Referência",
+          "question": "Qual restrição aponta para a chave de outra tabela?",
+          "options": [
+            {
+              "id": "a",
+              "label": "PRIMARY KEY",
+              "value": "PRIMARY KEY",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "FOREIGN KEY",
+              "value": "FOREIGN KEY",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "REFERENCE KEY",
+              "value": "REFERENCE KEY",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "LINK KEY",
+              "value": "LINK KEY",
+              "correct": false
+            }
+          ],
+          "explanation": "FOREIGN KEY conecta registros relacionados."
+        },
+        {
+          "id": "ddl-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Tabela referenciada",
+          "question": "Complete a palavra que indica a tabela de destino.",
+          "content": "FOREIGN KEY (user_id) {{blank}} users(id).",
+          "answer": "REFERENCES",
+          "acceptedAnswers": ["references"],
+          "caseSensitive": false,
+          "explanation": "REFERENCES informa a tabela apontada."
+        },
+        {
+          "id": "ddl-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Declarando relação",
+          "question": "Complete a restrição de user_id.",
+          "language": "sql",
+          "code": "CREATE TABLE notes (id INTEGER PRIMARY KEY, user_id INTEGER, {{blank}} (user_id) REFERENCES users(id));",
+          "answer": "FOREIGN KEY",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "A foreign key mantém a relação com users."
+        },
+        {
+          "id": "ddl-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: avaliações",
+          "question": "Crie reviews com relações para users e products.",
+          "language": "sql",
+          "instructions": [
+            "Crie duas foreign keys.",
+            "Relacione user_id com users.",
+            "Relacione product_id com products."
+          ],
+          "initialCode": "CREATE TABLE reviews (\n  id INTEGER PRIMARY KEY,\n  user_id INTEGER,\n  product_id INTEGER\n  -- Adicione as duas FOREIGN KEYs\n);",
+          "solutionCode": "CREATE TABLE reviews (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, FOREIGN KEY (user_id) REFERENCES users(id), FOREIGN KEY (product_id) REFERENCES products(id))",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Relacionamentos conectam tabelas em um modelo."
+        }
+      ]
+    },
+    {
+      "id": "ddl-05",
+      "version": 1,
+      "position": 5,
+      "title": "Desafio: modele seu banco",
+      "objective": "Modele uma estrutura pronta para crescer.",
+      "skills": ["modelagem", "unique", "foreign-key"],
+      "kind": "challenge",
+      "requires": ["ddl-04"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Modelagem",
+          "question": "Qual decisão reduz duplicação de dados?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Guardar tudo em uma tabela",
+              "value": "Guardar tudo em uma tabela",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Remover chaves",
+              "value": "Remover chaves",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Repetir nomes",
+              "value": "Repetir nomes",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Separar entidades relacionadas",
+              "value": "Separar entidades relacionadas",
+              "correct": true
+            }
+          ],
+          "explanation": "Separar entidades reduz redundância."
+        },
+        {
+          "id": "ddl-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Unicidade",
+          "question": "Complete a restrição que impede e-mails duplicados.",
+          "content": "Para garantir um e-mail único, use {{blank}}.",
+          "answer": "UNIQUE",
+          "acceptedAnswers": ["unique"],
+          "caseSensitive": false,
+          "explanation": "UNIQUE protege valores que não podem se repetir."
+        },
+        {
+          "id": "ddl-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Índice",
+          "question": "Complete o nome do índice.",
+          "language": "sql",
+          "code": "CREATE INDEX {{blank}} ON users(email);",
+          "answer": "idx_users_email",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Um nome descritivo facilita a manutenção."
+        },
+        {
+          "id": "ddl-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: perfil do usuário",
+          "question": "Crie user_profiles com user_id como chave e relação para users.",
+          "language": "sql",
+          "instructions": [
+            "Use user_id como PRIMARY KEY.",
+            "Adicione bio TEXT.",
+            "Relacione user_id com users(id)."
+          ],
+          "initialCode": "CREATE TABLE IF NOT EXISTS user_profiles (\n  user_id INTEGER PRIMARY KEY,\n  bio TEXT\n  -- Relacione user_id com users(id)\n);",
+          "solutionCode": "CREATE TABLE IF NOT EXISTS user_profiles (user_id INTEGER PRIMARY KEY, bio TEXT, FOREIGN KEY (user_id) REFERENCES users(id))",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Você criou uma estrutura pronta para crescer."
+        }
+      ]
+    },
+    {
+      "id": "ddl-06",
+      "version": 1,
+      "position": 6,
+      "title": "Índices e performance",
+      "objective": "Índices, planos de execução e buscas eficientes.",
+      "skills": ["create-index", "explain-query-plan"],
+      "kind": "lesson",
+      "requires": ["ddl-05"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Busca rápida",
+          "question": "Qual objeto ajuda a acelerar buscas em uma coluna?",
+          "options": [
+            {
+              "id": "a",
+              "label": "INDEX",
+              "value": "INDEX",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "VIEW",
+              "value": "VIEW",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "TRIGGER",
+              "value": "TRIGGER",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "SEQUENCE",
+              "value": "SEQUENCE",
+              "correct": false
+            }
+          ],
+          "explanation": "Índices organizam referências para localizar valores com eficiência."
+        },
+        {
+          "id": "ddl-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Plano de execução",
+          "question": "Complete o comando que mostra como uma consulta será executada.",
+          "content": "Para analisar uma consulta, usamos EXPLAIN {{blank}}.",
+          "answer": "QUERY PLAN",
+          "acceptedAnswers": ["query plan"],
+          "caseSensitive": false,
+          "explanation": "EXPLAIN QUERY PLAN ajuda a investigar desempenho."
+        },
+        {
+          "id": "ddl-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Criando índice",
+          "question": "Crie um índice para busca por email.",
+          "language": "sql",
+          "code": "CREATE {{blank}} idx_users_email ON users(email);",
+          "answer": "INDEX",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "CREATE INDEX cria uma estrutura de busca."
+        },
+        {
+          "id": "ddl-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: índice de usuários",
+          "question": "Crie idx_users_email para a coluna email.",
+          "language": "sql",
+          "instructions": [
+            "Use CREATE INDEX.",
+            "Nomeie o índice idx_users_email.",
+            "Aponte para users(email)."
+          ],
+          "initialCode": "CREATE INDEX idx_users_email\nON ",
+          "solutionCode": "CREATE INDEX idx_users_email ON users(email)",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Um índice bem escolhido melhora buscas frequentes."
+        }
+      ]
+    },
+    {
+      "id": "ddl-07",
+      "version": 1,
+      "position": 7,
+      "title": "Desafio: schema completo",
+      "objective": "Modele uma tabela pronta para receber dados.",
+      "skills": ["create-table", "primary-key", "not-null"],
+      "kind": "challenge",
+      "requires": ["ddl-06"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ddl-07-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Schema",
+          "question": "O que um schema representa?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Uma única linha",
+              "value": "Uma única linha",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Somente um índice",
+              "value": "Somente um índice",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "A estrutura organizada do banco",
+              "value": "A estrutura organizada do banco",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Um valor calculado",
+              "value": "Um valor calculado",
+              "correct": false
+            }
+          ],
+          "explanation": "Schema reúne tabelas, relações, restrições e objetos."
+        },
+        {
+          "id": "ddl-07-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Consistência",
+          "question": "Complete a restrição que garante que um valor exista.",
+          "content": "Para impedir ausência de valor, usamos {{blank}}.",
+          "answer": "NOT NULL",
+          "acceptedAnswers": ["not null"],
+          "caseSensitive": false,
+          "explanation": "NOT NULL protege campos essenciais."
+        },
+        {
+          "id": "ddl-07-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Tabela de eventos",
+          "question": "Complete a chave primária da tabela.",
+          "language": "sql",
+          "code": "CREATE TABLE events (id INTEGER {{blank}}, name TEXT NOT NULL);",
+          "answer": "PRIMARY KEY",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "A chave identifica cada evento."
+        },
+        {
+          "id": "ddl-07-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: tabela de eventos",
+          "question": "Crie events com id como chave, name obrigatório e created_at textual.",
+          "language": "sql",
+          "instructions": [
+            "Defina id como PRIMARY KEY.",
+            "Torne name obrigatório.",
+            "Adicione created_at TEXT."
+          ],
+          "initialCode": "CREATE TABLE events (\n  id INTEGER PRIMARY KEY,\n  -- Adicione name obrigatório e created_at TEXT\n);",
+          "solutionCode": "CREATE TABLE events (id INTEGER PRIMARY KEY, name TEXT NOT NULL, created_at TEXT)",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "compareDatabaseState": true
+          },
+          "explanation": "Você encerrou DDL modelando uma tabela pronta para receber dados."
+        }
+      ]
+    }
+  ]
+}

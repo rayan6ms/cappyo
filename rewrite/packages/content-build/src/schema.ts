@@ -10,10 +10,16 @@ const FixtureRefSchema = v.object({
   role: v.optional(v.picklist(["seed", "file", "reference"]), "file"),
 });
 
+const SqlOrderSpecSchema = v.object({
+  columnIndex: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  direction: v.picklist(["ASC", "DESC"]),
+});
+
 const SqlExpectedResultSchema = v.object({
   columns: v.array(NonEmptyString),
   rows: v.array(v.array(v.unknown())),
   orderMatters: v.optional(v.boolean()),
+  orderBy: v.optional(v.pipe(v.array(SqlOrderSpecSchema), v.minLength(1))),
   flexibleAliases: v.optional(v.array(NonEmptyString)),
 });
 

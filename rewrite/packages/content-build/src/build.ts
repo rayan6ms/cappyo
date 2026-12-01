@@ -93,6 +93,9 @@ function normalizeSqlCheck(spec: SqlCheckSpecSource): SqlCheckSpec {
             ...(spec.expectedResult.orderMatters !== undefined
               ? { orderMatters: spec.expectedResult.orderMatters }
               : {}),
+            ...(spec.expectedResult.orderBy !== undefined
+              ? { orderBy: spec.expectedResult.orderBy }
+              : {}),
             ...(spec.expectedResult.flexibleAliases !== undefined
               ? { flexibleAliases: spec.expectedResult.flexibleAliases }
               : {}),

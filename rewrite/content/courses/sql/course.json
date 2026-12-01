@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sql",
   "title": "SQL na prática",
-  "description": "Consulte, filtre e transforme dados relacionais em um banco SQLite descartável direto no navegador.",
+  "description": "Consulte, filtre, manipule e modele dados relacionais em um banco SQLite descartável direto no navegador.",
   "locale": "pt-BR",
   "language": "sql",
   "version": 1,
@@ -15,12 +15,44 @@
   },
   "modules": [
     {
-      "id": "sql-intro",
-      "title": "Introdução ao SQL",
+      "id": "sql-basico",
+      "title": "SQL Básico",
       "level": "iniciante",
-      "file": "modules/01-introducao.json",
-      "lessonCount": 1,
-      "exerciseCount": 4
+      "file": "modules/01-sql-basico.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "manipulacao",
+      "title": "Manipulação de Dados",
+      "level": "iniciante",
+      "file": "modules/02-manipulacao.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    },
+    {
+      "id": "where-avancado",
+      "title": "Consultas com WHERE",
+      "level": "iniciante-avancando",
+      "file": "modules/03-where-avancado.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "tabelas",
+      "title": "Criação de Tabelas",
+      "level": "iniciante-avancando",
+      "file": "modules/04-tabelas.json",
+      "lessonCount": 7,
+      "exerciseCount": 28
+    },
+    {
+      "id": "join",
+      "title": "Relacionamentos e JOIN",
+      "level": "intermediario-inicial",
+      "file": "modules/05-join.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
     }
   ]
 }

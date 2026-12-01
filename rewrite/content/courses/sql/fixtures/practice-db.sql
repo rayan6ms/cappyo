@@ -1,5 +1,3 @@
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE users (
   id INTEGER PRIMARY KEY NOT NULL,
   name TEXT NOT NULL,

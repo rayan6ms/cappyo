@@ -1,0 +1,580 @@
+{
+  "id": "sql-basico",
+  "position": 1,
+  "title": "SQL Básico",
+  "level": "iniciante",
+  "description": "Aprenda a consultar, projetar, filtrar e ordenar seus primeiros dados em SQLite.",
+  "lessons": [
+    {
+      "id": "sql-intro-01",
+      "version": 1,
+      "position": 1,
+      "title": "Comandos básicos",
+      "objective": "Use SELECT, FROM e WHERE para projetar colunas e filtrar registros em uma tabela.",
+      "skills": ["select", "from", "where"],
+      "kind": "lesson",
+      "requires": [],
+      "explanationFile": "lessons/sql-intro-01.md",
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "sql-intro-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Comando de consulta",
+          "question": "Qual comando usamos para consultar dados?",
+          "options": [
+            {
+              "id": "a",
+              "label": "INSERT",
+              "value": "INSERT",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "SELECT",
+              "value": "SELECT",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "UPDATE",
+              "value": "UPDATE",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "DELETE",
+              "value": "DELETE",
+              "correct": false
+            }
+          ],
+          "explanation": "SELECT recupera dados de uma ou mais tabelas."
+        },
+        {
+          "id": "sql-intro-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Origem dos dados",
+          "question": "Complete a cláusula que indica a tabela consultada.",
+          "content": "Para ler dados de uma tabela, usamos a cláusula {{blank}}.",
+          "answer": "FROM",
+          "acceptedAnswers": ["from"],
+          "caseSensitive": false,
+          "explanation": "FROM define a origem dos dados."
+        },
+        {
+          "id": "sql-intro-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Projetando colunas",
+          "question": "Selecione apenas o nome dos usuários.",
+          "language": "sql",
+          "code": "SELECT {{blank}} FROM users;",
+          "answer": "name",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name"],
+              "rows": [
+                ["João Silva"],
+                ["Maria Souza"],
+                ["Carlos Oliveira"],
+                ["Ana Costa"],
+                ["Pedro Santos"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "A coluna vem logo depois do SELECT."
+        },
+        {
+          "id": "sql-intro-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: usuários ativos",
+          "question": "Retorne nome e e-mail dos usuários ativos.",
+          "language": "sql",
+          "instructions": [
+            "Use a tabela users.",
+            "Retorne somente name e email.",
+            "Filtre active = true."
+          ],
+          "initialCode": "SELECT name, email\nFROM users\nWHERE ",
+          "solutionCode": "SELECT name, email FROM users WHERE active = true",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "booleanColumns": ["active"],
+            "expectedResult": {
+              "columns": ["name", "email"],
+              "rows": [
+                ["João Silva", "joao@example.com"],
+                ["Maria Souza", "maria@example.com"],
+                ["Ana Costa", "ana@example.com"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "hint": "Em SQLite, você pode filtrar a coluna booleana com active = true ou active = 1.",
+          "explanation": "Você combinou SELECT, FROM e WHERE."
+        }
+      ]
+    },
+    {
+      "id": "sql-intro-02",
+      "version": 1,
+      "position": 2,
+      "title": "Selecionando colunas",
+      "objective": "Projete colunas, use aliases e remova repetições.",
+      "skills": ["select", "as", "distinct"],
+      "kind": "lesson",
+      "requires": ["sql-intro-01"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "sql-intro-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Apelidos de coluna",
+          "question": "Qual palavra cria um apelido para uma coluna?",
+          "options": [
+            {
+              "id": "a",
+              "label": "AS",
+              "value": "AS",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "BY",
+              "value": "BY",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ON",
+              "value": "ON",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "IN",
+              "value": "IN",
+              "correct": false
+            }
+          ],
+          "explanation": "AS deixa o resultado mais legível."
+        },
+        {
+          "id": "sql-intro-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Valores únicos",
+          "question": "Complete o comando que remove repetições.",
+          "content": "Para retornar cada valor uma única vez, usamos {{blank}}.",
+          "answer": "DISTINCT",
+          "acceptedAnswers": ["distinct"],
+          "caseSensitive": false,
+          "explanation": "DISTINCT elimina valores repetidos."
+        },
+        {
+          "id": "sql-intro-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Criando um alias",
+          "question": "Dê o alias user_name para name.",
+          "language": "sql",
+          "code": "SELECT name AS {{blank}} FROM users;",
+          "answer": "user_name",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["user_name"],
+              "rows": [
+                ["João Silva"],
+                ["Maria Souza"],
+                ["Carlos Oliveira"],
+                ["Ana Costa"],
+                ["Pedro Santos"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "O alias aparece no cabeçalho do resultado."
+        },
+        {
+          "id": "sql-intro-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: resultado legível",
+          "question": "Retorne name como user_name e o e-mail de cada usuário.",
+          "language": "sql",
+          "instructions": ["Use AS para renomear name.", "Mantenha a coluna email."],
+          "initialCode": "SELECT name, email\nFROM users",
+          "solutionCode": "SELECT name AS user_name, email FROM users",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["user_name", "email"],
+              "rows": [
+                ["João Silva", "joao@example.com"],
+                ["Maria Souza", "maria@example.com"],
+                ["Carlos Oliveira", "carlos@example.com"],
+                ["Ana Costa", "ana@example.com"],
+                ["Pedro Santos", "pedro@example.com"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Aliases deixam consultas prontas para relatórios."
+        }
+      ]
+    },
+    {
+      "id": "sql-intro-03",
+      "version": 1,
+      "position": 3,
+      "title": "Filtrando dados",
+      "objective": "Encontre exatamente as linhas que você precisa.",
+      "skills": ["where", "comparacoes"],
+      "kind": "lesson",
+      "requires": ["sql-intro-02"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "sql-intro-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Filtro de linhas",
+          "question": "Qual cláusula filtra as linhas retornadas?",
+          "options": [
+            {
+              "id": "a",
+              "label": "ORDER BY",
+              "value": "ORDER BY",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "GROUP BY",
+              "value": "GROUP BY",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "WHERE",
+              "value": "WHERE",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "LIMIT",
+              "value": "LIMIT",
+              "correct": false
+            }
+          ],
+          "explanation": "WHERE aplica uma condição aos registros."
+        },
+        {
+          "id": "sql-intro-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Comparação numérica",
+          "question": "Complete o operador para buscar preços maiores que 50.",
+          "content": "Para filtrar produtos com preço acima de 50, usamos o operador {{blank}}.",
+          "answer": ">",
+          "caseSensitive": false,
+          "explanation": "O operador > significa maior que."
+        },
+        {
+          "id": "sql-intro-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Filtrando produtos",
+          "question": "Selecione produtos com preço maior que 50.",
+          "language": "sql",
+          "code": "SELECT * FROM products WHERE price {{blank}} 50;",
+          "answer": ">",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "title", "price", "stock"],
+              "rows": [
+                [2, "Curso de React Avançado", 89.9, 50],
+                [3, "Modelagem de Banco de Dados", 59.9, 30],
+                [5, "Arquitetura de Dados", 119.9, 25]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Use > para comparar números."
+        },
+        {
+          "id": "sql-intro-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: produtos premium",
+          "question": "Retorne título e preço dos produtos que custam mais de 50.",
+          "language": "sql",
+          "instructions": [
+            "Use products.",
+            "Retorne title e price.",
+            "Use uma condição maior que 50."
+          ],
+          "initialCode": "SELECT title, price\nFROM products\nWHERE ",
+          "solutionCode": "SELECT title, price FROM products WHERE price > 50",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title", "price"],
+              "rows": [
+                ["Curso de React Avançado", 89.9],
+                ["Modelagem de Banco de Dados", 59.9],
+                ["Arquitetura de Dados", 119.9]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "WHERE transforma uma consulta ampla em uma resposta objetiva."
+        }
+      ]
+    },
+    {
+      "id": "sql-intro-04",
+      "version": 1,
+      "position": 4,
+      "title": "Ordenando resultados",
+      "objective": "Organize rankings com ORDER BY e LIMIT.",
+      "skills": ["order-by", "limit"],
+      "kind": "lesson",
+      "requires": ["sql-intro-03"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "sql-intro-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Ordenação",
+          "question": "Qual cláusula organiza o resultado?",
+          "options": [
+            {
+              "id": "a",
+              "label": "SORT BY",
+              "value": "SORT BY",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "GROUP BY",
+              "value": "GROUP BY",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ARRANGE BY",
+              "value": "ARRANGE BY",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "ORDER BY",
+              "value": "ORDER BY",
+              "correct": true
+            }
+          ],
+          "explanation": "ORDER BY organiza uma ou mais colunas."
+        },
+        {
+          "id": "sql-intro-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Ordem decrescente",
+          "question": "Complete para ordenar do maior para o menor.",
+          "content": "ORDER BY price {{blank}};",
+          "answer": "DESC",
+          "acceptedAnswers": ["desc", "descending"],
+          "caseSensitive": false,
+          "explanation": "DESC exibe os maiores valores primeiro."
+        },
+        {
+          "id": "sql-intro-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Ordem crescente",
+          "question": "Ordene produtos do menor para o maior preço.",
+          "language": "sql",
+          "code": "SELECT * FROM products ORDER BY price {{blank}};",
+          "answer": "ASC",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "title", "price", "stock"],
+              "rows": [
+                [4, "Guia de Índices SQL", 29.9, 15],
+                [1, "Dominando SQL", 49.9, 100],
+                [3, "Modelagem de Banco de Dados", 59.9, 30],
+                [2, "Curso de React Avançado", 89.9, 50],
+                [5, "Arquitetura de Dados", 119.9, 25]
+              ],
+              "orderMatters": true
+            }
+          },
+          "explanation": "ASC é a ordem crescente."
+        },
+        {
+          "id": "sql-intro-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: ranking de preços",
+          "question": "Retorne os dois produtos mais caros.",
+          "language": "sql",
+          "instructions": ["Ordene price do maior para o menor.", "Limite o resultado a 2 linhas."],
+          "initialCode": "SELECT title, price\nFROM products\nORDER BY price DESC\nLIMIT ",
+          "solutionCode": "SELECT title, price FROM products ORDER BY price DESC LIMIT 2",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title", "price"],
+              "rows": [
+                ["Arquitetura de Dados", 119.9],
+                ["Curso de React Avançado", 89.9]
+              ],
+              "orderMatters": true
+            }
+          },
+          "explanation": "ORDER BY e LIMIT juntos criam rankings."
+        }
+      ]
+    },
+    {
+      "id": "sql-intro-05",
+      "version": 1,
+      "position": 5,
+      "title": "Desafio: SELECT completo",
+      "objective": "Combine seleção, filtros e ordenação.",
+      "skills": ["select", "where", "order-by"],
+      "kind": "challenge",
+      "requires": ["sql-intro-04"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "sql-intro-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Limitar resultados",
+          "question": "Qual cláusula limita a quantidade de linhas?",
+          "options": [
+            {
+              "id": "a",
+              "label": "LIMIT",
+              "value": "LIMIT",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "TOP",
+              "value": "TOP",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "TAKE",
+              "value": "TAKE",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "FIRST",
+              "value": "FIRST",
+              "correct": false
+            }
+          ],
+          "explanation": "No SQLite, LIMIT define quantas linhas serão retornadas."
+        },
+        {
+          "id": "sql-intro-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Origem",
+          "question": "Complete a consulta que lê usuários.",
+          "content": "SELECT name {{blank}} users;",
+          "answer": "FROM",
+          "acceptedAnswers": ["from"],
+          "caseSensitive": false,
+          "explanation": "FROM conecta as colunas à tabela."
+        },
+        {
+          "id": "sql-intro-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Booleanos",
+          "question": "Busque usuários ativos.",
+          "language": "sql",
+          "code": "SELECT name FROM users WHERE active = {{blank}};",
+          "answer": "true",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "booleanColumns": ["active"],
+            "expectedResult": {
+              "columns": ["name"],
+              "rows": [["João Silva"], ["Maria Souza"], ["Ana Costa"]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Em SQLite, true representa 1."
+        },
+        {
+          "id": "sql-intro-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: ativos em ordem",
+          "question": "Liste os nomes dos usuários ativos em ordem alfabética.",
+          "language": "sql",
+          "instructions": ["Filtre active = true.", "Ordene name de forma crescente."],
+          "initialCode": "SELECT name\nFROM users\nWHERE active = true\nORDER BY ",
+          "solutionCode": "SELECT name FROM users WHERE active = true ORDER BY name ASC",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "booleanColumns": ["active"],
+            "expectedResult": {
+              "columns": ["name"],
+              "rows": [["Ana Costa"], ["João Silva"], ["Maria Souza"]],
+              "orderMatters": true
+            }
+          },
+          "explanation": "Você combinou seleção, filtro e ordenação."
+        }
+      ]
+    }
+  ]
+}

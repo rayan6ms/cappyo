@@ -1,0 +1,546 @@
+{
+  "id": "where-avancado",
+  "position": 3,
+  "title": "Consultas com WHERE",
+  "level": "iniciante-avancando",
+  "description": "Combine filtros compostos, operadores lógicos, intervalos e buscas textuais.",
+  "lessons": [
+    {
+      "id": "where-01",
+      "version": 1,
+      "position": 1,
+      "title": "AND, OR e NOT",
+      "objective": "Combine condições para criar regras claras.",
+      "skills": ["and", "or", "where"],
+      "kind": "lesson",
+      "requires": ["dml-06"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "where-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Condições",
+          "question": "Qual operador exige que duas condições sejam verdadeiras?",
+          "options": [
+            {
+              "id": "a",
+              "label": "OR",
+              "value": "OR",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "AND",
+              "value": "AND",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "NOT",
+              "value": "NOT",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "XOR",
+              "value": "XOR",
+              "correct": false
+            }
+          ],
+          "explanation": "AND exige que as duas condições sejam verdadeiras."
+        },
+        {
+          "id": "where-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Alternativas",
+          "question": "Complete o operador para aceitar uma condição ou outra.",
+          "content": "Use {{blank}} quando qualquer condição puder ser verdadeira.",
+          "answer": "OR",
+          "acceptedAnswers": ["or"],
+          "caseSensitive": false,
+          "explanation": "OR amplia o conjunto de resultados."
+        },
+        {
+          "id": "where-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Combinando filtros",
+          "question": "Busque produtos caros e com estoque.",
+          "language": "sql",
+          "code": "SELECT title, price FROM products WHERE price > 50 {{blank}} stock > 30;",
+          "answer": "AND",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title", "price"],
+              "rows": [["Curso de React Avançado", 89.9]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "AND combina filtros obrigatórios."
+        },
+        {
+          "id": "where-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: estoque premium",
+          "question": "Liste produtos com preço maior que 50 e estoque maior que 30.",
+          "language": "sql",
+          "instructions": ["Use duas condições.", "Combine-as com AND.", "Retorne title e price."],
+          "initialCode": "SELECT title, price\nFROM products\nWHERE price > 50\n  AND ",
+          "solutionCode": "SELECT title, price FROM products WHERE price > 50 AND stock > 30",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title", "price"],
+              "rows": [["Curso de React Avançado", 89.9]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Filtros compostos expressam regras de negócio."
+        }
+      ]
+    },
+    {
+      "id": "where-02",
+      "version": 1,
+      "position": 2,
+      "title": "IN e BETWEEN",
+      "objective": "Consulte listas e intervalos de valores.",
+      "skills": ["in", "between"],
+      "kind": "lesson",
+      "requires": ["where-01"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "where-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Lista de valores",
+          "question": "Qual operador verifica se um valor está em uma lista?",
+          "options": [
+            {
+              "id": "a",
+              "label": "MATCH",
+              "value": "MATCH",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "LIST",
+              "value": "LIST",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ANY OF",
+              "value": "ANY OF",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "IN",
+              "value": "IN",
+              "correct": true
+            }
+          ],
+          "explanation": "IN evita repetir vários ORs."
+        },
+        {
+          "id": "where-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Intervalos",
+          "question": "Complete o operador para buscar valores entre dois limites.",
+          "content": "Use {{blank}} para consultar um intervalo inclusivo.",
+          "answer": "BETWEEN",
+          "acceptedAnswers": ["between"],
+          "caseSensitive": false,
+          "explanation": "BETWEEN inclui os dois limites."
+        },
+        {
+          "id": "where-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "IDs selecionados",
+          "question": "Busque os produtos 1 e 3.",
+          "language": "sql",
+          "code": "SELECT * FROM products WHERE id {{blank}} (1, 3);",
+          "answer": "IN",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "title", "price", "stock"],
+              "rows": [
+                [1, "Dominando SQL", 49.9, 100],
+                [3, "Modelagem de Banco de Dados", 59.9, 30]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "IN recebe uma lista entre parênteses."
+        },
+        {
+          "id": "where-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: faixa de preços",
+          "question": "Liste produtos com preço entre 40 e 90, inclusive.",
+          "language": "sql",
+          "instructions": ["Use BETWEEN.", "Considere os limites 40 e 90."],
+          "initialCode": "SELECT title\nFROM products\nWHERE price ",
+          "solutionCode": "SELECT title FROM products WHERE price BETWEEN 40 AND 90",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title"],
+              "rows": [
+                ["Dominando SQL"],
+                ["Curso de React Avançado"],
+                ["Modelagem de Banco de Dados"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "BETWEEN funciona bem para preços, datas e pontuações."
+        }
+      ]
+    },
+    {
+      "id": "where-03",
+      "version": 1,
+      "position": 3,
+      "title": "LIKE e IS NULL",
+      "objective": "Pesquise textos e trate valores ausentes.",
+      "skills": ["like", "is-null"],
+      "kind": "lesson",
+      "requires": ["where-02"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "where-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Busca textual",
+          "question": "Qual operador pesquisa um padrão de texto?",
+          "options": [
+            {
+              "id": "a",
+              "label": "LIKE",
+              "value": "LIKE",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "TEXT",
+              "value": "TEXT",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "CONTAINS",
+              "value": "CONTAINS",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "SEARCH",
+              "value": "SEARCH",
+              "correct": false
+            }
+          ],
+          "explanation": "LIKE usa curingas como %."
+        },
+        {
+          "id": "where-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Valores ausentes",
+          "question": "Complete a expressão para encontrar valores nulos.",
+          "content": "Para verificar ausência de valor, escrevemos coluna {{blank}}.",
+          "answer": "IS NULL",
+          "acceptedAnswers": ["is null"],
+          "caseSensitive": false,
+          "explanation": "NULL não deve ser comparado com =."
+        },
+        {
+          "id": "where-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Padrão de nome",
+          "question": "Busque títulos que começam com Curso.",
+          "language": "sql",
+          "code": "SELECT * FROM products WHERE title {{blank}} 'Curso%';",
+          "answer": "LIKE",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "title", "price", "stock"],
+              "rows": [[2, "Curso de React Avançado", 89.9, 50]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "% representa qualquer sequência de caracteres."
+        },
+        {
+          "id": "where-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: busca por texto",
+          "question": "Encontre produtos que contenham SQL no título.",
+          "language": "sql",
+          "instructions": ["Use LIKE.", "Procure SQL em qualquer posição."],
+          "initialCode": "SELECT title\nFROM products\nWHERE title LIKE ",
+          "solutionCode": "SELECT title FROM products WHERE title LIKE '%SQL%'",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title"],
+              "rows": [["Dominando SQL"], ["Guia de Índices SQL"]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "LIKE cria buscas flexíveis."
+        }
+      ]
+    },
+    {
+      "id": "where-04",
+      "version": 1,
+      "position": 4,
+      "title": "Comparações e funções",
+      "objective": "Use operadores inclusivos e COALESCE.",
+      "skills": ["comparacoes", "coalesce", "order-by"],
+      "kind": "lesson",
+      "requires": ["where-03"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "where-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Limite inclusivo",
+          "question": "Qual operador inclui o próprio valor na comparação?",
+          "options": [
+            {
+              "id": "a",
+              "label": ">",
+              "value": ">",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "=>",
+              "value": "=>",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": ">=",
+              "value": ">=",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "==",
+              "value": "==",
+              "correct": false
+            }
+          ],
+          "explanation": ">= significa maior ou igual."
+        },
+        {
+          "id": "where-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Valores substitutos",
+          "question": "Qual função substitui NULL por um valor padrão?",
+          "content": "A função {{blank}} pode substituir valores nulos.",
+          "answer": "COALESCE",
+          "acceptedAnswers": ["coalesce"],
+          "caseSensitive": false,
+          "explanation": "COALESCE retorna o primeiro valor não nulo."
+        },
+        {
+          "id": "where-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Preço mínimo",
+          "question": "Busque produtos a partir de 59.9.",
+          "language": "sql",
+          "code": "SELECT * FROM products WHERE price {{blank}} 59.9;",
+          "answer": ">=",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "title", "price", "stock"],
+              "rows": [
+                [2, "Curso de React Avançado", 89.9, 50],
+                [3, "Modelagem de Banco de Dados", 59.9, 30],
+                [5, "Arquitetura de Dados", 119.9, 25]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Use uma comparação inclusiva."
+        },
+        {
+          "id": "where-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: faixa superior",
+          "question": "Liste produtos a partir de 59.9, do mais caro para o mais barato.",
+          "language": "sql",
+          "instructions": ["Use >= 59.9.", "Ordene price com DESC."],
+          "initialCode": "SELECT title, price\nFROM products\nWHERE price >= 59.9\nORDER BY ",
+          "solutionCode": "SELECT title, price FROM products WHERE price >= 59.9 ORDER BY price DESC",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["title", "price"],
+              "rows": [
+                ["Arquitetura de Dados", 119.9],
+                ["Curso de React Avançado", 89.9],
+                ["Modelagem de Banco de Dados", 59.9]
+              ],
+              "orderMatters": true
+            }
+          },
+          "explanation": "Comparação e ordenação deixam o resultado pronto para análise."
+        }
+      ]
+    },
+    {
+      "id": "where-05",
+      "version": 1,
+      "position": 5,
+      "title": "Desafio: filtros",
+      "objective": "Traduza uma regra de negócio em SQL.",
+      "skills": ["not", "like", "filtros-compostos"],
+      "kind": "challenge",
+      "requires": ["where-04"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "where-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Precedência",
+          "question": "O que agrupa condições complexas?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vírgulas",
+              "value": "Vírgulas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Parênteses",
+              "value": "Parênteses",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ponto e vírgula",
+              "value": "Ponto e vírgula",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Aspas simples",
+              "value": "Aspas simples",
+              "correct": false
+            }
+          ],
+          "explanation": "Parênteses deixam a intenção explícita."
+        },
+        {
+          "id": "where-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Negação",
+          "question": "Complete o operador que inverte uma condição.",
+          "content": "Para negar uma condição, usamos {{blank}}.",
+          "answer": "NOT",
+          "acceptedAnswers": ["not"],
+          "caseSensitive": false,
+          "explanation": "NOT inverte verdadeiro e falso."
+        },
+        {
+          "id": "where-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Usuários não inativos",
+          "question": "Complete a condição de negação.",
+          "language": "sql",
+          "code": "SELECT name FROM users WHERE {{blank}} active;",
+          "answer": "NOT",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "booleanColumns": ["active"],
+            "expectedResult": {
+              "columns": ["name"],
+              "rows": [["Carlos Oliveira"], ["Pedro Santos"]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "NOT pode vir antes de uma expressão booleana."
+        },
+        {
+          "id": "where-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: nomes com A",
+          "question": "Liste usuários ativos cujo nome começa com A.",
+          "language": "sql",
+          "instructions": ["Combine active = true com LIKE.", "Use o padrão A%."],
+          "initialCode": "SELECT name\nFROM users\nWHERE active = true\n  AND name LIKE ",
+          "solutionCode": "SELECT name FROM users WHERE active = true AND name LIKE 'A%'",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "booleanColumns": ["active"],
+            "expectedResult": {
+              "columns": ["name"],
+              "rows": [["Ana Costa"]],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Você traduziu uma regra de negócio em filtros SQL."
+        }
+      ]
+    }
+  ]
+}

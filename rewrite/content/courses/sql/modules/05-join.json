@@ -1,0 +1,738 @@
+{
+  "id": "join",
+  "position": 5,
+  "title": "Relacionamentos e JOIN",
+  "level": "intermediario-inicial",
+  "description": "Conecte múltiplas tabelas e construa métricas de negócio com agregações.",
+  "lessons": [
+    {
+      "id": "join-01",
+      "version": 1,
+      "position": 1,
+      "title": "INNER JOIN",
+      "objective": "Combine linhas que possuem correspondência.",
+      "skills": ["inner-join", "on"],
+      "kind": "lesson",
+      "requires": ["ddl-07"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "join-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Correspondências",
+          "question": "O que o INNER JOIN retorna?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Todas as linhas da esquerda",
+              "value": "Todas as linhas da esquerda",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Somente linhas com correspondência",
+              "value": "Somente linhas com correspondência",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Somente linhas nulas",
+              "value": "Somente linhas nulas",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Apenas a primeira linha",
+              "value": "Apenas a primeira linha",
+              "correct": false
+            }
+          ],
+          "explanation": "INNER JOIN mantém pares existentes nas duas tabelas."
+        },
+        {
+          "id": "join-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Condição do join",
+          "question": "Complete a palavra que introduz a condição.",
+          "content": "A condição aparece depois de {{blank}}.",
+          "answer": "ON",
+          "acceptedAnswers": ["on"],
+          "caseSensitive": false,
+          "explanation": "ON explica como as tabelas se relacionam."
+        },
+        {
+          "id": "join-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Conectando pedidos",
+          "question": "Complete o join entre usuários e pedidos.",
+          "language": "sql",
+          "code": "SELECT users.name, orders.total FROM users {{blank}} orders ON users.id = orders.user_id;",
+          "answer": "INNER JOIN",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "total"],
+              "rows": [
+                ["João Silva", 150.5],
+                ["Maria Souza", 89.9],
+                ["João Silva", 230],
+                ["Ana Costa", 45]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "INNER JOIN conecta pedidos aos usuários."
+        },
+        {
+          "id": "join-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: pedidos com dono",
+          "question": "Retorne nome do usuário e total de cada pedido.",
+          "language": "sql",
+          "instructions": ["Relacione users.id com orders.user_id.", "Retorne name e total."],
+          "initialCode": "SELECT users.name, orders.total\nFROM users\nINNER JOIN orders\n  ON ",
+          "solutionCode": "SELECT users.name, orders.total FROM users INNER JOIN orders ON users.id = orders.user_id",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "total"],
+              "rows": [
+                ["João Silva", 150.5],
+                ["Maria Souza", 89.9],
+                ["João Silva", 230],
+                ["Ana Costa", 45]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "JOIN reúne informações distribuídas em tabelas."
+        }
+      ]
+    },
+    {
+      "id": "join-02",
+      "version": 1,
+      "position": 2,
+      "title": "LEFT JOIN",
+      "objective": "Preserve registros sem correspondência.",
+      "skills": ["left-join", "alias"],
+      "kind": "lesson",
+      "requires": ["join-01"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "join-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Preservar registros",
+          "question": "Qual join mantém todas as linhas da tabela à esquerda?",
+          "options": [
+            {
+              "id": "a",
+              "label": "INNER JOIN",
+              "value": "INNER JOIN",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "CROSS JOIN",
+              "value": "CROSS JOIN",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "RIGHT JOIN",
+              "value": "RIGHT JOIN",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "LEFT JOIN",
+              "value": "LEFT JOIN",
+              "correct": true
+            }
+          ],
+          "explanation": "LEFT JOIN preserva a tabela principal."
+        },
+        {
+          "id": "join-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Apelido de tabela",
+          "question": "Complete o termo usado para criar um apelido.",
+          "content": "Em FROM users u, a letra u é um {{blank}}.",
+          "answer": "ALIAS",
+          "acceptedAnswers": ["alias"],
+          "caseSensitive": false,
+          "explanation": "Alias deixa consultas longas mais legíveis."
+        },
+        {
+          "id": "join-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Pedidos opcionais",
+          "question": "Complete o join que preserva todos os usuários.",
+          "language": "sql",
+          "code": "SELECT u.name, o.total FROM users u LEFT {{blank}} orders o ON u.id = o.user_id;",
+          "answer": "JOIN",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "total"],
+              "rows": [
+                ["João Silva", 150.5],
+                ["João Silva", 230],
+                ["Maria Souza", 89.9],
+                ["Carlos Oliveira", null],
+                ["Ana Costa", 45],
+                ["Pedro Santos", null]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "LEFT JOIN inclui usuários sem pedidos."
+        },
+        {
+          "id": "join-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: todos os usuários",
+          "question": "Liste cada usuário e seus pedidos, incluindo quem não comprou.",
+          "language": "sql",
+          "instructions": [
+            "Use LEFT JOIN.",
+            "Relacione u.id com o.user_id.",
+            "Retorne usuários sem pedidos."
+          ],
+          "initialCode": "SELECT u.name, o.total\nFROM users u\nLEFT JOIN orders o\n  ON ",
+          "solutionCode": "SELECT u.name, o.total FROM users u LEFT JOIN orders o ON u.id = o.user_id",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "total"],
+              "rows": [
+                ["João Silva", 150.5],
+                ["João Silva", 230],
+                ["Maria Souza", 89.9],
+                ["Carlos Oliveira", null],
+                ["Ana Costa", 45],
+                ["Pedro Santos", null]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "LEFT JOIN encontra também a ausência de dados."
+        }
+      ]
+    },
+    {
+      "id": "join-03",
+      "version": 1,
+      "position": 3,
+      "title": "Aliases e múltiplos JOINs",
+      "objective": "Leia consultas com várias tabelas.",
+      "skills": ["multi-join", "alias"],
+      "kind": "lesson",
+      "requires": ["join-02"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "join-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Legibilidade",
+          "question": "Por que usar aliases em JOINs?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Para encurtar referências",
+              "value": "Para encurtar referências",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Para apagar tabelas",
+              "value": "Para apagar tabelas",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Para criar usuários",
+              "value": "Para criar usuários",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Para ordenar automaticamente",
+              "value": "Para ordenar automaticamente",
+              "correct": false
+            }
+          ],
+          "explanation": "Aliases diferenciam e encurtam referências."
+        },
+        {
+          "id": "join-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Conexão",
+          "question": "Complete o termo que liga duas tabelas.",
+          "content": "A expressão que conecta colunas vem depois de {{blank}}.",
+          "answer": "ON",
+          "acceptedAnswers": ["on"],
+          "caseSensitive": false,
+          "explanation": "ON recebe a condição de relacionamento."
+        },
+        {
+          "id": "join-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Pedido e usuário",
+          "question": "Complete a condição do join.",
+          "language": "sql",
+          "code": "SELECT o.id, u.name FROM orders o JOIN users u {{blank}} o.user_id = u.id;",
+          "answer": "ON",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "name"],
+              "rows": [
+                [101, "João Silva"],
+                [102, "Maria Souza"],
+                [103, "João Silva"],
+                [104, "Ana Costa"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "A condição compara as chaves relacionadas."
+        },
+        {
+          "id": "join-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: três tabelas",
+          "question": "Retorne id do pedido, nome do usuário e título do produto.",
+          "language": "sql",
+          "instructions": [
+            "Use aliases o, u e p.",
+            "Relacione orders com users.",
+            "Relacione o.product_id com p.id."
+          ],
+          "initialCode": "SELECT o.id, u.name, p.title\nFROM orders o\nJOIN users u ON o.user_id = u.id\nJOIN products p ON ",
+          "solutionCode": "SELECT o.id, u.name, p.title FROM orders o JOIN users u ON o.user_id = u.id JOIN products p ON o.product_id = p.id",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["id", "name", "title"],
+              "rows": [
+                [101, "João Silva", "Dominando SQL"],
+                [102, "Maria Souza", "Curso de React Avançado"],
+                [103, "João Silva", "Modelagem de Banco de Dados"],
+                [104, "Ana Costa", "Dominando SQL"]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "Múltiplos JOINs montam uma visão completa."
+        }
+      ]
+    },
+    {
+      "id": "join-04",
+      "version": 1,
+      "position": 4,
+      "title": "JOIN com agregações",
+      "objective": "Conte e some dados relacionados.",
+      "skills": ["left-join", "count", "group-by"],
+      "kind": "lesson",
+      "requires": ["join-03"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "join-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Agrupamento",
+          "question": "Qual cláusula agrupa linhas para COUNT ou SUM?",
+          "options": [
+            {
+              "id": "a",
+              "label": "PACK BY",
+              "value": "PACK BY",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ORDER BY",
+              "value": "ORDER BY",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "GROUP BY",
+              "value": "GROUP BY",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "COLLECT BY",
+              "value": "COLLECT BY",
+              "correct": false
+            }
+          ],
+          "explanation": "GROUP BY cria grupos para agregações."
+        },
+        {
+          "id": "join-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Filtro de grupos",
+          "question": "Complete a cláusula que filtra depois da agregação.",
+          "content": "Para filtrar grupos após COUNT ou SUM, usamos {{blank}}.",
+          "answer": "HAVING",
+          "acceptedAnswers": ["having"],
+          "caseSensitive": false,
+          "explanation": "HAVING é o WHERE dos grupos."
+        },
+        {
+          "id": "join-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Contando pedidos",
+          "question": "Agrupe pedidos por usuário.",
+          "language": "sql",
+          "code": "SELECT user_id, COUNT(*) FROM orders {{blank}} user_id;",
+          "answer": "GROUP BY",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["user_id", "COUNT(*)"],
+              "rows": [
+                [1, 2],
+                [2, 1],
+                [4, 1]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "GROUP BY user_id cria um grupo por usuário."
+        },
+        {
+          "id": "join-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: pedidos por usuário",
+          "question": "Conte quantos pedidos cada usuário possui, incluindo quem não tem.",
+          "language": "sql",
+          "instructions": [
+            "Use LEFT JOIN.",
+            "Agrupe pelo id e nome.",
+            "Ordene pela contagem decrescente."
+          ],
+          "initialCode": "SELECT u.name, COUNT(o.id) AS order_count\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id\nGROUP BY ",
+          "solutionCode": "SELECT u.name, COUNT(o.id) AS order_count FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name ORDER BY order_count DESC",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "order_count"],
+              "rows": [
+                ["João Silva", 2],
+                ["Maria Souza", 1],
+                ["Ana Costa", 1],
+                ["Carlos Oliveira", 0],
+                ["Pedro Santos", 0]
+              ],
+              "orderBy": [
+                {
+                  "columnIndex": 1,
+                  "direction": "DESC"
+                }
+              ],
+              "flexibleAliases": ["order_count"]
+            }
+          },
+          "explanation": "Agregações com JOIN viram métricas úteis."
+        }
+      ]
+    },
+    {
+      "id": "join-05",
+      "version": 1,
+      "position": 5,
+      "title": "Desafio final",
+      "objective": "Construa uma métrica completa de negócio.",
+      "skills": ["left-join", "sum", "coalesce", "group-by"],
+      "kind": "challenge",
+      "requires": ["join-04"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "join-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Join correto",
+          "question": "Qual join mostra usuários mesmo sem pedidos?",
+          "options": [
+            {
+              "id": "a",
+              "label": "INNER JOIN",
+              "value": "INNER JOIN",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "LEFT JOIN",
+              "value": "LEFT JOIN",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "SELF JOIN",
+              "value": "SELF JOIN",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "CROSS JOIN",
+              "value": "CROSS JOIN",
+              "correct": false
+            }
+          ],
+          "explanation": "LEFT JOIN mantém usuários sem correspondência."
+        },
+        {
+          "id": "join-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Totalização",
+          "question": "Qual função soma os valores de uma coluna?",
+          "content": "Para somar totais, usamos {{blank}}.",
+          "answer": "SUM",
+          "acceptedAnswers": ["sum"],
+          "caseSensitive": false,
+          "explanation": "SUM calcula a soma dos valores."
+        },
+        {
+          "id": "join-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Total por usuário",
+          "question": "Complete o join da consulta final.",
+          "language": "sql",
+          "code": "SELECT u.name, o.total FROM users u LEFT {{blank}} orders o ON u.id = o.user_id;",
+          "answer": "JOIN",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "total"],
+              "rows": [
+                ["João Silva", 150.5],
+                ["João Silva", 230],
+                ["Maria Souza", 89.9],
+                ["Carlos Oliveira", null],
+                ["Ana Costa", 45],
+                ["Pedro Santos", null]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "LEFT JOIN permite total zero para quem não tem pedidos."
+        },
+        {
+          "id": "join-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: total gasto",
+          "question": "Calcule quanto cada usuário gastou, incluindo usuários sem pedidos.",
+          "language": "sql",
+          "instructions": [
+            "Use LEFT JOIN.",
+            "Some orders.total.",
+            "Troque NULL por 0 com COALESCE.",
+            "Ordene do maior para o menor."
+          ],
+          "initialCode": "SELECT u.name, COALESCE(SUM(o.total), 0) AS total_spent\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id\nGROUP BY ",
+          "solutionCode": "SELECT u.name, COALESCE(SUM(o.total), 0) AS total_spent FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name ORDER BY total_spent DESC",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "total_spent"],
+              "rows": [
+                ["João Silva", 380.5],
+                ["Maria Souza", 89.9],
+                ["Ana Costa", 45],
+                ["Carlos Oliveira", 0],
+                ["Pedro Santos", 0]
+              ],
+              "orderBy": [
+                {
+                  "columnIndex": 1,
+                  "direction": "DESC"
+                }
+              ],
+              "flexibleAliases": ["total_spent"]
+            }
+          },
+          "explanation": "Você combinou tabelas e produziu uma métrica real."
+        }
+      ]
+    },
+    {
+      "id": "join-06",
+      "version": 1,
+      "position": 6,
+      "title": "Desafio: relatório comercial",
+      "objective": "Use JOIN e agregações para calcular o ticket médio.",
+      "skills": ["inner-join", "avg", "group-by", "order-by"],
+      "kind": "challenge",
+      "requires": ["join-05"],
+      "fixtures": [
+        {
+          "id": "practice-db",
+          "path": "fixtures/practice-db.sql",
+          "role": "seed"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "join-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Relatório comercial",
+          "question": "Qual função calcula a quantidade de pedidos?",
+          "options": [
+            {
+              "id": "a",
+              "label": "SUM",
+              "value": "SUM",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "COUNT",
+              "value": "COUNT",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "AVG",
+              "value": "AVG",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "COALESCE",
+              "value": "COALESCE",
+              "correct": false
+            }
+          ],
+          "explanation": "COUNT conta linhas ou valores não nulos."
+        },
+        {
+          "id": "join-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Média",
+          "question": "Complete a função usada para calcular um valor médio.",
+          "content": "Para calcular o ticket médio, usamos {{blank}}.",
+          "answer": "AVG",
+          "acceptedAnswers": ["avg"],
+          "caseSensitive": false,
+          "explanation": "AVG retorna a média dos valores."
+        },
+        {
+          "id": "join-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Agrupando clientes",
+          "question": "Complete a cláusula de agrupamento.",
+          "language": "sql",
+          "code": "SELECT u.name, AVG(o.total) FROM users u JOIN orders o ON u.id = o.user_id {{blank}} u.id;",
+          "answer": "GROUP BY",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "AVG(o.total)"],
+              "rows": [
+                ["João Silva", 190.25],
+                ["Maria Souza", 89.9],
+                ["Ana Costa", 45]
+              ],
+              "orderMatters": false
+            }
+          },
+          "explanation": "GROUP BY cria uma métrica por usuário."
+        },
+        {
+          "id": "join-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: ticket médio",
+          "question": "Calcule o ticket médio de cada usuário que possui pedidos.",
+          "language": "sql",
+          "instructions": [
+            "Use INNER JOIN.",
+            "Calcule AVG(o.total).",
+            "Agrupe por usuário.",
+            "Ordene pela média decrescente."
+          ],
+          "initialCode": "SELECT u.name, AVG(o.total) AS average_order\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id\nGROUP BY ",
+          "solutionCode": "SELECT u.name, AVG(o.total) AS average_order FROM users u INNER JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name ORDER BY average_order DESC",
+          "sqlCheck": {
+            "fixtureId": "practice-db",
+            "expectedResult": {
+              "columns": ["name", "average_order"],
+              "rows": [
+                ["João Silva", 190.25],
+                ["Maria Souza", 89.9],
+                ["Ana Costa", 45]
+              ],
+              "orderBy": [
+                {
+                  "columnIndex": 1,
+                  "direction": "DESC"
+                }
+              ],
+              "flexibleAliases": ["average_order"]
+            }
+          },
+          "explanation": "Você transformou JOINs em um relatório comercial acionável."
+        }
+      ]
+    }
+  ]
+}

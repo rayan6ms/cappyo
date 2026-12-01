@@ -10,10 +10,16 @@ export interface PublicFixtureAsset {
   role: "seed" | "file" | "reference";
 }
 
+export interface SqlOrderSpec {
+  columnIndex: number;
+  direction: "ASC" | "DESC";
+}
+
 export interface SqlExpectedResult {
   columns: string[];
   rows: unknown[][];
   orderMatters?: boolean;
+  orderBy?: SqlOrderSpec[];
   flexibleAliases?: string[];
 }
 
