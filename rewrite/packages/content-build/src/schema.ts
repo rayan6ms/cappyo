@@ -75,6 +75,7 @@ const CodeCompletionExerciseSchema = v.object({
   language: NonEmptyString,
   code: NonEmptyString,
   answer: NonEmptyString,
+  async: v.optional(v.boolean()),
   expected: v.optional(v.unknown()),
   sqlCheck: v.optional(SqlCheckSpecSchema),
 });
@@ -86,6 +87,8 @@ const CodeWritingExerciseSchema = v.object({
   instructions: v.pipe(v.array(NonEmptyString), v.minLength(1)),
   functionName: v.optional(NonEmptyString),
   async: v.optional(v.boolean()),
+  preserveInput: v.optional(v.boolean()),
+  returnsNewReference: v.optional(v.boolean()),
   initialCode: NonEmptyString,
   solutionCode: NonEmptyString,
   tests: v.optional(v.pipe(v.array(CodeTestCaseSchema), v.minLength(1))),
@@ -101,20 +104,21 @@ const ExerciseSourceSchema = v.variant("type", [
 
 const LessonSourceSchema = v.object({
   id: NonEmptyString,
-  version: PositiveInt,
+  version: v.optional(PositiveInt, 1),
   position: PositiveInt,
   title: NonEmptyString,
   objective: NonEmptyString,
   skills: v.pipe(v.array(NonEmptyString), v.minLength(1)),
-  kind: v.picklist(["lesson", "checkpoint"]),
+  kind: v.picklist(["lesson", "checkpoint", "challenge"]),
   requires: v.array(NonEmptyString),
-  explanationFile: NonEmptyString,
+  explanationFile: v.optional(NonEmptyString),
   fixtures: v.optional(v.array(FixtureRefSchema)),
   exercises: v.pipe(v.array(ExerciseSourceSchema), v.minLength(1)),
 });
 
 export const ModuleSourceSchema = v.object({
   id: NonEmptyString,
+  position: v.optional(PositiveInt),
   title: NonEmptyString,
   level: NonEmptyString,
   description: NonEmptyString,

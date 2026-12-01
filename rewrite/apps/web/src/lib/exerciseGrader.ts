@@ -94,6 +94,7 @@ export async function evaluatePracticeExercise(
       const runResult = await runner.run({
         kind: "code-completion",
         code: assembled,
+        ...(exercise.async !== undefined ? { async: exercise.async } : {}),
         ...(exercise.practiceCheck?.expected !== undefined
           ? { expected: exercise.practiceCheck.expected }
           : {}),

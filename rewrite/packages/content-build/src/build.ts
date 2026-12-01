@@ -250,6 +250,7 @@ function splitExercise(
         type: "code-completion",
         language: exercise.language,
         code: exercise.code,
+        ...(exercise.async !== undefined ? { async: exercise.async } : {}),
         highlightedTemplateHtml,
         ...(!isServerCheckpoint
           ? {
@@ -292,16 +293,25 @@ function splitExercise(
         exercise.language,
         `Solução comentada para ${exercise.title}`,
       );
-      const normalizedTests = exercise.tests?.map((testCase) => ({
-        label: testCase.label,
-        args: testCase.args,
-        ...(testCase.expected !== undefined ? { expected: testCase.expected } : {}),
-        ...(testCase.expectedError !== undefined ? { expectedError: testCase.expectedError } : {}),
-        ...(testCase.preserveInput !== undefined ? { preserveInput: testCase.preserveInput } : {}),
-        ...(testCase.returnsNewReference !== undefined
-          ? { returnsNewReference: testCase.returnsNewReference }
-          : {}),
-      }));
+      const normalizedTests = exercise.tests?.map((testCase) => {
+        const effectivePreserveInput = testCase.preserveInput ?? exercise.preserveInput;
+        const effectiveReturnsNewReference =
+          testCase.returnsNewReference ?? exercise.returnsNewReference;
+        return {
+          label: testCase.label,
+          args: testCase.args,
+          ...(testCase.expected !== undefined ? { expected: testCase.expected } : {}),
+          ...(testCase.expectedError !== undefined
+            ? { expectedError: testCase.expectedError }
+            : {}),
+          ...(effectivePreserveInput !== undefined
+            ? { preserveInput: effectivePreserveInput }
+            : {}),
+          ...(effectiveReturnsNewReference !== undefined
+            ? { returnsNewReference: effectiveReturnsNewReference }
+            : {}),
+        };
+      });
       const normalizedSqlCheck = exercise.sqlCheck
         ? normalizeSqlCheck(exercise.sqlCheck)
         : undefined;
@@ -357,6 +367,32 @@ function splitExercise(
       throw new Error(`Unsupported exercise: ${JSON.stringify(unexpected)}`);
     }
   }
+}
+
+function buildFallbackExplanationMarkdown(lesson: {
+  objective: string;
+  skills: string[];
+  kind: "lesson" | "checkpoint" | "challenge";
+}): string {
+  const heading =
+    lesson.kind === "challenge"
+      ? "## Desafio de consolidação"
+      : lesson.kind === "checkpoint"
+        ? "## Checkpoint de verificação"
+        : "## Objetivo da lição";
+  const skillsList = lesson.skills.map((skill) => `- ${skill}`).join("\n");
+  return [
+    heading,
+    "",
+    lesson.objective,
+    "",
+    "### Habilidades praticadas",
+    "",
+    skillsList,
+    "",
+    "Resolva as atividades abaixo em ordem para consolidar o conceito e receber retorno imediato em cada passo.",
+    "",
+  ].join("\n");
 }
 
 export async function buildCourses(options: BuildCoursesOptions): Promise<BuildCoursesResult> {
@@ -465,10 +501,10 @@ export async function buildCourses(options: BuildCoursesOptions): Promise<BuildC
         const catalogLessons: PublicCatalogLesson[] = [];
 
         for (const lesson of mod.lessons) {
-          const explanationMarkdown = readFileSync(
-            resolve(courseDir, lesson.explanationFile),
-            "utf8",
-          );
+          const explanationMarkdown =
+            lesson.explanationFile !== undefined
+              ? readFileSync(resolve(courseDir, lesson.explanationFile), "utf8")
+              : buildFallbackExplanationMarkdown(lesson);
           const explanationHtml = renderLessonMarkdown(explanationMarkdown, highlighter);
 
           const publicExercises: PublicExercise[] = [];

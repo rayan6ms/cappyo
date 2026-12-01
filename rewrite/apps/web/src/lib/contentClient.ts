@@ -18,16 +18,24 @@ function isLessonDocument(value: unknown): value is PublicLessonDocument {
   );
 }
 
+let catalogPromise: Promise<PublicCatalog> | undefined;
+
 export async function fetchCatalog(): Promise<PublicCatalog> {
-  const response = await fetch("/content/catalog.json");
-  if (!response.ok) {
-    throw new Error(`Não foi possível carregar o catálogo (${String(response.status)}).`);
-  }
-  const data: unknown = await response.json();
-  if (!isCatalog(data)) {
-    throw new Error("Formato de catálogo inválido.");
-  }
-  return data;
+  catalogPromise ??= (async () => {
+    const response = await fetch("/content/catalog.json");
+    if (!response.ok) {
+      throw new Error(`Não foi possível carregar o catálogo (${String(response.status)}).`);
+    }
+    const data: unknown = await response.json();
+    if (!isCatalog(data)) {
+      throw new Error("Formato de catálogo inválido.");
+    }
+    return data;
+  })().catch((error: unknown) => {
+    catalogPromise = undefined;
+    throw error;
+  });
+  return catalogPromise;
 }
 
 export async function fetchLessonByIds(

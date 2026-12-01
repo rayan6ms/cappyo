@@ -1,4 +1,8 @@
-import type { PublicExercise, PublicLessonDocument } from "@cappyo/content-build/types";
+import type {
+  PublicCatalogCourse,
+  PublicExercise,
+  PublicLessonDocument,
+} from "@cappyo/content-build/types";
 import { useParams } from "@solidjs/router";
 import {
   createEffect,
@@ -16,7 +20,14 @@ import { recordSignedInCompletion } from "../auth/progressSync";
 import { getAuthState, getInMemoryApiToken } from "../auth/sessionStore";
 import { LessonHintDisclosure } from "../components/LessonHintDisclosure";
 import { SqlResultTable } from "../components/SqlResultTable";
-import { fetchFixtureText, fetchLessonByIds } from "../lib/contentClient";
+import { fetchCatalog, fetchFixtureText, fetchLessonByIds } from "../lib/contentClient";
+import {
+  getAdjacentLessons,
+  getUnmetPrerequisites,
+  lessonProgressKey,
+  loadActiveActorProgressMap,
+  type LessonProgressSummary,
+} from "../lib/courseNavigation";
 import { evaluatePracticeExercise, type ExerciseFeedback } from "../lib/exerciseGrader";
 import { createPracticeRunner } from "../runners/createPracticeRunner";
 import type { PracticeRunner } from "../runners/types";
@@ -87,6 +98,10 @@ export default function LessonPage() {
   const fixtureCache = new Map<string, string>();
 
   const [lesson, setLesson] = createSignal<PublicLessonDocument | undefined>();
+  const [course, setCourse] = createSignal<PublicCatalogCourse | undefined>();
+  const [courseProgressMap, setCourseProgressMap] = createSignal<
+    Record<string, LessonProgressSummary>
+  >({});
   const [loadError, setLoadError] = createSignal<string | undefined>();
   const [loading, setLoading] = createSignal(true);
 
@@ -114,18 +129,17 @@ export default function LessonPage() {
   createEffect(
     () => {
       const auth = getAuthState();
-      const uid = auth.status === "authenticated" ? (auth.user?.userId ?? "") : "";
-      return `${uid}:${params.courseId ?? ""}/${params.lessonId ?? ""}`;
+      return {
+        signedInAccountId: auth.status === "authenticated" ? auth.user?.userId : undefined,
+        courseId: params.courseId ?? "",
+        lessonId: params.lessonId ?? "",
+      };
     },
-    () => {
-      const courseId = params.courseId ?? "";
-      const lessonId = params.lessonId ?? "";
+    ({ signedInAccountId, courseId, lessonId }) => {
       if (!courseId || !lessonId) {
         return undefined;
       }
 
-      const auth = getAuthState();
-      const signedInAccountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
       let cancelled = false;
       runner?.dispose();
       runner = undefined;
@@ -136,6 +150,8 @@ export default function LessonPage() {
 
       void Promise.all([
         fetchLessonByIds(courseId, lessonId),
+        fetchCatalog(),
+        loadActiveActorProgressMap(signedInAccountId),
         signedInAccountId
           ? loadAccountDrafts(signedInAccountId, courseId, lessonId)
           : loadLessonDrafts(courseId, lessonId),
@@ -143,7 +159,7 @@ export default function LessonPage() {
           ? loadAccountLessonProgress(signedInAccountId, courseId, lessonId)
           : loadLessonProgress(courseId, lessonId),
       ])
-        .then(([loadedLesson, savedDrafts, savedProgress]) => {
+        .then(([loadedLesson, loadedCatalog, loadedProgressMap, savedDrafts, savedProgress]) => {
           if (cancelled) {
             return;
           }
@@ -153,6 +169,8 @@ export default function LessonPage() {
             initialDrafts[ex.id] = savedDrafts[ex.id] ?? defaultDraftFor(ex);
           }
           setLesson(loadedLesson);
+          setCourse(loadedCatalog.courses.find((item) => item.id === courseId));
+          setCourseProgressMap(loadedProgressMap);
           setDrafts(initialDrafts);
           setCompletedIds(savedProgress?.completedExerciseIds ?? []);
           const safeIndex = Math.min(
@@ -224,6 +242,24 @@ export default function LessonPage() {
     return required.every((ex) => completedIds().includes(ex.id));
   });
 
+  const adjacentLessons = createMemo(() => {
+    const currentCourse = course();
+    const currentLesson = lesson();
+    if (!currentCourse || !currentLesson) {
+      return {};
+    }
+    return getAdjacentLessons(currentCourse, currentLesson.id);
+  });
+
+  const unmetPrerequisites = createMemo(() => {
+    const currentCourse = course();
+    const currentLesson = lesson();
+    if (!currentCourse || !currentLesson) {
+      return [];
+    }
+    return getUnmetPrerequisites(currentCourse, currentLesson.id, courseProgressMap());
+  });
+
   function persistPosition(nextIndex: number, nextCompleted: string[]): void {
     const currentLesson = lesson();
     if (!currentLesson) {
@@ -231,6 +267,18 @@ export default function LessonPage() {
     }
     const requiredIds = new Set(requiredPracticeExercises().map((ex) => ex.id));
     const completedPracticeIds = nextCompleted.filter((id) => requiredIds.has(id));
+    const now = new Date().toISOString();
+    setCourseProgressMap((prev) => ({
+      ...prev,
+      [lessonProgressKey(currentLesson.courseId, currentLesson.id)]: {
+        completedExerciseIds: completedPracticeIds,
+        lastExerciseIndex: nextIndex,
+        ...(requiredIds.size > 0 && completedPracticeIds.length >= requiredIds.size
+          ? { completedAt: now }
+          : {}),
+        updatedAt: now,
+      },
+    }));
     const auth = getAuthState();
     const accountId = auth.status === "authenticated" ? auth.user?.userId : undefined;
     if (accountId) {
@@ -498,21 +546,41 @@ export default function LessonPage() {
   return (
     <div class="space-y-8 min-w-0">
       <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <a
-          href="/"
-          class="inline-flex min-h-11 items-center font-medium text-(--brand-accent) underline-offset-4 hover:underline"
-        >
-          ← Voltar para os cursos
-        </a>
+        <nav aria-label="Trilha de navegação" class="breadcrumb">
+          <ol>
+            <li>
+              <a href="/">Cursos</a>
+            </li>
+            <Show when={course()}>
+              {(loadedCourse) => (
+                <li>
+                  <a href={`/cursos/${loadedCourse().id}`}>{loadedCourse().title}</a>
+                </li>
+              )}
+            </Show>
+            <Show when={lesson()}>
+              {(loadedLesson) => (
+                <li>
+                  <a
+                    href={`/cursos/${loadedLesson().courseId}/licoes/${loadedLesson().id}`}
+                    aria-current="page"
+                  >
+                    {loadedLesson().title}
+                  </a>
+                </li>
+              )}
+            </Show>
+          </ol>
+        </nav>
         <span class="text-(--ink-muted)" data-testid="draft-status">
           {draftStatus()}
         </span>
       </div>
 
       <Show when={loading()}>
-        <p role="status" class="text-(--ink-muted)">
-          Carregando lição…
-        </p>
+        <div role="status" class="min-h-dvh">
+          <p class="text-(--ink-muted)">Carregando lição…</p>
+        </div>
       </Show>
 
       <Show when={loadError()}>
@@ -534,8 +602,20 @@ export default function LessonPage() {
           <>
             <header class="space-y-4">
               <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <span class="rounded-full border border-(--border-subtle) bg-(--surface-card) px-3 py-1 text-(--brand-accent)">
-                  Modo visitante · sem dependência de API
+                <Show when={adjacentLessons().current}>
+                  {(currentRef) => (
+                    <span class="rounded-full border border-(--border-subtle) bg-(--surface-card) px-3 py-1 text-(--brand-accent)">
+                      Módulo {currentRef().moduleIndex + 1} · {currentRef().moduleTitle}
+                    </span>
+                  )}
+                </Show>
+                <Show when={loadedLesson().kind === "challenge"}>
+                  <span class="rounded-full border border-(--brand-accent)/40 bg-(--surface-card) px-3 py-1 text-(--brand-accent)">
+                    Desafio do módulo
+                  </span>
+                </Show>
+                <span class="rounded-full border border-(--border-subtle) bg-(--surface-card) px-3 py-1 text-(--ink-muted)">
+                  Prática local · funciona sem login
                 </span>
                 <For each={loadedLesson().skills}>
                   {(skill) => (
@@ -565,6 +645,33 @@ export default function LessonPage() {
               </div>
             </header>
 
+            <Show when={unmetPrerequisites().length > 0}>
+              <aside
+                aria-labelledby="prereq-heading"
+                data-testid="prerequisite-notice"
+                class="space-y-2 rounded-2xl border border-(--status-warn-border) bg-(--status-warn-bg) p-4 text-sm text-(--status-warn-ink)"
+              >
+                <h2 id="prereq-heading" class="font-bold">
+                  Pré-requisito recomendado
+                </h2>
+                <p>Você pode praticar esta lição agora, mas recomendamos concluir antes:</p>
+                <ul class="flex flex-wrap gap-2">
+                  <For each={unmetPrerequisites()}>
+                    {(prereq) => (
+                      <li>
+                        <a
+                          href={prereq.href}
+                          class="inline-flex min-h-11 items-center rounded-lg border border-current/30 bg-(--surface-card) px-3 py-1.5 font-semibold text-(--ink-primary) underline-offset-4 hover:underline"
+                        >
+                          {prereq.title} ({prereq.moduleTitle})
+                        </a>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </aside>
+            </Show>
+
             <section
               aria-labelledby="explicacao-heading"
               class="rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-5 sm:p-6 min-w-0"
@@ -578,13 +685,34 @@ export default function LessonPage() {
             <Show when={lessonCompleted()}>
               <section
                 data-testid="lesson-complete-banner"
-                class="rounded-2xl border border-(--status-success-border) bg-(--status-success-bg) p-5 text-(--status-success-ink)"
+                class="space-y-3 rounded-2xl border border-(--status-success-border) bg-(--status-success-bg) p-5 text-(--status-success-ink)"
               >
                 <h2 class="text-lg font-bold">Lição concluída!</h2>
-                <p class="mt-1 text-sm">
-                  Você concluiu todas as {loadedLesson().exercises.length} atividades desta lição.
-                  Seu progresso está salvo localmente neste navegador.
+                <p class="text-sm">
+                  Você concluiu todas as {requiredPracticeExercises().length} atividades práticas
+                  desta lição. Seu progresso está salvo localmente neste navegador.
                 </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <Show when={adjacentLessons().next}>
+                    {(nextLesson) => (
+                      <a
+                        href={nextLesson().ref.href}
+                        data-testid="complete-next-lesson-link"
+                        class="inline-flex min-h-11 items-center rounded-lg bg-(--brand-accent) px-4 py-2.5 text-sm font-semibold text-(--brand-accent-ink) no-underline"
+                      >
+                        {nextLesson().crossesModule
+                          ? `Próximo módulo: ${nextLesson().ref.lesson.title}`
+                          : `Próxima lição: ${nextLesson().ref.lesson.title}`}
+                      </a>
+                    )}
+                  </Show>
+                  <a
+                    href={`/cursos/${loadedLesson().courseId}`}
+                    class="inline-flex min-h-11 items-center rounded-lg border border-current/30 bg-(--surface-card) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) no-underline"
+                  >
+                    Ver trilha do curso
+                  </a>
+                </div>
               </section>
             </Show>
 
@@ -1007,6 +1135,61 @@ export default function LessonPage() {
                 }}
               </Show>
             </section>
+
+            <nav
+              aria-label="Navegação entre lições"
+              data-testid="lesson-adjacent-nav"
+              class="flex flex-wrap items-stretch justify-between gap-3 border-t border-(--border-subtle) pt-6"
+            >
+              <div class="min-w-0">
+                <Show when={adjacentLessons().previous}>
+                  {(prev) => (
+                    <a
+                      href={prev().ref.href}
+                      data-testid="lesson-prev-link"
+                      class="inline-flex min-h-11 flex-col justify-center rounded-xl border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-sm no-underline hover:bg-(--surface-subtle)"
+                    >
+                      <span class="text-xs font-semibold text-(--ink-muted)">
+                        {prev().crossesModule
+                          ? `← Módulo anterior (${prev().ref.moduleTitle})`
+                          : "← Lição anterior"}
+                      </span>
+                      <span class="font-semibold text-(--ink-primary)">
+                        {prev().ref.lesson.title}
+                      </span>
+                    </a>
+                  )}
+                </Show>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <a
+                  href={`/cursos/${loadedLesson().courseId}`}
+                  class="inline-flex min-h-11 items-center rounded-xl border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-sm font-semibold text-(--ink-primary) no-underline hover:bg-(--surface-subtle)"
+                >
+                  Ver todos os módulos
+                </a>
+
+                <Show when={adjacentLessons().next}>
+                  {(next) => (
+                    <a
+                      href={next().ref.href}
+                      data-testid="lesson-next-link"
+                      class="inline-flex min-h-11 flex-col justify-center rounded-xl border border-(--brand-accent) bg-(--surface-card) px-4 py-2.5 text-end text-sm no-underline hover:bg-(--surface-subtle)"
+                    >
+                      <span class="text-xs font-semibold text-(--brand-accent)">
+                        {next().crossesModule
+                          ? `Próximo módulo (${next().ref.moduleTitle}) →`
+                          : "Próxima lição →"}
+                      </span>
+                      <span class="font-semibold text-(--ink-primary)">
+                        {next().ref.lesson.title}
+                      </span>
+                    </a>
+                  )}
+                </Show>
+              </div>
+            </nav>
           </>
         )}
       </Show>

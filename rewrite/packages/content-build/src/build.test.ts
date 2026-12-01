@@ -80,12 +80,37 @@ describe("Cappyo content build pipeline", () => {
     expect(jsCourse?.id).toBe("javascript");
     expect(jsCourse?.version).toBe(1);
     expect(jsCourse?.runner.id).toBe("quickjs");
+    expect(jsCourse?.modules).toHaveLength(5);
+    expect(jsCourse?.modules.reduce((sum, mod) => sum + mod.lessonCount, 0)).toBe(29);
+    expect(jsCourse?.modules.reduce((sum, mod) => sum + mod.exerciseCount, 0)).toBe(116);
+    expect(jsCourse?.modules[1]?.lessons[0]?.id).toBe("js-controle-01");
+    expect(jsCourse?.modules[1]?.lessons[0]?.requires).toEqual(["js-fundamentos-05"]);
     expect(jsCourse?.modules[0]?.lessons[0]?.id).toBe("js-fundamentos-01");
     expect(jsCourse?.modules[0]?.lessons[0]?.assetPath).toBe(
       "courses/javascript/lessons/js-fundamentos-01.v1.json",
     );
     expect(jsCourse?.modules[0]?.lessons[0]?.exerciseCount).toBe(4);
     expect(jsCourse?.modules[0]?.lessons[0]?.hasServerCheckpoint).toBe(true);
+
+    const asyncLesson = result.lessonFiles.find(
+      (entry) => entry.document.id === "js-aplicado-05",
+    )?.document;
+    expect(asyncLesson?.explanationHtml).toContain("Objetivo da lição");
+    const asyncCodeCompletion = asyncLesson?.exercises.find(
+      (ex) => ex.id === "js-aplicado-05-code",
+    );
+    expect(asyncCodeCompletion?.type === "code-completion" && asyncCodeCompletion.async).toBe(true);
+
+    const preserveInputLesson = result.lessonFiles.find(
+      (entry) => entry.document.id === "js-colecoes-02",
+    )?.document;
+    const preserveInputWriting = preserveInputLesson?.exercises.find(
+      (ex) => ex.id === "js-colecoes-02-writing",
+    );
+    expect(
+      preserveInputWriting?.type === "code-writing" &&
+        preserveInputWriting.tests?.every((tc) => tc.preserveInput && tc.returnsNewReference),
+    ).toBe(true);
 
     expect(sqlCourse?.id).toBe("sql");
     expect(sqlCourse?.runner.id).toBe("sqljs");

@@ -19,8 +19,40 @@
       "title": "Fundamentos do JavaScript",
       "level": "iniciante",
       "file": "modules/01-fundamentos.json",
-      "lessonCount": 1,
-      "exerciseCount": 5
+      "lessonCount": 5,
+      "exerciseCount": 21
+    },
+    {
+      "id": "js-controle",
+      "title": "Decisões e repetição",
+      "level": "iniciante",
+      "file": "modules/02-decisoes-e-repeticao.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
+    },
+    {
+      "id": "js-funcoes",
+      "title": "Funções e escopo",
+      "level": "iniciante",
+      "file": "modules/03-funcoes-e-escopo.json",
+      "lessonCount": 5,
+      "exerciseCount": 20
+    },
+    {
+      "id": "js-colecoes",
+      "title": "Arrays e objetos",
+      "level": "iniciante-avancando",
+      "file": "modules/04-arrays-e-objetos.json",
+      "lessonCount": 7,
+      "exerciseCount": 28
+    },
+    {
+      "id": "js-aplicado",
+      "title": "JavaScript aplicado",
+      "level": "intermediario-inicial",
+      "file": "modules/05-javascript-aplicado.json",
+      "lessonCount": 6,
+      "exerciseCount": 24
     }
   ]
 }

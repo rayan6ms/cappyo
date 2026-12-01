@@ -1,0 +1,657 @@
+{
+  "id": "js-controle",
+  "title": "Decisões e repetição",
+  "level": "iniciante",
+  "description": "Expresse regras com comparações e condicionais, depois repita uma ação com limites explícitos.",
+  "lessons": [
+    {
+      "id": "js-controle-01",
+      "title": "Comparações estritas",
+      "objective": "Compare números por ordem e use igualdade estrita quando o tipo fizer parte da regra.",
+      "skills": ["comparacoes", "igualdade-estrita"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-controle-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Tipos diferentes",
+          "question": "Qual valor a comparação abaixo produz?",
+          "code": "'4' === 4",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "false",
+              "value": "false",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "true",
+              "value": "true",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lança um erro",
+              "value": "Lança um erro",
+              "correct": false
+            }
+          ],
+          "explanation": "A igualdade estrita compara sem converter. A string '4' e o número 4 têm tipos diferentes."
+        },
+        {
+          "id": "js-controle-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Limite inclusivo",
+          "question": "Complete com o operador que aceita um valor igual ao limite ou acima dele.",
+          "content": "A condição temperatura {{blank}} 30 também aceita 30.",
+          "answer": ">=",
+          "explanation": "O operador >= significa maior ou igual a."
+        },
+        {
+          "id": "js-controle-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Igualdade do código",
+          "question": "Complete com o operador de igualdade sem coerção que devolve false para texto com número e true para números iguais.",
+          "language": "javascript",
+          "code": "const igual = (a, b) => a {{blank}} b\n;[igual('09', 9), igual(9, 9)]",
+          "answer": "===",
+          "expected": [false, true],
+          "explanation": "A igualdade estrita mantém a distinção entre número e string."
+        },
+        {
+          "id": "js-controle-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: conferir código de lote",
+          "question": "Retorne true quando o código lido for exatamente igual ao esperado, inclusive no tipo.",
+          "language": "javascript",
+          "instructions": [
+            "Cada código é uma string ou um número.",
+            "Respeite espaços, zeros à esquerda e a diferença entre maiúsculas e minúsculas em strings."
+          ],
+          "functionName": "conferirLote",
+          "async": false,
+          "initialCode": "function conferirLote(lido, esperado) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function conferirLote(lido, esperado) {\n  return lido === esperado\n}",
+          "tests": [
+            {
+              "label": "Código idêntico",
+              "args": ["AB-07", "AB-07"],
+              "expected": true
+            },
+            {
+              "label": "Tipo diferente",
+              "args": ["7", 7],
+              "expected": false
+            },
+            {
+              "label": "Zero à esquerda",
+              "args": ["07", "7"],
+              "expected": false
+            },
+            {
+              "label": "Números iguais",
+              "args": [12, 12],
+              "expected": true
+            }
+          ],
+          "hint": "Compare os dois valores sem converter nenhum deles.",
+          "explanation": "=== exige igualdade sem coerção e devolve um boolean."
+        }
+      ],
+      "position": 1,
+      "requires": ["js-fundamentos-05"]
+    },
+    {
+      "id": "js-controle-02",
+      "title": "E, ou e não",
+      "objective": "Combine condições booleanas com &&, || e !. Use parênteses para deixar explícito o agrupamento.",
+      "skills": ["logica-booleana", "operadores-logicos"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-controle-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "As duas condições",
+          "question": "Qual condição exige ao mesmo tempo uma inscrição confirmada e uma vaga livre?",
+          "options": [
+            {
+              "id": "a",
+              "label": "confirmada || livre",
+              "value": "confirmada || livre",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "!confirmada && livre",
+              "value": "!confirmada && livre",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "confirmada && livre",
+              "value": "confirmada && livre",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "confirmada === livre",
+              "value": "confirmada === livre",
+              "correct": false
+            }
+          ],
+          "explanation": "Com operandos booleanos, && só devolve true quando os dois são verdadeiros."
+        },
+        {
+          "id": "js-controle-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Inverter uma condição",
+          "question": "Preencha com o operador de negação.",
+          "content": "Se lotada vale true, a expressão {{blank}}lotada vale false.",
+          "answer": "!",
+          "explanation": "! inverte o valor lógico."
+        },
+        {
+          "id": "js-controle-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Duas formas de entrada",
+          "question": "Complete com o operador que libera a entrada quando pelo menos uma autorização é verdadeira.",
+          "language": "javascript",
+          "code": "const entra = (convite, credencial) => convite {{blank}} credencial\n;[entra(false, true), entra(true, true), entra(false, false)]",
+          "answer": "||",
+          "expected": [true, true, false],
+          "explanation": "O resultado é true porque credencial é verdadeira."
+        },
+        {
+          "id": "js-controle-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: liberar acesso ao laboratório",
+          "question": "O acesso exige que a unidade esteja aberta. Dentro do horário, aceite quem tem crachá ou está acompanhado.",
+          "language": "javascript",
+          "instructions": [
+            "Os três argumentos são booleans.",
+            "Retorne true somente se a unidade estiver aberta e houver pelo menos uma forma de autorização."
+          ],
+          "functionName": "podeEntrar",
+          "async": false,
+          "initialCode": "function podeEntrar(aberta, temCracha, acompanhado) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function podeEntrar(aberta, temCracha, acompanhado) {\n  return aberta && (temCracha || acompanhado)\n}",
+          "tests": [
+            {
+              "label": "Crachá sem acompanhamento",
+              "args": [true, true, false],
+              "expected": true
+            },
+            {
+              "label": "Acompanhamento sem crachá",
+              "args": [true, false, true],
+              "expected": true
+            },
+            {
+              "label": "Unidade fechada",
+              "args": [false, true, true],
+              "expected": false
+            },
+            {
+              "label": "Sem autorização",
+              "args": [true, false, false],
+              "expected": false
+            }
+          ],
+          "hint": "Agrupe as duas formas de autorização com parênteses.",
+          "explanation": "Primeiro verifique se pelo menos uma autorização existe. A unidade aberta também é obrigatória."
+        }
+      ],
+      "position": 2,
+      "requires": ["js-controle-01"]
+    },
+    {
+      "id": "js-controle-03",
+      "title": "Caminhos com if e else",
+      "objective": "Escolha uma resposta entre faixas de valores e teste os limites entre as faixas.",
+      "skills": ["if-else", "limites"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-controle-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Caminho executado",
+          "question": "Qual valor a função retorna quando recebe 5?",
+          "code": "function estado(n) {\n  if (n >= 8) return 'cheio'\n  if (n >= 5) return 'quase'\n  return 'livre'\n}\nestado(5)",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'cheio'",
+              "value": "'cheio'",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "'quase'",
+              "value": "'quase'",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "'livre'",
+              "value": "'livre'",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "O primeiro teste falha. O segundo inclui 5 e retorna 'quase'."
+        },
+        {
+          "id": "js-controle-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Caminho alternativo",
+          "question": "Complete a palavra-chave que inicia o bloco alternativo.",
+          "content": "Depois de if (temIngresso) { entrar() }, o bloco {{blank}} { aguardar() } atende o outro caso.",
+          "answer": "else",
+          "explanation": "O else é executado quando a condição do if é falsa."
+        },
+        {
+          "id": "js-controle-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Faixa gratuita",
+          "question": "Complete o operador para conceder tarifa gratuita até os 6 anos, inclusive.",
+          "language": "javascript",
+          "code": "const gratuita = (idade) => idade {{blank}} 6\n;[gratuita(4), gratuita(6), gratuita(8)]",
+          "answer": "<=",
+          "expected": [true, true, false],
+          "explanation": "O operador <= inclui o limite de seis anos."
+        },
+        {
+          "id": "js-controle-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: escolher a tarifa",
+          "question": "Determine a tarifa de uma visita conforme a idade.",
+          "language": "javascript",
+          "instructions": [
+            "A idade é um inteiro não negativo.",
+            "Retorne 0 até 6 anos, 8 de 7 a 17 anos e 16 a partir de 18 anos."
+          ],
+          "functionName": "tarifaVisita",
+          "async": false,
+          "initialCode": "function tarifaVisita(idade) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function tarifaVisita(idade) {\n  if (idade <= 6) return 0\n  if (idade <= 17) return 8\n  return 16\n}",
+          "tests": [
+            {
+              "label": "Fim da gratuidade",
+              "args": [6],
+              "expected": 0
+            },
+            {
+              "label": "Início da meia",
+              "args": [7],
+              "expected": 8
+            },
+            {
+              "label": "Fim da meia",
+              "args": [17],
+              "expected": 8
+            },
+            {
+              "label": "Início da tarifa inteira",
+              "args": [18],
+              "expected": 16
+            }
+          ],
+          "hint": "Teste as faixas da menor idade para a maior.",
+          "explanation": "Cada return encerra a função, então a segunda condição só recebe idades acima de seis."
+        }
+      ],
+      "position": 3,
+      "requires": ["js-controle-02"]
+    },
+    {
+      "id": "js-controle-04",
+      "title": "Repetições com for",
+      "objective": "Controle o início, o fim e o avanço de um laço. Use uma variável que acumule o resultado.",
+      "skills": ["for", "acumulador"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-controle-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Passos do contador",
+          "question": "Quantas vezes o corpo é executado?",
+          "code": "for (let i = 1; i < 4; i += 1) {\n  // Corpo do laço\n}",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "2",
+              "value": "2",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "4",
+              "value": "4",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3",
+              "value": "3",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "0",
+              "value": "0",
+              "correct": false
+            }
+          ],
+          "explanation": "O corpo roda com i igual a 1, 2 e 3. Quando chega a 4, a condição é falsa."
+        },
+        {
+          "id": "js-controle-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Somar e guardar",
+          "question": "Complete com o operador de atribuição que soma i ao valor de soma e guarda o resultado.",
+          "content": "soma {{blank}} i",
+          "answer": "+=",
+          "explanation": "soma += i equivale a soma = soma + i."
+        },
+        {
+          "id": "js-controle-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Incluindo o último número",
+          "question": "Complete o operador para somar 1, 2 e 3.",
+          "language": "javascript",
+          "code": "let soma = 0\nfor (let i = 1; i {{blank}} 3; i += 1) {\n  soma += i\n}\nsoma",
+          "answer": "<=",
+          "expected": 6,
+          "explanation": "A condição inclui 3 antes de encerrar a repetição."
+        },
+        {
+          "id": "js-controle-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: somar cartões numerados",
+          "question": "Some todos os números inteiros de 1 até n, incluindo n.",
+          "language": "javascript",
+          "instructions": [
+            "n é um inteiro entre 0 e 1000.",
+            "Quando n for zero, retorne 0.",
+            "Pratique usando um laço for."
+          ],
+          "functionName": "somarAte",
+          "async": false,
+          "initialCode": "function somarAte(n) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function somarAte(n) {\n  let soma = 0\n  for (let i = 1; i <= n; i += 1) {\n    soma += i\n  }\n  return soma\n}",
+          "tests": [
+            {
+              "label": "Cinco cartões",
+              "args": [5],
+              "expected": 15
+            },
+            {
+              "label": "Um cartão",
+              "args": [1],
+              "expected": 1
+            },
+            {
+              "label": "Nenhum cartão",
+              "args": [0],
+              "expected": 0
+            }
+          ],
+          "hint": "Comece com soma em zero e some o índice a cada passagem.",
+          "explanation": "O acumulador guarda o que já foi somado. Quando n é zero, o corpo não executa."
+        }
+      ],
+      "position": 4,
+      "requires": ["js-controle-03"]
+    },
+    {
+      "id": "js-controle-05",
+      "title": "Repetições com while",
+      "objective": "Repita uma ação enquanto a condição for verdadeira e garanta que os valores avancem até o fim.",
+      "skills": ["while", "terminacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-controle-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Condição inicial falsa",
+          "question": "Quantas vezes o bloco é executado se restantes já começa em 0?",
+          "code": "let restantes = 0\nwhile (restantes > 0) {\n  restantes -= 1\n}",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "Uma vez",
+              "value": "Uma vez",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Duas vezes",
+              "value": "Duas vezes",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Até que restantes seja negativo",
+              "value": "Até que restantes seja negativo",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Nenhuma vez",
+              "value": "Nenhuma vez",
+              "correct": true
+            }
+          ],
+          "explanation": "while testa a condição antes da primeira execução."
+        },
+        {
+          "id": "js-controle-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Verificar antes de repetir",
+          "question": "Complete com a palavra-chave que testa a condição antes de cada passagem.",
+          "content": "{{blank}} (restantes > 0) { restantes -= 1 }",
+          "answer": "while",
+          "explanation": "O laço só entra no corpo quando a condição é verdadeira."
+        },
+        {
+          "id": "js-controle-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Consumo de créditos",
+          "question": "Complete para que o laço desconte 2 a cada passagem e a última linha avalie para 1.",
+          "language": "javascript",
+          "code": "let creditos = 5\nwhile (creditos >= 2) {\n  creditos {{blank}} 2\n}\ncreditos",
+          "answer": "-=",
+          "expected": 1,
+          "explanation": "A sequência é 5, 3 e 1. Quando restar 1, o corpo para."
+        },
+        {
+          "id": "js-controle-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: dias até a meta",
+          "question": "Calcule quantos dias são necessários para atingir ou ultrapassar uma meta de leitura partindo de zero.",
+          "language": "javascript",
+          "instructions": [
+            "meta é um inteiro não negativo até 1000 e paginasPorDia é um inteiro positivo.",
+            "A meta zero leva zero dias.",
+            "Pratique acumulando páginas com while."
+          ],
+          "functionName": "diasParaMeta",
+          "async": false,
+          "initialCode": "function diasParaMeta(meta, paginasPorDia) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function diasParaMeta(meta, paginasPorDia) {\n  let dias = 0\n  let lidas = 0\n  while (lidas < meta) {\n    lidas += paginasPorDia\n    dias += 1\n  }\n  return dias\n}",
+          "tests": [
+            {
+              "label": "Ultrapassa a meta",
+              "args": [10, 3],
+              "expected": 4
+            },
+            {
+              "label": "Chega exatamente",
+              "args": [12, 4],
+              "expected": 3
+            },
+            {
+              "label": "Meta zero",
+              "args": [0, 5],
+              "expected": 0
+            },
+            {
+              "label": "Um dia basta",
+              "args": [2, 6],
+              "expected": 1
+            }
+          ],
+          "hint": "Em cada passagem, some as páginas de um dia e avance o contador.",
+          "explanation": "O laço termina assim que as páginas lidas alcançam ou ultrapassam a meta."
+        }
+      ],
+      "position": 5,
+      "requires": ["js-controle-04"]
+    },
+    {
+      "id": "js-controle-06",
+      "title": "Desafio: agenda de reforço",
+      "objective": "Combine laços, resto e condições para contar os dias que seguem uma regra.",
+      "skills": ["for", "logica-booleana", "resto"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "js-controle-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Múltiplos de um ciclo",
+          "question": "Qual condição identifica dias cujo número é múltiplo de 3?",
+          "options": [
+            {
+              "id": "a",
+              "label": "dia % 3 === 0",
+              "value": "dia % 3 === 0",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "dia >= 3",
+              "value": "dia >= 3",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dia % 3 === 1",
+              "value": "dia % 3 === 1",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "dia / 3 === 0",
+              "value": "dia / 3 === 0",
+              "correct": false
+            }
+          ],
+          "explanation": "Um múltiplo de 3 deixa resto zero na divisão por 3."
+        },
+        {
+          "id": "js-controle-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Qualquer um dos critérios",
+          "question": "Complete com o operador que permite agendar quando pelo menos um dos critérios for verdadeiro.",
+          "content": "if (dia % 3 === 0 {{blank}} dia % 5 === 0) { total += 1 }",
+          "answer": "||",
+          "explanation": "Com ||, um dia que atende aos dois critérios também entra no único bloco."
+        },
+        {
+          "id": "js-controle-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Contar o dia uma vez",
+          "question": "Preencha com a palavra-chave usada para executar a contagem apenas quando a condição for verdadeira.",
+          "language": "javascript",
+          "code": "let total = 0\nconst dia = 15\n{{blank}} (dia % 3 === 0 || dia % 5 === 0) {\n  total += 1\n}\ntotal",
+          "answer": "if",
+          "expected": 1,
+          "explanation": "Existe um único bloco. No dia 15, os dois testes passam e a soma acontece uma vez."
+        },
+        {
+          "id": "js-controle-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: planejar os plantões",
+          "question": "Entre o dia 1 e o dia limite, conte quantos dias terão plantão. Agende nos múltiplos de 3 ou de 5.",
+          "language": "javascript",
+          "instructions": [
+            "limite é um inteiro entre 0 e 366.",
+            "Inclua o dia limite.",
+            "Conte um dia uma única vez, mesmo que ele seja múltiplo de 3 e de 5."
+          ],
+          "functionName": "contarPlantoes",
+          "async": false,
+          "initialCode": "function contarPlantoes(limite) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function contarPlantoes(limite) {\n  let total = 0\n  for (let dia = 1; dia <= limite; dia += 1) {\n    if (dia % 3 === 0 || dia % 5 === 0) {\n      total += 1\n    }\n  }\n  return total\n}",
+          "tests": [
+            {
+              "label": "Dia com sobreposição",
+              "args": [15],
+              "expected": 7
+            },
+            {
+              "label": "Inclui o limite",
+              "args": [5],
+              "expected": 2
+            },
+            {
+              "label": "Sem plantões",
+              "args": [2],
+              "expected": 0
+            },
+            {
+              "label": "Agenda vazia",
+              "args": [0],
+              "expected": 0
+            }
+          ],
+          "hint": "Use um laço para visitar os dias e uma única condição para decidir se conta cada um.",
+          "explanation": "O operador || reúne as duas regras em uma decisão por dia."
+        }
+      ],
+      "position": 6,
+      "requires": ["js-controle-05"]
+    }
+  ],
+  "position": 2
+}

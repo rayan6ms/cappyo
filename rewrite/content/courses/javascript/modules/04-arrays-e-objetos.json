@@ -1,0 +1,819 @@
+{
+  "id": "js-colecoes",
+  "title": "Arrays e objetos",
+  "level": "iniciante-avancando",
+  "description": "Percorra, copie, transforme e filtre listas. Combine registros em resumos sem alterar os dados de entrada.",
+  "lessons": [
+    {
+      "id": "js-colecoes-01",
+      "title": "Arrays, índices e tamanho",
+      "objective": "Acesse itens pelo índice e use length para lidar com listas de tamanhos diferentes.",
+      "skills": ["arrays", "indices"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-colecoes-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Começar de zero",
+          "question": "Qual valor a expressão devolve?",
+          "code": "const dias = ['segunda', 'terça', 'quarta']\ndias[0]",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'terça'",
+              "value": "'terça'",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "'quarta'",
+              "value": "'quarta'",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "'segunda'",
+              "value": "'segunda'",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "O índice inicial é 0. O primeiro elemento é 'segunda'."
+        },
+        {
+          "id": "js-colecoes-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Tamanho da lista",
+          "question": "Complete com a propriedade que informa a quantidade de elementos.",
+          "content": "['A', 'B', 'C'].{{blank}} vale 3.",
+          "answer": "length",
+          "explanation": "length é uma propriedade do array. A leitura dispensa parênteses."
+        },
+        {
+          "id": "js-colecoes-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Acessar o último item",
+          "question": "Complete com o número que deve ser subtraído de length para obter o último índice.",
+          "language": "javascript",
+          "code": "const cores = ['azul', 'verde', 'lilás']\ncores[cores.length - {{blank}}]",
+          "answer": "1",
+          "expected": "lilás",
+          "explanation": "Em um array de três elementos, o último índice é 2."
+        },
+        {
+          "id": "js-colecoes-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: extremos do percurso",
+          "question": "Retorne uma lista com a primeira e a última parada do percurso.",
+          "language": "javascript",
+          "instructions": [
+            "paradas é um array de strings.",
+            "Se estiver vazio, retorne [].",
+            "Se houver uma única parada, inclua-a nas duas posições do resultado."
+          ],
+          "functionName": "extremosPercurso",
+          "async": false,
+          "initialCode": "function extremosPercurso(paradas) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function extremosPercurso(paradas) {\n  if (paradas.length === 0) return []\n  return [paradas[0], paradas[paradas.length - 1]]\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Três paradas",
+              "args": [["Praça", "Escola", "Museu"]],
+              "expected": ["Praça", "Museu"]
+            },
+            {
+              "label": "Uma parada",
+              "args": [["Terminal"]],
+              "expected": ["Terminal", "Terminal"]
+            },
+            {
+              "label": "Percurso vazio",
+              "args": [[]],
+              "expected": []
+            }
+          ],
+          "hint": "O último índice é length - 1 em uma lista que tem elementos.",
+          "explanation": "O caso vazio é tratado antes de acessar as posições."
+        }
+      ],
+      "position": 1,
+      "requires": ["js-funcoes-05"]
+    },
+    {
+      "id": "js-colecoes-02",
+      "title": "Copiar e ordenar listas",
+      "objective": "Diferencie operações que alteram um array das que retornam uma nova lista. Ordene números com um comparador.",
+      "skills": ["imutabilidade", "ordenacao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-colecoes-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Ordenação numérica",
+          "question": "Qual expressão cria uma nova lista do menor número para o maior?",
+          "options": [
+            {
+              "id": "a",
+              "label": "tempos.sort()",
+              "value": "tempos.sort()",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "tempos.toSorted((a, b) => a - b)",
+              "value": "tempos.toSorted((a, b) => a - b)",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "tempos.toSorted((a, b) => b - a)",
+              "value": "tempos.toSorted((a, b) => b - a)",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "tempos.toSorted()",
+              "value": "tempos.toSorted()",
+              "correct": false
+            }
+          ],
+          "explanation": "toSorted devolve uma cópia. O comparador a - b coloca números em ordem crescente."
+        },
+        {
+          "id": "js-colecoes-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Ordem de cópia",
+          "question": "Complete com o nome do método de ordenação que preserva o array de entrada.",
+          "content": "const ordenados = tempos.{{blank}}((a, b) => a - b)",
+          "answer": "toSorted",
+          "explanation": "toSorted cria um novo array ordenado e preserva o original."
+        },
+        {
+          "id": "js-colecoes-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Ordem decrescente",
+          "question": "Complete o operador do comparador para ordenar 12, 8 e 3 e devolver número negativo quando a já está antes de b.",
+          "language": "javascript",
+          "code": "const comparar = (a, b) => b {{blank}} a\n;[[3, 12, 8].toSorted(comparar), comparar(12, 3) < 0]",
+          "answer": "-",
+          "expected": [[12, 8, 3], true],
+          "explanation": "Quando b é maior que a, o comparador positivo faz b vir primeiro."
+        },
+        {
+          "id": "js-colecoes-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: ordenar tempos de prova",
+          "question": "Retorne os tempos em ordem crescente e mantenha a ordem original das inscrições no array de entrada.",
+          "language": "javascript",
+          "instructions": [
+            "tempos é um array de números.",
+            "Preserve valores repetidos.",
+            "Retorne um novo array, inclusive se a lista estiver vazia."
+          ],
+          "functionName": "ordenarTempos",
+          "async": false,
+          "initialCode": "function ordenarTempos(tempos) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function ordenarTempos(tempos) {\n  return tempos.toSorted((a, b) => a - b)\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Números com dois dígitos",
+              "args": [[12, 3, 8]],
+              "expected": [3, 8, 12]
+            },
+            {
+              "label": "Empate e decimais",
+              "args": [[3.5, 2, 3.5]],
+              "expected": [2, 3.5, 3.5]
+            },
+            {
+              "label": "Lista vazia",
+              "args": [[]],
+              "expected": []
+            }
+          ],
+          "hint": "Use toSorted e forneça um comparador numérico.",
+          "explanation": "O comparador evita ordem alfabética e toSorted mantém a entrada intacta.",
+          "returnsNewReference": true
+        }
+      ],
+      "position": 2,
+      "requires": ["js-colecoes-01"]
+    },
+    {
+      "id": "js-colecoes-03",
+      "title": "Transformações com map",
+      "objective": "Aplique a mesma função a cada item para obter um array de resultados na mesma ordem.",
+      "skills": ["map", "callbacks"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-colecoes-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Um resultado por elemento",
+          "question": "Qual array é retornado pelo código?",
+          "code": "[1, 2, 3].map(valor => valor * 2 + 1)",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "[2, 4, 6]",
+              "value": "[2, 4, 6]",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "[6]",
+              "value": "[6]",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "[1, 2, 3]",
+              "value": "[1, 2, 3]",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "[3, 5, 7]",
+              "value": "[3, 5, 7]",
+              "correct": true
+            }
+          ],
+          "explanation": "A função valor => valor * 2 + 1 é executada uma vez para cada elemento."
+        },
+        {
+          "id": "js-colecoes-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Transformar o array",
+          "question": "Complete o método que devolve o quadrado de cada item, preservando a quantidade de itens.",
+          "content": "const quadrados = [2, 3, 4].{{blank}}(n => n * n)",
+          "answer": "map",
+          "explanation": "map reúne os retornos da função em um novo array."
+        },
+        {
+          "id": "js-colecoes-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Converter minutos",
+          "question": "Complete com o parâmetro usado para converter cada tempo para segundos.",
+          "language": "javascript",
+          "code": "[1, 2.5, 0].map(minutos => {{blank}} * 60)",
+          "answer": "minutos",
+          "expected": [60, 150, 0],
+          "explanation": "A função recebe um tempo em minutos por vez e retorna o valor em segundos."
+        },
+        {
+          "id": "js-colecoes-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: etiquetas de assento",
+          "question": "Crie uma etiqueta para cada número de assento no formato Assento N.",
+          "language": "javascript",
+          "instructions": [
+            "numeros é um array de inteiros não negativos.",
+            "A ordem e a quantidade de etiquetas devem seguir a entrada.",
+            "Retorne um novo array de strings."
+          ],
+          "functionName": "etiquetarAssentos",
+          "async": false,
+          "initialCode": "function etiquetarAssentos(numeros) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function etiquetarAssentos(numeros) {\n  return numeros.map(numero => `Assento ${numero}`)\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Dois assentos",
+              "args": [[2, 12]],
+              "expected": ["Assento 2", "Assento 12"]
+            },
+            {
+              "label": "Zero e repetição",
+              "args": [[0, 3, 3]],
+              "expected": ["Assento 0", "Assento 3", "Assento 3"]
+            },
+            {
+              "label": "Sem assentos",
+              "args": [[]],
+              "expected": []
+            }
+          ],
+          "hint": "Dentro de map, o parâmetro representa apenas um assento.",
+          "explanation": "map preserva posição e repetições enquanto modifica a forma de cada valor.",
+          "returnsNewReference": true
+        }
+      ],
+      "position": 3,
+      "requires": ["js-colecoes-02"]
+    },
+    {
+      "id": "js-colecoes-04",
+      "title": "Selecionar com filter e find",
+      "objective": "Use filter para obter todos os itens que passam no teste e find para buscar o primeiro item que passa.",
+      "skills": ["filter", "find"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-colecoes-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Primeiro resultado",
+          "question": "Em qual valor find para nesta lista?",
+          "code": "[2, 8, 9].find(n => n >= 8)",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "[8, 9]",
+              "value": "[8, 9]",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "8",
+              "value": "8",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "9",
+              "value": "9",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "find para no primeiro item que passa no teste. Aqui, esse item vale 8."
+        },
+        {
+          "id": "js-colecoes-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Obter todos",
+          "question": "Complete o método para guardar todos os valores pares.",
+          "content": "const pares = numeros.{{blank}}(n => n % 2 === 0)",
+          "answer": "filter",
+          "explanation": "filter devolve um array com os itens cuja condição é verdadeira."
+        },
+        {
+          "id": "js-colecoes-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Faixa inclusiva",
+          "question": "Complete com o operador que mantém valores iguais a 10 ou abaixo.",
+          "language": "javascript",
+          "code": "[8, 10, 12].filter(n => n {{blank}} 10)",
+          "answer": "<=",
+          "expected": [8, 10],
+          "explanation": "O limite faz parte da seleção. O elemento 12 fica de fora."
+        },
+        {
+          "id": "js-colecoes-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: medições dentro da faixa",
+          "question": "Selecione as leituras entre o mínimo e o máximo definidos para um sensor.",
+          "language": "javascript",
+          "instructions": [
+            "As leituras, o mínimo e o máximo são números, com minimo ≤ maximo.",
+            "Inclua os dois limites.",
+            "Mantenha ordem e repetições."
+          ],
+          "functionName": "filtrarFaixa",
+          "async": false,
+          "initialCode": "function filtrarFaixa(leituras, minimo, maximo) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function filtrarFaixa(leituras, minimo, maximo) {\n  return leituras.filter(leitura => leitura >= minimo && leitura <= maximo)\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Ambos os limites",
+              "args": [[2, 8, 10, 12], 8, 10],
+              "expected": [8, 10]
+            },
+            {
+              "label": "Faixa de um valor",
+              "args": [[2, 3, 2], 2, 2],
+              "expected": [2, 2]
+            },
+            {
+              "label": "Nenhuma leitura válida",
+              "args": [[1, 2], 5, 9],
+              "expected": []
+            },
+            {
+              "label": "Lista vazia",
+              "args": [[], 0, 0],
+              "expected": []
+            }
+          ],
+          "hint": "Use filter e combine as comparações de mínimo e máximo com &&.",
+          "explanation": "Cada leitura passa quando atende aos dois limites."
+        }
+      ],
+      "position": 4,
+      "requires": ["js-colecoes-03"]
+    },
+    {
+      "id": "js-colecoes-05",
+      "title": "Resumos com reduce",
+      "objective": "Use um acumulador e forneça um valor inicial para que a operação também funcione com listas vazias.",
+      "skills": ["reduce", "acumulador"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-colecoes-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Lista vazia",
+          "question": "Qual é o resultado da redução quando a lista está vazia?",
+          "code": "[].reduce((acumulado, n) => acumulado + n, 7)",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "7",
+              "value": "7",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "0",
+              "value": "0",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lança um erro",
+              "value": "Lança um erro",
+              "correct": false
+            }
+          ],
+          "explanation": "Sem elementos, o callback não executa. O retorno é o valor inicial 7."
+        },
+        {
+          "id": "js-colecoes-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Parâmetro acumulado",
+          "question": "Complete o nome do parâmetro que recebe o subtotal anterior.",
+          "content": "numeros.reduce((subtotal, valor) => {{blank}} + valor, 0)",
+          "answer": "subtotal",
+          "explanation": "O retorno de cada passagem será o subtotal da próxima passagem."
+        },
+        {
+          "id": "js-colecoes-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Valor inicial",
+          "question": "Complete com o valor inicial numérico para que a soma funcione tanto com itens quanto com lista vazia.",
+          "language": "javascript",
+          "code": "const somar = (lista) => lista.reduce((total, n) => total + n, {{blank}})\n;[somar([4, 6]), somar([])]",
+          "answer": "0",
+          "expected": [10, 0],
+          "explanation": "A soma começa em zero. Cada elemento acrescenta seu valor ao acumulador."
+        },
+        {
+          "id": "js-colecoes-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: saldo de fichas",
+          "question": "Calcule o saldo final de uma banca após receber entradas e saídas de fichas.",
+          "language": "javascript",
+          "instructions": [
+            "movimentos é um array de inteiros. Valores negativos representam saídas.",
+            "O saldo pode ficar negativo.",
+            "Com a lista vazia, retorne saldoInicial."
+          ],
+          "functionName": "saldoFinal",
+          "async": false,
+          "initialCode": "function saldoFinal(saldoInicial, movimentos) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function saldoFinal(saldoInicial, movimentos) {\n  return movimentos.reduce((saldo, valor) => saldo + valor, saldoInicial)\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Entradas e saídas",
+              "args": [10, [5, -3, 2]],
+              "expected": 14
+            },
+            {
+              "label": "Saldo negativo",
+              "args": [2, [-7]],
+              "expected": -5
+            },
+            {
+              "label": "Sem movimentos",
+              "args": [9, []],
+              "expected": 9
+            },
+            {
+              "label": "Movimentos com efeito zero",
+              "args": [4, [3, -3]],
+              "expected": 4
+            }
+          ],
+          "hint": "Use o saldo inicial como segundo argumento de reduce.",
+          "explanation": "O acumulador representa o saldo depois de cada movimento."
+        }
+      ],
+      "position": 5,
+      "requires": ["js-colecoes-04"]
+    },
+    {
+      "id": "js-colecoes-06",
+      "title": "Registros com objetos",
+      "objective": "Leia propriedades por nome e crie objetos para devolver vários dados relacionados.",
+      "skills": ["objetos", "propriedades"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-colecoes-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Acessar propriedade",
+          "question": "O que o trecho avalia?",
+          "code": "const item = { nome: 'Chá', quantidade: 4 }\nitem.quantidade",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'quantidade'",
+              "value": "'quantidade'",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "'Chá'",
+              "value": "'Chá'",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "4",
+              "value": "4",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "A notação com ponto lê a propriedade quantidade, cujo valor é 4."
+        },
+        {
+          "id": "js-colecoes-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Chave variável",
+          "question": "Complete com a variável que contém o nome da propriedade.",
+          "content": "const chave = 'nome' aponta para item[{{blank}}].",
+          "answer": "chave",
+          "explanation": "Os colchetes avaliam chave e usam a string obtida para localizar a propriedade."
+        },
+        {
+          "id": "js-colecoes-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Criar um registro",
+          "question": "Complete com o nome da propriedade de entrada que guarda o preço.",
+          "language": "javascript",
+          "code": "const item = { preco: 80, quantidade: 2 }\nconst linha = { total: item.{{blank}} * item.quantidade }\nlinha.total",
+          "answer": "preco",
+          "expected": 160,
+          "explanation": "O preço unitário participa do cálculo de total no novo objeto."
+        },
+        {
+          "id": "js-colecoes-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: montar linha de pedido",
+          "question": "Receba um item e devolva um registro com o nome do item e o total em centavos.",
+          "language": "javascript",
+          "instructions": [
+            "item contém nome, precoUnitario e quantidade.",
+            "precoUnitario e quantidade são inteiros não negativos.",
+            "Retorne um objeto com exatamente as propriedades nome e total."
+          ],
+          "functionName": "montarLinha",
+          "async": false,
+          "initialCode": "function montarLinha(item) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function montarLinha(item) {\n  return {\n    nome: item.nome,\n    total: item.precoUnitario * item.quantidade,\n  }\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Item com unidades",
+              "args": [
+                {
+                  "nome": "Caderno",
+                  "precoUnitario": 450,
+                  "quantidade": 3
+                }
+              ],
+              "expected": {
+                "nome": "Caderno",
+                "total": 1350
+              }
+            },
+            {
+              "label": "Quantidade zero",
+              "args": [
+                {
+                  "nome": "Lápis",
+                  "precoUnitario": 200,
+                  "quantidade": 0
+                }
+              ],
+              "expected": {
+                "nome": "Lápis",
+                "total": 0
+              }
+            },
+            {
+              "label": "Item sem custo",
+              "args": [
+                {
+                  "nome": "Marcador",
+                  "precoUnitario": 0,
+                  "quantidade": 5
+                }
+              ],
+              "expected": {
+                "nome": "Marcador",
+                "total": 0
+              }
+            }
+          ],
+          "hint": "Monte um novo objeto e leia os valores do item com a notação de ponto.",
+          "explanation": "O objeto de saída concentra os dados que a linha do pedido precisa exibir."
+        }
+      ],
+      "position": 6,
+      "requires": ["js-colecoes-05"]
+    },
+    {
+      "id": "js-colecoes-07",
+      "title": "Desafio: painel de estoque",
+      "objective": "Combine filter, map e reduce para criar um resumo de uma lista de registros.",
+      "skills": ["filter", "map", "reduce", "objetos"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "js-colecoes-07-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Da seleção aos nomes",
+          "question": "Qual sequência devolve apenas os nomes dos itens com estoque baixo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "filter por quantidade, depois map para nome",
+              "value": "filter por quantidade, depois map para nome",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "map para nome, depois filtrar por quantidade",
+              "value": "map para nome, depois filtrar por quantidade",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "reduce para o total de unidades",
+              "value": "reduce para o total de unidades",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "find pelo primeiro item com estoque baixo",
+              "value": "find pelo primeiro item com estoque baixo",
+              "correct": false
+            }
+          ],
+          "explanation": "Filtre enquanto cada registro ainda contém a quantidade. Depois transforme os registros escolhidos em nomes."
+        },
+        {
+          "id": "js-colecoes-07-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Propriedade do acumulador",
+          "question": "Complete com a propriedade que indica quantas unidades há de cada item.",
+          "content": "items.reduce((total, item) => total + item.{{blank}}, 0)",
+          "answer": "quantidade",
+          "explanation": "Somar quantidade produz o total de unidades, incluindo valores zero."
+        },
+        {
+          "id": "js-colecoes-07-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Repor estoque baixo",
+          "question": "Complete com o operador que seleciona quantidades estritamente menores que 4.",
+          "language": "javascript",
+          "code": "const itens = [{ nome: 'A', quantidade: 2 }, { nome: 'B', quantidade: 4 }, { nome: 'C', quantidade: 6 }]\nitens.filter(item => item.quantidade {{blank}} 4).map(item => item.nome)",
+          "answer": "<",
+          "expected": ["A"],
+          "explanation": "A expressão compara a quantidade em cada registro. O limite exato fica de fora."
+        },
+        {
+          "id": "js-colecoes-07-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: resumir o estoque",
+          "question": "A partir de uma lista de itens, devolva o total de unidades e os nomes que precisam de reposição.",
+          "language": "javascript",
+          "instructions": [
+            "Cada item tem nome e quantidade inteira não negativa. minimo é inteiro não negativo.",
+            "Retorne { totalUnidades, repor }. Inclua no total todas as quantidades.",
+            "repor contém os nomes dos itens com quantidade estritamente menor que minimo, na ordem de entrada."
+          ],
+          "functionName": "resumirEstoque",
+          "async": false,
+          "initialCode": "function resumirEstoque(itens, minimo) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function resumirEstoque(itens, minimo) {\n  const totalUnidades = itens.reduce((total, item) => total + item.quantidade, 0)\n  const repor = itens.filter(item => item.quantidade < minimo).map(item => item.nome)\n  return { totalUnidades, repor }\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Estoque baixo e limite",
+              "args": [
+                [
+                  {
+                    "nome": "Cabo",
+                    "quantidade": 1
+                  },
+                  {
+                    "nome": "Pilha",
+                    "quantidade": 4
+                  },
+                  {
+                    "nome": "Fita",
+                    "quantidade": 3
+                  }
+                ],
+                4
+              ],
+              "expected": {
+                "totalUnidades": 8,
+                "repor": ["Cabo", "Fita"]
+              }
+            },
+            {
+              "label": "Lista vazia",
+              "args": [[], 5],
+              "expected": {
+                "totalUnidades": 0,
+                "repor": []
+              }
+            },
+            {
+              "label": "Mínimo zero",
+              "args": [
+                [
+                  {
+                    "nome": "Cabo",
+                    "quantidade": 0
+                  }
+                ],
+                0
+              ],
+              "expected": {
+                "totalUnidades": 0,
+                "repor": []
+              }
+            }
+          ],
+          "hint": "Calcule o total em um passo e a lista de reposição em outro.",
+          "explanation": "reduce soma as unidades. filter seleciona os registros e map devolve seus nomes."
+        }
+      ],
+      "position": 7,
+      "requires": ["js-colecoes-06"]
+    }
+  ],
+  "position": 4
+}

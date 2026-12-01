@@ -282,15 +282,17 @@ export function validateLoadedCourses(courses: LoadedCourse[]): string[] {
         }
         positions.add(lesson.position);
 
-        const explanationFullPath = resolve(courseDir, lesson.explanationFile);
-        if (!isInsideDir(courseDir, explanationFullPath)) {
-          errors.push(
-            `${lessonLabel}: explanationFile "${lesson.explanationFile}" escapes course directory.`,
-          );
-        } else if (!existsSync(explanationFullPath)) {
-          errors.push(
-            `${lessonLabel}: explanationFile "${lesson.explanationFile}" does not exist.`,
-          );
+        if (lesson.explanationFile !== undefined) {
+          const explanationFullPath = resolve(courseDir, lesson.explanationFile);
+          if (!isInsideDir(courseDir, explanationFullPath)) {
+            errors.push(
+              `${lessonLabel}: explanationFile "${lesson.explanationFile}" escapes course directory.`,
+            );
+          } else if (!existsSync(explanationFullPath)) {
+            errors.push(
+              `${lessonLabel}: explanationFile "${lesson.explanationFile}" does not exist.`,
+            );
+          }
         }
 
         const lessonFixtureIds = validateFixtureRefs(

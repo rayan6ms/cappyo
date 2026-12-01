@@ -1,0 +1,546 @@
+{
+  "id": "js-funcoes",
+  "title": "Funções e escopo",
+  "level": "iniciante",
+  "description": "Dê nomes a operações, controle entradas e saídas e combine funções pequenas em um cálculo maior.",
+  "lessons": [
+    {
+      "id": "js-funcoes-01",
+      "title": "Declaração e parâmetros",
+      "objective": "Defina parâmetros para receber dados e use argumentos ao chamar a função.",
+      "skills": ["funcoes", "parametros"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-funcoes-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Dados na chamada",
+          "question": "Em dobro(7), qual papel o valor 7 tem?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nome da função",
+              "value": "Nome da função",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Palavra-chave",
+              "value": "Palavra-chave",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Argumento",
+              "value": "Argumento",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Corpo da função",
+              "value": "Corpo da função",
+              "correct": false
+            }
+          ],
+          "explanation": "O argumento é o valor passado na chamada. A declaração recebe esse valor em um parâmetro."
+        },
+        {
+          "id": "js-funcoes-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Declarar função",
+          "question": "Complete a palavra-chave que inicia esta declaração.",
+          "content": "{{blank}} dobro(valor) { return valor * 2 }",
+          "answer": "function",
+          "explanation": "function inicia a declaração de uma função nomeada."
+        },
+        {
+          "id": "js-funcoes-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Posição do parâmetro",
+          "question": "Complete com o segundo parâmetro para que o cálculo retorne 12.",
+          "language": "javascript",
+          "code": "function area(largura, altura) {\n  return largura * {{blank}}\n}\narea(4, 3)",
+          "answer": "altura",
+          "expected": 12,
+          "explanation": "Os argumentos 4 e 3 ocupam as posições de largura e altura, respectivamente."
+        },
+        {
+          "id": "js-funcoes-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: área dos canteiros",
+          "question": "Calcule a área total de vários canteiros retangulares de mesmo tamanho.",
+          "language": "javascript",
+          "instructions": [
+            "Os três valores são números não negativos e quantidade é inteira.",
+            "Retorne a área total, sem acrescentar unidade ao valor."
+          ],
+          "functionName": "areaCanteiros",
+          "async": false,
+          "initialCode": "function areaCanteiros(largura, comprimento, quantidade) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function areaCanteiros(largura, comprimento, quantidade) {\n  return largura * comprimento * quantidade\n}",
+          "tests": [
+            {
+              "label": "Três canteiros",
+              "args": [2, 4, 3],
+              "expected": 24
+            },
+            {
+              "label": "Medida fracionária",
+              "args": [1.5, 4, 2],
+              "expected": 12
+            },
+            {
+              "label": "Nenhum canteiro",
+              "args": [2, 2, 0],
+              "expected": 0
+            }
+          ],
+          "hint": "Calcule a área de um canteiro e multiplique pela quantidade.",
+          "explanation": "A mesma função funciona com tamanhos e quantidades diferentes."
+        }
+      ],
+      "position": 1,
+      "requires": ["js-controle-06"]
+    },
+    {
+      "id": "js-funcoes-02",
+      "title": "Retorno e saída antecipada",
+      "objective": "Use o valor devolvido por uma função e encerre cedo os casos que não precisam de mais cálculo.",
+      "skills": ["return", "retorno-antecipado"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-funcoes-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Usando o valor devolvido",
+          "question": "Qual valor fica em total?",
+          "code": "function dobrar(n) {\n  return n * 2\n}\nconst total = dobrar(7) + 2\ntotal",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "14",
+              "value": "14",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "32",
+              "value": "32",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "16",
+              "value": "16",
+              "correct": true
+            }
+          ],
+          "explanation": "dobrar(7) retorna 14. Somar 2 produz 16."
+        },
+        {
+          "id": "js-funcoes-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Devolver um resultado",
+          "question": "Complete com a palavra-chave que devolve um valor ao código que chamou a função.",
+          "content": "Para entregar o resultado e encerrar a função, escreva {{blank}} resultado.",
+          "answer": "return",
+          "explanation": "O código que chamou a função recebe o valor da expressão depois de return."
+        },
+        {
+          "id": "js-funcoes-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Parar no caso especial",
+          "question": "Complete para que frete retorne 0 quando o pedido está vazio.",
+          "language": "javascript",
+          "code": "function frete(itens) {\n  if (itens === 0) {{blank}} 0\n  return 10\n}\nfrete(0)",
+          "answer": "return",
+          "expected": 0,
+          "explanation": "O retorno dentro do if encerra a função antes da tarifa padrão."
+        },
+        {
+          "id": "js-funcoes-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: custo da impressão",
+          "question": "Calcule o preço em centavos para imprimir um conjunto de páginas.",
+          "language": "javascript",
+          "instructions": [
+            "paginas é um inteiro não negativo.",
+            "Um pedido vazio custa zero.",
+            "Um pedido com pelo menos uma página custa 150 centavos de preparo, mais 40 centavos por página."
+          ],
+          "functionName": "custoImpressao",
+          "async": false,
+          "initialCode": "function custoImpressao(paginas) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function custoImpressao(paginas) {\n  if (paginas === 0) return 0\n  return 150 + 40 * paginas\n}",
+          "tests": [
+            {
+              "label": "Pedido vazio",
+              "args": [0],
+              "expected": 0
+            },
+            {
+              "label": "Uma página",
+              "args": [1],
+              "expected": 190
+            },
+            {
+              "label": "Quatro páginas",
+              "args": [4],
+              "expected": 310
+            }
+          ],
+          "hint": "Trate o pedido vazio primeiro. Depois calcule a tarifa dos pedidos com páginas.",
+          "explanation": "O retorno antecipado separa a exceção e mantém simples a fórmula principal."
+        }
+      ],
+      "position": 2,
+      "requires": ["js-funcoes-01"]
+    },
+    {
+      "id": "js-funcoes-03",
+      "title": "Parâmetros com valor padrão",
+      "objective": "Defina um valor para um parâmetro opcional. Um argumento zero ainda é um valor fornecido.",
+      "skills": ["parametro-padrao", "undefined"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-funcoes-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Zero explícito",
+          "question": "Qual valor a chamada devolve?",
+          "code": "function porcoes(qtd = 2) {\n  return qtd\n}\nporcoes(0)",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "2",
+              "value": "2",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "0",
+              "value": "0",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lança um erro",
+              "value": "Lança um erro",
+              "correct": false
+            }
+          ],
+          "explanation": "O padrão é usado quando o argumento está ausente ou é undefined. Zero tem valor próprio."
+        },
+        {
+          "id": "js-funcoes-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Definir um padrão",
+          "question": "Preencha com o operador usado na assinatura para escolher 5 quando o segundo argumento for omitido.",
+          "content": "function ampliar(valor, fator {{blank}} 5) { return valor * fator }",
+          "answer": "=",
+          "explanation": "A escrita fator = 5 fornece o valor padrão do parâmetro."
+        },
+        {
+          "id": "js-funcoes-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Chamando sem fator",
+          "question": "Complete o valor padrão para que a chamada retorne 12.",
+          "language": "javascript",
+          "code": "function escalar(valor, fator = {{blank}}) {\n  return valor * fator\n}\nescalar(4)",
+          "answer": "3",
+          "expected": 12,
+          "explanation": "Como a chamada não passa fator, o cálculo usa 3."
+        },
+        {
+          "id": "js-funcoes-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: capacidade das bandejas",
+          "question": "Calcule a capacidade total de bandejas, considerando seis espaços por bandeja quando a capacidade unitária for omitida.",
+          "language": "javascript",
+          "instructions": [
+            "Os valores são inteiros não negativos.",
+            "Se porBandeja for informado como zero, use zero.",
+            "Retorne bandejas vezes porBandeja."
+          ],
+          "functionName": "capacidadeTotal",
+          "async": false,
+          "initialCode": "function capacidadeTotal(bandejas, porBandeja = 6) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function capacidadeTotal(bandejas, porBandeja = 6) {\n  return bandejas * porBandeja\n}",
+          "tests": [
+            {
+              "label": "Capacidade padrão",
+              "args": [3],
+              "expected": 18
+            },
+            {
+              "label": "Capacidade explícita",
+              "args": [4, 8],
+              "expected": 32
+            },
+            {
+              "label": "Bandejas sem espaço",
+              "args": [3, 0],
+              "expected": 0
+            },
+            {
+              "label": "Sem bandejas",
+              "args": [0],
+              "expected": 0
+            }
+          ],
+          "hint": "A assinatura já define o padrão. Multiplique os dois parâmetros no corpo.",
+          "explanation": "O parâmetro recebe seis só quando o argumento fica ausente ou undefined."
+        }
+      ],
+      "position": 3,
+      "requires": ["js-funcoes-02"]
+    },
+    {
+      "id": "js-funcoes-04",
+      "title": "Escopo e funções de seta",
+      "objective": "Observe onde cada variável está disponível e use uma função de seta para uma transformação curta.",
+      "skills": ["escopo", "arrow-functions"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-funcoes-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Dois nomes iguais",
+          "question": "Qual é o valor de fora desta função após a chamada?",
+          "code": "const pontos = 10\nfunction simular() {\n  const pontos = 3\n  return pontos\n}\nsimular()\npontos",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "10",
+              "value": "10",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "3",
+              "value": "3",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "13",
+              "value": "13",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "A const interna pertence à função e forma uma variável distinta."
+        },
+        {
+          "id": "js-funcoes-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Função de seta",
+          "question": "Complete o símbolo que separa o parâmetro da expressão retornada.",
+          "content": "const dobro = n {{blank}} n * 2",
+          "answer": "=>",
+          "explanation": "A função de seta com corpo de expressão devolve o valor dessa expressão."
+        },
+        {
+          "id": "js-funcoes-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Expressão curta",
+          "question": "Complete com o parâmetro da função de seta.",
+          "language": "javascript",
+          "code": "const triplo = valor => {{blank}} * 3\ntriplo(4)",
+          "answer": "valor",
+          "expected": 12,
+          "explanation": "valor recebe o argumento em cada chamada. A expressão já funciona como o retorno."
+        },
+        {
+          "id": "js-funcoes-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: dois turnos de pontuação",
+          "question": "Cada um de dois turnos começa com a mesma pontuação base. Calcule a soma dos dois resultados depois de adicionar o bônus de cada turno à sua própria base.",
+          "language": "javascript",
+          "instructions": [
+            "Os argumentos são números inteiros. Um bônus pode ser negativo.",
+            "Some base + bonusManha e base + bonusTarde.",
+            "Experimente usar uma função de seta local para calcular um turno."
+          ],
+          "functionName": "pontuacaoDosTurnos",
+          "async": false,
+          "initialCode": "function pontuacaoDosTurnos(base, bonusManha, bonusTarde) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function pontuacaoDosTurnos(base, bonusManha, bonusTarde) {\n  const turno = bonus => base + bonus\n  return turno(bonusManha) + turno(bonusTarde)\n}",
+          "tests": [
+            {
+              "label": "Bônus diferentes",
+              "args": [10, 2, 3],
+              "expected": 25
+            },
+            {
+              "label": "Desconto em um turno",
+              "args": [8, -3, 2],
+              "expected": 15
+            },
+            {
+              "label": "Base zero",
+              "args": [0, 1, 4],
+              "expected": 5
+            }
+          ],
+          "hint": "A função local pode acessar base sem modificá-la.",
+          "explanation": "Cada chamada de turno aplica seu bônus a partir do mesmo valor base."
+        }
+      ],
+      "position": 4,
+      "requires": ["js-funcoes-03"]
+    },
+    {
+      "id": "js-funcoes-05",
+      "title": "Desafio: cálculo modular",
+      "objective": "Divida uma tarifa em partes e componha retornos para obter o total.",
+      "skills": ["funcoes", "composicao", "limites"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "js-funcoes-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Compor retornos",
+          "question": "O que valorComTrava(3) devolve?",
+          "code": "const taxa = n => n + 2\nconst valorComTrava = n => taxa(n) + 5\nvalorComTrava(3)",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "3",
+              "value": "3",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "8",
+              "value": "8",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "11",
+              "value": "11",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "10",
+              "value": "10",
+              "correct": true
+            }
+          ],
+          "explanation": "taxa(3) retorna 5. Somar outro 5 dá 10."
+        },
+        {
+          "id": "js-funcoes-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Dados sem variável global",
+          "question": "Complete com o parâmetro que recebe a taxa na função.",
+          "content": "function cobrar(base, adicional) { return base + {{blank}} }",
+          "answer": "adicional",
+          "explanation": "Passar a taxa por parâmetro permite reutilizar o cálculo com valores diferentes."
+        },
+        {
+          "id": "js-funcoes-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Combinar partes",
+          "question": "Complete o nome da função chamada para calcular a segunda parte da tarifa.",
+          "language": "javascript",
+          "code": "const base = minutos => minutos * 2\nconst taxa = () => 3\nbase(5) + {{blank}}()",
+          "answer": "taxa",
+          "expected": 13,
+          "explanation": "O total usa 10 da base e 3 da taxa."
+        },
+        {
+          "id": "js-funcoes-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: aluguel de bicicleta",
+          "question": "Calcule o aluguel em centavos. O primeiro bloco de até 30 minutos custa 300. Minutos após o primeiro bloco custam mais 10 cada.",
+          "language": "javascript",
+          "instructions": [
+            "minutos é um inteiro de 0 a 1440.",
+            "Se minutos for zero, retorne 0.",
+            "Dica de prática: use uma função auxiliar para calcular os minutos extras."
+          ],
+          "functionName": "totalAluguel",
+          "async": false,
+          "initialCode": "function totalAluguel(minutos) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function totalAluguel(minutos) {\n  if (minutos === 0) return 0\n\n  const minutosExtras = total => {\n    if (total <= 30) return 0\n    return total - 30\n  }\n\n  return 300 + 10 * minutosExtras(minutos)\n}",
+          "tests": [
+            {
+              "label": "Sem uso",
+              "args": [0],
+              "expected": 0
+            },
+            {
+              "label": "Uso curto",
+              "args": [1],
+              "expected": 300
+            },
+            {
+              "label": "Limite do primeiro bloco",
+              "args": [30],
+              "expected": 300
+            },
+            {
+              "label": "Primeiro minuto extra",
+              "args": [31],
+              "expected": 310
+            },
+            {
+              "label": "Uma hora",
+              "args": [60],
+              "expected": 600
+            }
+          ],
+          "hint": "Separe o caso zero, calcule os minutos acima de 30 e some a tarifa fixa.",
+          "explanation": "A função auxiliar devolve apenas os minutos cobrados como extra. O total aplica a fórmula a esse resultado."
+        }
+      ],
+      "position": 5,
+      "requires": ["js-funcoes-04"]
+    }
+  ],
+  "position": 3
+}

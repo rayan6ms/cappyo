@@ -1,0 +1,691 @@
+{
+  "id": "js-aplicado",
+  "title": "JavaScript aplicado",
+  "level": "intermediario-inicial",
+  "description": "Prepare dados para outras partes de um programa, trate erros e use Promises em funções assíncronas.",
+  "lessons": [
+    {
+      "id": "js-aplicado-01",
+      "title": "Desestruturação e spread",
+      "objective": "Extraia propriedades em variáveis e use spread para criar uma cópia superficial com novos valores.",
+      "skills": ["desestruturacao", "spread"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-aplicado-01-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Renomear ao extrair",
+          "question": "Qual valor a última linha avalia?",
+          "code": "const perfil = { nome: 'Sol' }\nconst { nome: apelido } = perfil\napelido",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'apelido'",
+              "value": "'apelido'",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "'Sol'",
+              "value": "'Sol'",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lança um erro",
+              "value": "Lança um erro",
+              "correct": false
+            }
+          ],
+          "explanation": "nome é a propriedade de origem. apelido é a variável criada com esse valor."
+        },
+        {
+          "id": "js-aplicado-01-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Copiar propriedades",
+          "question": "Complete com os três caracteres que espalham as propriedades no novo objeto.",
+          "content": "const atualizado = { {{blank}}original, pronto: true }",
+          "answer": "...",
+          "explanation": "O spread copia as propriedades próprias enumeráveis. A propriedade pronta escrita depois prevalece."
+        },
+        {
+          "id": "js-aplicado-01-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Valor em uma variável local",
+          "question": "Complete o nome da propriedade de origem para devolver 60.",
+          "language": "javascript",
+          "code": "const leitura = { minutos: 1 }\nconst { {{blank}}: tempo } = leitura\ntempo * 60",
+          "answer": "minutos",
+          "expected": 60,
+          "explanation": "A desestruturação lê leitura.minutos e guarda esse valor em tempo."
+        },
+        {
+          "id": "js-aplicado-01-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: marcar uma tarefa como pronta",
+          "question": "Crie um objeto com todas as propriedades de tarefa e ajuste pronta para true.",
+          "language": "javascript",
+          "instructions": [
+            "tarefa é um objeto simples de dados.",
+            "Preserve todas as propriedades de entrada, exceto pronta no resultado.",
+            "A entrada deve continuar com os valores originais. Uma cópia superficial é suficiente."
+          ],
+          "functionName": "concluirTarefa",
+          "async": false,
+          "initialCode": "function concluirTarefa(tarefa) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function concluirTarefa(tarefa) {\n  return { ...tarefa, pronta: true }\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Tarefa pendente",
+              "args": [
+                {
+                  "nome": "Revisar roteiro",
+                  "pronta": false,
+                  "prioridade": 2
+                }
+              ],
+              "expected": {
+                "nome": "Revisar roteiro",
+                "pronta": true,
+                "prioridade": 2
+              }
+            },
+            {
+              "label": "Sem indicador inicial",
+              "args": [
+                {
+                  "nome": "Montar a sala"
+                }
+              ],
+              "expected": {
+                "nome": "Montar a sala",
+                "pronta": true
+              }
+            },
+            {
+              "label": "Registro vazio",
+              "args": [{}],
+              "expected": {
+                "pronta": true
+              }
+            }
+          ],
+          "hint": "Espalhe tarefa antes de declarar pronta no novo objeto.",
+          "explanation": "A posição da propriedade pronta garante a sobrescrita na cópia.",
+          "returnsNewReference": true
+        }
+      ],
+      "position": 1,
+      "requires": ["js-colecoes-07"]
+    },
+    {
+      "id": "js-aplicado-02",
+      "title": "Valores únicos e mapas",
+      "objective": "Use Set para remover repetições e Map para associar chaves a valores.",
+      "skills": ["set", "map-colecao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-aplicado-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Tamanho de um conjunto",
+          "question": "Qual valor este código devolve?",
+          "code": "new Set(['js', 'sql', 'js', 'css']).size",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "4",
+              "value": "4",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "1",
+              "value": "1",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2",
+              "value": "2",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "3",
+              "value": "3",
+              "correct": true
+            }
+          ],
+          "explanation": "A segunda ocorrência de 'js' não cria uma nova entrada. O conjunto contém três valores distintos."
+        },
+        {
+          "id": "js-aplicado-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Consultar um mapa",
+          "question": "Preencha com o nome do método que lê o valor associado à chave 'norte'.",
+          "content": "const capacidade = salas.{{blank}}('norte')",
+          "answer": "get",
+          "explanation": "Map.get devolve o valor associado à chave ou undefined quando a chave está ausente."
+        },
+        {
+          "id": "js-aplicado-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Registrar em um mapa",
+          "question": "Complete o método que cria ou atualiza uma entrada de Map.",
+          "language": "javascript",
+          "code": "const salas = new Map()\nsalas.{{blank}}('pátio', 12)\nsalas.get('pátio')",
+          "answer": "set",
+          "expected": 12,
+          "explanation": "set associa a chave 'pátio' ao valor 12."
+        },
+        {
+          "id": "js-aplicado-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: organizar inscrições únicas",
+          "question": "Receba uma lista de identificadores de inscrição e retorne uma lista sem repetições.",
+          "language": "javascript",
+          "instructions": [
+            "Os identificadores são strings.",
+            "Preserve a ordem em que cada identificador apareceu pela primeira vez.",
+            "As letras maiúsculas e minúsculas identificam valores distintos."
+          ],
+          "functionName": "inscricoesUnicas",
+          "async": false,
+          "initialCode": "function inscricoesUnicas(inscricoes) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function inscricoesUnicas(inscricoes) {\n  return [...new Set(inscricoes)]\n}",
+          "preserveInput": true,
+          "tests": [
+            {
+              "label": "Repetições intercaladas",
+              "args": [["A7", "B2", "A7", "C1", "B2"]],
+              "expected": ["A7", "B2", "C1"]
+            },
+            {
+              "label": "Letras distintas",
+              "args": [["a", "A", "a"]],
+              "expected": ["a", "A"]
+            },
+            {
+              "label": "Lista vazia",
+              "args": [[]],
+              "expected": []
+            }
+          ],
+          "hint": "Crie um Set com a lista, depois converta-o para um array.",
+          "explanation": "Set preserva a ordem de inserção de cada valor distinto."
+        }
+      ],
+      "position": 2,
+      "requires": ["js-aplicado-01"]
+    },
+    {
+      "id": "js-aplicado-03",
+      "title": "Leitura e escrita de JSON",
+      "objective": "Converta entre texto JSON e dados JavaScript. Acesse as propriedades depois de interpretar o texto.",
+      "skills": ["json", "conversao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-aplicado-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Tipo da saída",
+          "question": "Qual é o resultado de typeof texto?",
+          "code": "const texto = JSON.stringify({ salas: 3 })\ntypeof texto",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'object'",
+              "value": "'object'",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "'array'",
+              "value": "'array'",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "'string'",
+              "value": "'string'",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "'number'",
+              "value": "'number'",
+              "correct": false
+            }
+          ],
+          "explanation": "JSON.stringify serializa o objeto para uma string JSON."
+        },
+        {
+          "id": "js-aplicado-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Interpretar texto",
+          "question": "Complete com o método que interpreta texto JSON e devolve o valor JavaScript.",
+          "content": "const dados = JSON.{{blank}}(texto)",
+          "answer": "parse",
+          "explanation": "JSON.parse interpreta o texto e devolve o valor que ele representa."
+        },
+        {
+          "id": "js-aplicado-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Ler a contagem",
+          "question": "Complete para que o trecho devolva 2.",
+          "language": "javascript",
+          "code": "const dados = JSON.parse('{\"grupos\":2}')\ndados.{{blank}}",
+          "answer": "grupos",
+          "expected": 2,
+          "explanation": "Depois de interpretar o JSON, grupos pode ser lida como uma propriedade do objeto."
+        },
+        {
+          "id": "js-aplicado-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: extrair títulos de um catálogo",
+          "question": "Receba um texto JSON que guarda uma lista de aulas e retorne os títulos na ordem da lista.",
+          "language": "javascript",
+          "instructions": [
+            "O texto sempre contém JSON válido com um array de objetos que têm titulo.",
+            "Preserve títulos repetidos e retorne [] para uma lista vazia."
+          ],
+          "functionName": "lerTitulos",
+          "async": false,
+          "initialCode": "function lerTitulos(texto) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function lerTitulos(texto) {\n  const aulas = JSON.parse(texto)\n  return aulas.map(aula => aula.titulo)\n}",
+          "tests": [
+            {
+              "label": "Duas aulas",
+              "args": ["[{\"titulo\":\"Laços\"},{\"titulo\":\"Funções\"}]"],
+              "expected": ["Laços", "Funções"]
+            },
+            {
+              "label": "Títulos repetidos",
+              "args": ["[{\"titulo\":\"Revisão\"},{\"titulo\":\"Revisão\"}]"],
+              "expected": ["Revisão", "Revisão"]
+            },
+            {
+              "label": "Catálogo vazio",
+              "args": ["[]"],
+              "expected": []
+            }
+          ],
+          "hint": "Primeiro interprete a string. Depois use map no array resultante.",
+          "explanation": "JSON.parse recupera a lista, e map extrai apenas a propriedade pedida."
+        }
+      ],
+      "position": 3,
+      "requires": ["js-aplicado-02"]
+    },
+    {
+      "id": "js-aplicado-04",
+      "title": "Lançar e tratar erros",
+      "objective": "Sinalize entradas fora do contrato com uma exceção e use try e catch quando puder tratar a falha.",
+      "skills": ["try-catch", "erros"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-aplicado-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Quando executar catch",
+          "question": "Qual palavra indica o resultado da função?",
+          "code": "function ler() {\n  try {\n    JSON.parse('{')\n    return 'ok'\n  } catch {\n    return 'inválido'\n  }\n}\nler()",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'ok'",
+              "value": "'ok'",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "'inválido'",
+              "value": "'inválido'",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "'false'",
+              "value": "'false'",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "JSON.parse lança SyntaxError para o texto inválido. O bloco catch trata a exceção."
+        },
+        {
+          "id": "js-aplicado-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Sinalizar falha",
+          "question": "Complete a palavra-chave que lança a exceção.",
+          "content": "{{blank}} new RangeError('Capacidade excedida')",
+          "answer": "throw",
+          "explanation": "throw interrompe o fluxo normal e entrega a exceção ao tratamento mais próximo."
+        },
+        {
+          "id": "js-aplicado-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Recuperar-se de um erro",
+          "question": "Complete a palavra-chave que recebe a falha de JSON.parse.",
+          "language": "javascript",
+          "code": "function ler() {\n  try {\n    JSON.parse('{')\n  } {{blank}} (erro) {\n    return erro.name\n  }\n}\nler()",
+          "answer": "catch",
+          "expected": "SyntaxError",
+          "explanation": "catch recebe o erro lançado e permite ler seu nome."
+        },
+        {
+          "id": "js-aplicado-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: proteger a lotação",
+          "question": "Calcule os lugares disponíveis de uma sala. Sinalize um valor de ocupação fora da faixa permitida.",
+          "language": "javascript",
+          "instructions": [
+            "capacidade é um inteiro não negativo e ocupadas é inteiro.",
+            "Lance RangeError se ocupadas for menor que zero ou maior que capacidade.",
+            "Para uma ocupação válida, retorne capacidade menos ocupadas."
+          ],
+          "functionName": "vagasDisponiveis",
+          "async": false,
+          "initialCode": "function vagasDisponiveis(capacidade, ocupadas) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function vagasDisponiveis(capacidade, ocupadas) {\n  if (ocupadas < 0 || ocupadas > capacidade) {\n    throw new RangeError('Ocupação fora da capacidade')\n  }\n  return capacidade - ocupadas\n}",
+          "tests": [
+            {
+              "label": "Há lugares",
+              "args": [14, 6],
+              "expected": 8
+            },
+            {
+              "label": "No limite",
+              "args": [14, 14],
+              "expected": 0
+            },
+            {
+              "label": "Sala vazia",
+              "args": [14, 0],
+              "expected": 14
+            },
+            {
+              "label": "Excedeu a capacidade",
+              "args": [14, 15],
+              "expectedError": "RangeError"
+            },
+            {
+              "label": "Ocupação negativa",
+              "args": [14, -1],
+              "expectedError": "RangeError"
+            }
+          ],
+          "hint": "Valide os limites antes de calcular o resultado.",
+          "explanation": "O erro identifica uma entrada fora da faixa. Os valores válidos, inclusive os limites, seguem para o cálculo."
+        }
+      ],
+      "position": 4,
+      "requires": ["js-aplicado-03"]
+    },
+    {
+      "id": "js-aplicado-05",
+      "title": "Promises e async/await",
+      "objective": "Use await em uma função async para obter o valor de uma Promise. Use Promises já resolvidas para praticar sem depender de tempo ou rede.",
+      "skills": ["promises", "async-await"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-aplicado-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Uma função assíncrona",
+          "question": "O que buscarPontos() devolve imediatamente ao ser chamada?",
+          "code": "async function buscarPontos() {\n  return 12\n}",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "O número 12",
+              "value": "O número 12",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "A string '12'",
+              "value": "A string '12'",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Uma Promise que resolve para 12",
+              "value": "Uma Promise que resolve para 12",
+              "correct": true
+            }
+          ],
+          "explanation": "Uma função async devolve uma Promise, mesmo quando usa return com um valor simples."
+        },
+        {
+          "id": "js-aplicado-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Esperar pelo valor",
+          "question": "Complete a palavra-chave que obtém o valor da Promise dentro de uma função async.",
+          "content": "const pontos = {{blank}} Promise.resolve(12)",
+          "answer": "await",
+          "explanation": "await pausa a execução dessa função até o resultado estar disponível."
+        },
+        {
+          "id": "js-aplicado-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Usar o valor resolvido",
+          "question": "Complete para obter o número 4 antes da soma. A Promise da última linha deve resolver para 5.",
+          "language": "javascript",
+          "code": "async function carregar() {\n  const pontos = {{blank}} Promise.resolve(4)\n  return pontos + 1\n}\ncarregar()",
+          "answer": "await",
+          "expected": 5,
+          "explanation": "await entrega o número contido na Promise antes de somar 1.",
+          "async": true
+        },
+        {
+          "id": "js-aplicado-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: combinar dois resultados",
+          "question": "Simule a leitura assíncrona de dois registros e devolva a soma dos pontos.",
+          "language": "javascript",
+          "instructions": [
+            "Os argumentos são inteiros, podendo ser negativos ou zero.",
+            "Simule cada leitura com Promise.resolve e use await para obter os valores.",
+            "A Promise retornada deve resolver para um número com a soma."
+          ],
+          "functionName": "somarPontosAsync",
+          "async": true,
+          "initialCode": "async function somarPontosAsync(manha, tarde) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "async function somarPontosAsync(manha, tarde) {\n  const pontosManha = await Promise.resolve(manha)\n  const pontosTarde = await Promise.resolve(tarde)\n  return pontosManha + pontosTarde\n}",
+          "tests": [
+            {
+              "label": "Turnos com pontos",
+              "args": [7, 5],
+              "expected": 12
+            },
+            {
+              "label": "Saldo com ajuste",
+              "args": [9, -2],
+              "expected": 7
+            },
+            {
+              "label": "Dois resultados vazios",
+              "args": [0, 0],
+              "expected": 0
+            }
+          ],
+          "hint": "Use await em cada leitura. Some os dois resultados depois.",
+          "explanation": "Dentro da função async, await permite operar sobre os valores resolvidos. Quem chama recebe uma Promise."
+        }
+      ],
+      "position": 5,
+      "requires": ["js-aplicado-04"]
+    },
+    {
+      "id": "js-aplicado-06",
+      "title": "Desafio: relatório de estudos",
+      "objective": "Combine JSON, validação, reduce e Set para transformar um lote de sessões em um relatório.",
+      "skills": ["json", "erros", "reduce", "set"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "js-aplicado-06-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Ordem das etapas",
+          "question": "Qual sequência permite calcular um total a partir de um texto JSON?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Somar caracteres, depois interpretar o texto",
+              "value": "Somar caracteres, depois interpretar o texto",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Interpretar o JSON, validar a lista e somar os minutos",
+              "value": "Interpretar o JSON, validar a lista e somar os minutos",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Converter para string e contar as linhas",
+              "value": "Converter para string e contar as linhas",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Remover repetições de minutos antes de somar",
+              "value": "Remover repetições de minutos antes de somar",
+              "correct": false
+            }
+          ],
+          "explanation": "A interpretação recupera os dados. A validação confirma que há uma lista e a soma agrega os valores de todas as sessões."
+        },
+        {
+          "id": "js-aplicado-06-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Conservar sessões repetidas",
+          "question": "Complete o nome da propriedade que deve entrar na soma de cada sessão.",
+          "content": "sessoes.reduce((total, sessao) => total + sessao.{{blank}}, 0)",
+          "answer": "minutos",
+          "explanation": "Duas sessões com o mesmo tema continuam sendo duas atividades e entram no total."
+        },
+        {
+          "id": "js-aplicado-06-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Deduplicar temas",
+          "question": "Complete o construtor para obter apenas os temas distintos.",
+          "language": "javascript",
+          "code": "const temas = ['SQL', 'JS', 'SQL'];\n[...new {{blank}}(temas)]",
+          "answer": "Set",
+          "expected": ["SQL", "JS"],
+          "explanation": "Set elimina as repetições e o spread cria um array na ordem da primeira ocorrência."
+        },
+        {
+          "id": "js-aplicado-06-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: gerar relatório de estudos",
+          "question": "Receba um texto JSON com as sessões de uma pessoa. Retorne um objeto com a soma dos minutos e a lista de temas distintos.",
+          "language": "javascript",
+          "instructions": [
+            "Quando o JSON representar um array, cada sessão terá tema como string e minutos como inteiro não negativo.",
+            "Retorne { totalMinutos, temas }. Inclua cada sessão no total e mantenha os temas na ordem da primeira ocorrência.",
+            "Para uma lista vazia, devolva totalMinutos igual a 0 e temas igual a [].",
+            "Deixe um JSON inválido lançar SyntaxError. Se o JSON for válido mas o valor não for um array, lance TypeError."
+          ],
+          "functionName": "relatorioEstudo",
+          "async": false,
+          "initialCode": "function relatorioEstudo(texto) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function relatorioEstudo(texto) {\n  const sessoes = JSON.parse(texto)\n  if (!Array.isArray(sessoes)) throw new TypeError('Esperava uma lista de sessões')\n\n  const totalMinutos = sessoes.reduce((total, sessao) => total + sessao.minutos, 0)\n  const temas = [...new Set(sessoes.map(sessao => sessao.tema))]\n  return { totalMinutos, temas }\n}",
+          "tests": [
+            {
+              "label": "Sessões com tema repetido",
+              "args": [
+                "[{\"tema\":\"SQL\",\"minutos\":20},{\"tema\":\"JS\",\"minutos\":15},{\"tema\":\"SQL\",\"minutos\":10}]"
+              ],
+              "expected": {
+                "totalMinutos": 45,
+                "temas": ["SQL", "JS"]
+              }
+            },
+            {
+              "label": "Sem sessões",
+              "args": ["[]"],
+              "expected": {
+                "totalMinutos": 0,
+                "temas": []
+              }
+            },
+            {
+              "label": "Sessão com zero minutos",
+              "args": ["[{\"tema\":\"HTML\",\"minutos\":0}]"],
+              "expected": {
+                "totalMinutos": 0,
+                "temas": ["HTML"]
+              }
+            },
+            {
+              "label": "JSON com sintaxe inválida",
+              "args": ["{"],
+              "expectedError": "SyntaxError"
+            },
+            {
+              "label": "Valor JSON que não é lista",
+              "args": ["null"],
+              "expectedError": "TypeError"
+            }
+          ],
+          "hint": "Interprete o JSON e valide o formato antes de calcular cada campo do relatório.",
+          "explanation": "A soma inclui todas as sessões. Set é aplicado aos temas para manter apenas a primeira ocorrência de cada um."
+        }
+      ],
+      "position": 6,
+      "requires": ["js-aplicado-05"]
+    }
+  ],
+  "position": 5
+}

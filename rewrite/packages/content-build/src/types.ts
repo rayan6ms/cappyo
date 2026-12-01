@@ -32,7 +32,7 @@ export interface PublicCatalogLesson {
   title: string;
   objective: string;
   skills: string[];
-  kind: "lesson" | "checkpoint";
+  kind: "lesson" | "checkpoint" | "challenge";
   requires: string[];
   exerciseCount: number;
   hasServerCheckpoint: boolean;
@@ -128,6 +128,7 @@ export interface PublicCodeCompletionExercise extends PublicExerciseBase {
   type: "code-completion";
   language: string;
   code: string;
+  async?: boolean;
   highlightedTemplateHtml: string;
   practiceCheck?: {
     expected?: unknown;
@@ -165,7 +166,7 @@ export interface PublicLessonDocument {
   title: string;
   objective: string;
   skills: string[];
-  kind: "lesson" | "checkpoint";
+  kind: "lesson" | "checkpoint" | "challenge";
   requires: string[];
   runner: RunnerInfo;
   explanationHtml: string;

@@ -6,14 +6,10 @@
   "lessons": [
     {
       "id": "js-fundamentos-01",
-      "version": 1,
-      "position": 1,
       "title": "Variáveis e constantes",
       "objective": "Use const para valores que não serão reatribuídos e let quando o valor precisar mudar.",
       "skills": ["declaracoes", "atribuicao"],
       "kind": "lesson",
-      "requires": [],
-      "explanationFile": "lessons/js-fundamentos-01.md",
       "exercises": [
         {
           "id": "js-fundamentos-01-choice",
@@ -144,7 +140,428 @@
           "hint": "Acompanhe o valor de inscritos após a soma e subtraia de limite.",
           "explanation": "limite permanece 10, inscritos passa de 4 para 7, e limite - inscritos resulta em 3."
         }
-      ]
+      ],
+      "position": 1,
+      "requires": [],
+      "explanationFile": "lessons/js-fundamentos-01.md"
+    },
+    {
+      "id": "js-fundamentos-02",
+      "title": "Tipos e conversão",
+      "objective": "Distinga números, strings e booleans. Converta strings numéricas explicitamente quando precisar fazer contas.",
+      "skills": ["tipos", "conversao"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-fundamentos-02-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Número entre aspas",
+          "question": "Qual string o código devolve?",
+          "code": "typeof '7'",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "number",
+              "value": "number",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "boolean",
+              "value": "boolean",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "string",
+              "value": "string",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "undefined",
+              "value": "undefined",
+              "correct": false
+            }
+          ],
+          "explanation": "As aspas fazem de '7' um texto, mesmo quando ele contém apenas dígitos."
+        },
+        {
+          "id": "js-fundamentos-02-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Tipo lógico",
+          "question": "Complete com o nome que typeof devolve para true.",
+          "content": "typeof true devolve '{{blank}}'.",
+          "answer": "boolean",
+          "explanation": "true e false são os dois valores do tipo boolean."
+        },
+        {
+          "id": "js-fundamentos-02-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Conversão de leitura",
+          "question": "Complete com a função que converte o texto em um número antes da soma.",
+          "language": "javascript",
+          "code": "{{blank}}('14') + 2",
+          "answer": "Number",
+          "expected": 16,
+          "explanation": "Number converte '14' em 14, de modo que + soma os números."
+        },
+        {
+          "id": "js-fundamentos-02-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: somar medições",
+          "question": "Duas leituras de um sensor chegam como texto. Retorne a soma numérica das leituras.",
+          "language": "javascript",
+          "instructions": [
+            "Os dois argumentos são strings que representam números, incluindo decimais com ponto.",
+            "Retorne um número."
+          ],
+          "functionName": "somarLeituras",
+          "async": false,
+          "initialCode": "function somarLeituras(primeira, segunda) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function somarLeituras(primeira, segunda) {\n  return Number(primeira) + Number(segunda)\n}",
+          "tests": [
+            {
+              "label": "Inteiros",
+              "args": ["12", "8"],
+              "expected": 20
+            },
+            {
+              "label": "Decimais",
+              "args": ["1.5", "2.25"],
+              "expected": 3.75
+            },
+            {
+              "label": "Sinal negativo",
+              "args": ["-4", "4"],
+              "expected": 0
+            }
+          ],
+          "hint": "Converta cada entrada com Number antes de usar +.",
+          "explanation": "A conversão explícita evita que + junte os textos."
+        }
+      ],
+      "position": 2,
+      "requires": ["js-fundamentos-01"]
+    },
+    {
+      "id": "js-fundamentos-03",
+      "title": "Operações e resto",
+      "objective": "Combine operações aritméticas e use % para encontrar o resto de uma divisão inteira.",
+      "skills": ["aritmetica", "resto"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-fundamentos-03-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Ordem das operações",
+          "question": "Qual valor a expressão produz?",
+          "code": "2 + 3 * 4",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "14",
+              "value": "14",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "20",
+              "value": "20",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "24",
+              "value": "24",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "26",
+              "value": "26",
+              "correct": false
+            }
+          ],
+          "explanation": "A multiplicação tem precedência sobre a soma, então o cálculo é 2 + 12."
+        },
+        {
+          "id": "js-fundamentos-03-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Itens que sobram",
+          "question": "Preencha com o operador que encontra o resto da divisão.",
+          "content": "O resto de 14 dividido por 4 é calculado por 14 {{blank}} 4.",
+          "answer": "%",
+          "explanation": "14 comporta três grupos de 4 e deixa 2 de resto."
+        },
+        {
+          "id": "js-fundamentos-03-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Soma antes da divisão",
+          "question": "Complete com o divisor que calcula a média dos três valores.",
+          "language": "javascript",
+          "code": "(8 + 10 + 12) / {{blank}}",
+          "answer": "3",
+          "expected": 10,
+          "explanation": "Os parênteses somam os três valores antes de dividir pela quantidade."
+        },
+        {
+          "id": "js-fundamentos-03-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: caixas e sobras",
+          "question": "Uma cooperativa quer saber quantos itens ficam soltos depois de preencher todas as caixas possíveis.",
+          "language": "javascript",
+          "instructions": [
+            "total é inteiro e não negativo.",
+            "porCaixa é inteiro e maior que zero.",
+            "Retorne apenas o número de itens que não completam outra caixa."
+          ],
+          "functionName": "itensSoltos",
+          "async": false,
+          "initialCode": "function itensSoltos(total, porCaixa) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function itensSoltos(total, porCaixa) {\n  return total % porCaixa\n}",
+          "tests": [
+            {
+              "label": "Caixas completas e sobra",
+              "args": [26, 8],
+              "expected": 2
+            },
+            {
+              "label": "Divisão exata",
+              "args": [24, 8],
+              "expected": 0
+            },
+            {
+              "label": "Menos que uma caixa",
+              "args": [3, 8],
+              "expected": 3
+            }
+          ],
+          "hint": "A quantidade pedida é o resto da divisão.",
+          "explanation": "O operador % devolve o resto depois dos grupos completos."
+        }
+      ],
+      "position": 3,
+      "requires": ["js-fundamentos-02"]
+    },
+    {
+      "id": "js-fundamentos-04",
+      "title": "Trabalhando com texto",
+      "objective": "Remova espaços nas bordas, mude a caixa de um texto e combine valores com template literals.",
+      "skills": ["strings", "template-literals"],
+      "kind": "lesson",
+      "exercises": [
+        {
+          "id": "js-fundamentos-04-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Limpeza de texto",
+          "question": "O que resulta ao aplicar trim() nesse texto?",
+          "code": "'  café aberto  '.trim()",
+          "language": "javascript",
+          "options": [
+            {
+              "id": "a",
+              "label": "'café aberto'",
+              "value": "'café aberto'",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "'caféaberto'",
+              "value": "'caféaberto'",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "'  café aberto'",
+              "value": "'  café aberto'",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "'CAFÉ ABERTO'",
+              "value": "'CAFÉ ABERTO'",
+              "correct": false
+            }
+          ],
+          "explanation": "trim remove espaços nas extremidades e preserva o espaço entre palavras."
+        },
+        {
+          "id": "js-fundamentos-04-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Minúsculas",
+          "question": "Complete com o nome do método, sem os parênteses.",
+          "content": "Para transformar 'ALA B' em 'ala b', use 'ALA B'.{{blank}}().",
+          "answer": "toLowerCase",
+          "explanation": "toLowerCase devolve uma nova string com as letras em minúsculas."
+        },
+        {
+          "id": "js-fundamentos-04-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Inserção de um valor",
+          "question": "Complete o nome da variável interpolada na mensagem.",
+          "language": "javascript",
+          "code": "const setor = 'Norte';\n`Sala ${ {{blank}} }`",
+          "answer": "setor",
+          "expected": "Sala Norte",
+          "explanation": "A expressão dentro de ${...} é avaliada e inserida na string."
+        },
+        {
+          "id": "js-fundamentos-04-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: crachá da oficina",
+          "question": "Monte um crachá no formato NOME | setor, usando o separador com um espaço de cada lado.",
+          "language": "javascript",
+          "instructions": [
+            "Remova espaços das duas extremidades de nome e setor.",
+            "Converta o nome para maiúsculas e o setor para minúsculas.",
+            "Preserve os espaços internos e retorne a string pronta."
+          ],
+          "functionName": "criarCracha",
+          "async": false,
+          "initialCode": "function criarCracha(nome, setor) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function criarCracha(nome, setor) {\n  const nomeLimpo = nome.trim().toUpperCase()\n  const setorLimpo = setor.trim().toLowerCase()\n  return `${nomeLimpo} | ${setorLimpo}`\n}",
+          "tests": [
+            {
+              "label": "Espaços e letras mistas",
+              "args": [" Ana Luz ", " NORTE "],
+              "expected": "ANA LUZ | norte"
+            },
+            {
+              "label": "Acentos",
+              "args": ["Íris", " MÚSICA "],
+              "expected": "ÍRIS | música"
+            },
+            {
+              "label": "Valores já limpos",
+              "args": ["LU", "sul"],
+              "expected": "LU | sul"
+            }
+          ],
+          "hint": "Trate cada parte com trim e o método de caixa apropriado antes de montar a string.",
+          "explanation": "Os métodos retornam novas strings. O template literal reúne as partes com o separador."
+        }
+      ],
+      "position": 4,
+      "requires": ["js-fundamentos-03"]
+    },
+    {
+      "id": "js-fundamentos-05",
+      "title": "Desafio: orçamento da feira",
+      "objective": "Combine conversão, aritmética e texto para montar um resumo de compra.",
+      "skills": ["conversao", "aritmetica", "template-literals"],
+      "kind": "challenge",
+      "exercises": [
+        {
+          "id": "js-fundamentos-05-choice",
+          "version": 1,
+          "type": "multiple-choice",
+          "title": "Do texto à conta",
+          "question": "Qual expressão calcula o custo numérico de 3 kits com preço unitário guardado como texto '12'?",
+          "options": [
+            {
+              "id": "a",
+              "label": "'12' + 3",
+              "value": "'12' + 3",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Number('12' + 3)",
+              "value": "Number('12' + 3)",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Number('12') + 3",
+              "value": "Number('12') + 3",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Number('12') * 3",
+              "value": "Number('12') * 3",
+              "correct": true
+            }
+          ],
+          "explanation": "Converta o preço e multiplique pela quantidade. O resultado é 36."
+        },
+        {
+          "id": "js-fundamentos-05-text",
+          "version": 1,
+          "type": "text-completion",
+          "title": "Rótulo do total",
+          "question": "Complete o nome da variável para exibir Total: 36.",
+          "content": "Com const total = 36, use `Total: ${{{blank}}}`.",
+          "answer": "total",
+          "explanation": "O template literal insere o valor da expressão entre ${ e }."
+        },
+        {
+          "id": "js-fundamentos-05-code",
+          "version": 1,
+          "type": "code-completion",
+          "title": "Incluindo a entrega",
+          "question": "Preencha com a variável que guarda o custo fixo de entrega.",
+          "language": "javascript",
+          "code": "const preco = 9\nconst quantidade = 2\nconst entrega = 5\npreco * quantidade + {{blank}}",
+          "answer": "entrega",
+          "expected": 23,
+          "explanation": "O subtotal é 18. Somar a entrega acrescenta 5 uma única vez."
+        },
+        {
+          "id": "js-fundamentos-05-writing",
+          "version": 1,
+          "type": "code-writing",
+          "title": "Desafio: resumo do pedido",
+          "question": "Receba um preço unitário em centavos como texto, uma quantidade e um custo de entrega em centavos. Retorne um resumo no formato Itens: 3 | Total: 900 centavos.",
+          "language": "javascript",
+          "instructions": [
+            "Os valores representam inteiros não negativos.",
+            "Some a entrega uma única vez, inclusive se a quantidade for zero.",
+            "Mostre o total em centavos, sem arredondamento ou conversão para reais."
+          ],
+          "functionName": "resumoPedido",
+          "async": false,
+          "initialCode": "function resumoPedido(precoTexto, quantidade, entrega) {\n  // Escreva sua solução aqui.\n}",
+          "solutionCode": "function resumoPedido(precoTexto, quantidade, entrega) {\n  const total = Number(precoTexto) * quantidade + entrega\n  return `Itens: ${quantidade} | Total: ${total} centavos`\n}",
+          "tests": [
+            {
+              "label": "Pedido com entrega",
+              "args": ["250", 3, 150],
+              "expected": "Itens: 3 | Total: 900 centavos"
+            },
+            {
+              "label": "Retirada sem custo",
+              "args": ["350", 2, 0],
+              "expected": "Itens: 2 | Total: 700 centavos"
+            },
+            {
+              "label": "Quantidade zero",
+              "args": ["99", 0, 20],
+              "expected": "Itens: 0 | Total: 20 centavos"
+            }
+          ],
+          "hint": "Calcule uma variável total antes de montar a mensagem.",
+          "explanation": "Preço vezes quantidade dá o subtotal. A entrega entra uma vez na soma."
+        }
+      ],
+      "position": 5,
+      "requires": ["js-fundamentos-04"]
     }
-  ]
+  ],
+  "position": 1
 }

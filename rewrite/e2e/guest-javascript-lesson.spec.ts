@@ -162,9 +162,22 @@ test.describe("First guest JavaScript lesson (production assets via Wrangler)", 
     await expect(feedback).toContainText("Todos os testes passaram!");
     await expect(page.getByTestId("lesson-complete-banner")).toBeVisible();
 
-    // Return to catalog and verify persisted completion status
-    await page.getByRole("link", { name: /Voltar para os cursos/i }).click();
-    await expect(page.getByRole("link", { name: /Concluída \(4\/4\)/i })).toBeVisible();
+    // Return to catalog and verify persisted completion + syllabus status
+    await page
+      .getByRole("navigation", { name: "Trilha de navegação" })
+      .getByRole("link", { name: "Cursos" })
+      .click();
+    await expect(page.getByTestId("course-card-javascript")).toContainText(
+      "1 de 29 lições concluídas",
+    );
+    await expect(
+      page.locator('a[href="/cursos/javascript/licoes/js-fundamentos-02"]'),
+    ).toBeVisible();
+
+    await page.locator('a[href="/cursos/javascript"]').click();
+    await expect(
+      page.getByRole("link", { name: /Concluída \(4\/4\) — Variáveis e constantes/i }),
+    ).toBeVisible();
   });
 
   test("passes axe accessibility checks and reflows cleanly on narrow mobile viewports", async ({
